@@ -58,6 +58,16 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
   (about 1 in 4), since the hold window releases the first poll's events alone.
   Each file keeps its own `at`-stamping store wrapper, because a shared fixture
   would pass the 10-import lint limit.
+- `packages/cli/test/store-version.test.ts` checks that each caller passes its
+  version to `openStore`; add a new such caller to its table. It needs no
+  `openStore` mock or agent session, because a versioned open forgets the
+  plan-limit warnings other versions recorded. It seeds one `plan_limits` row
+  under the expected version and one under an older one, runs the caller to an
+  early exit after the store opens, and reads the rows with `node:sqlite`
+  (reading through `openStore` could change them). Only the expected row should
+  remain: a dropped version keeps both, a wrong one neither. It unsets `RUN_ENV`
+  and `SESSION_ENV`, which are set when the suite runs inside an Ork run, since
+  `ork chat` then refuses before it opens the store.
 - Onboard test traps: the 300 KB `E2BIG` case only reproduces on Linux; a pty
   from `script` has no size, so the card header is not drawn (wait for the
   hidden-cursor escape); the Ctrl-C pty fixture passes a no-op `interrupt`,
