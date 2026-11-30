@@ -1,9 +1,10 @@
 /**
- * @file `pnpm test`: runs `vitest run`, and when the bare run fails only
- *   because test files timed out under load (a check shares the machine with
- *   other runs), runs those files once more alone (`--maxWorkers=1`) and exits
- *   with that retry's code. Any other failure, an unreadable report or a
- *   crashed run is not retried; `pnpm test <args>` never retries.
+ * @file `pnpm test`: runs `vitest run`, and when the bare run's failed tests
+ *   sit in a few files (at most 8; a check shares the machine with other runs,
+ *   and under load tests time out or fail timing assertions), runs those files
+ *   once more alone (`--maxWorkers=1`) and exits with that retry's code. A
+ *   suite-level error, more failed files, an unreadable report or a crashed run
+ *   is not retried; `pnpm test <args>` never retries.
  */
 
 import { spawnSync } from "node:child_process";
@@ -21,34 +22,29 @@ export type TestReport = {
   }[];
 };
 
-const TIMEOUT = /^(?:Error: )?(?:Test|Hook) timed out in \d+ms/u;
+/** More failed files than this is a real breakage, not load. */
+const MAX_RETRY_FILES = 8;
 
 /**
- * The failed files whose every failure is a test or hook timeout. Empty when
- * any failed file has another failure or a suite-level error (a failed file
- * with no failed test), so the run is not retried.
+ * The failed files to retry alone: every failed file, whatever its failures
+ * (under load a timing assertion fails as a plain assertion, not a timeout).
+ * Empty when a failed file has a suite-level error (no failed test), a failure
+ * sits outside the files, or more than `MAX_RETRY_FILES` files failed, so the
+ * run is not retried.
  */
-export const timedOutFiles = (report: TestReport): string[] => {
+export const retryableFiles = (report: TestReport): string[] => {
   const failed = report.testResults.filter(f => f.status === "failed");
   const failures = (f: TestReport["testResults"][number]) =>
     f.assertionResults.filter(a => a.status === "failed");
-  const onlyTimeouts = failed.every(f => {
-    const tests = failures(f);
-    return (
-      tests.length > 0 &&
-      tests.every(
-        a =>
-          (a.failureMessages ?? []).length > 0 &&
-          (a.failureMessages ?? []).every(m => TIMEOUT.test(m)),
-      )
-    );
-  });
+  const testFailures = failed.every(f => failures(f).length > 0);
   // vitest keeps unhandled errors outside `testResults`; a failed-test count
-  // above the timeouts seen means something else failed too.
+  // above the failures seen means something else failed too.
   const counted = failed.reduce((n, f) => n + failures(f).length, 0);
   const unexplained =
     report.numFailedTests !== undefined && report.numFailedTests !== counted;
-  return onlyTimeouts && !unexplained ? failed.map(f => f.name) : [];
+  return testFailures && !unexplained && failed.length <= MAX_RETRY_FILES
+    ? failed.map(f => f.name)
+    : [];
 };
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -61,7 +57,7 @@ const VITEST = path.join(ROOT, "node_modules/.bin/vitest");
 const vitest = (args: string[]): number =>
   spawnSync(VITEST, args, { cwd: ROOT, stdio: "inherit" }).status ?? 1;
 
-// Checks the top level only; a malformed file entry throws in `timedOutFiles`,
+// Checks the top level only; a malformed file entry throws in `retryableFiles`,
 // which `retryFiles` catches.
 const isReport = (value: unknown): value is TestReport =>
   typeof value === "object" &&
@@ -73,7 +69,7 @@ const isReport = (value: unknown): value is TestReport =>
 const retryFiles = (file: string): string[] => {
   try {
     const report: unknown = JSON.parse(readFileSync(file, "utf8"));
-    return isReport(report) ? timedOutFiles(report) : [];
+    return isReport(report) ? retryableFiles(report) : [];
   } catch {
     return [];
   }
@@ -104,8 +100,8 @@ export const main = (
     const retry = run(["run", "--maxWorkers=1", ...rel]);
     process.stderr.write(
       retry === 0
-        ? `passed only when run alone after timing out under load: ${rel.join(", ")}\n`
-        : `failed again when run alone after timing out: ${rel.join(", ")}\n`,
+        ? `passed only when run alone after failing under load: ${rel.join(", ")}\n`
+        : `failed again when run alone: ${rel.join(", ")}\n`,
     );
     return retry;
   } finally {

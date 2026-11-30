@@ -223,7 +223,8 @@ the `docs` worktree, and reports `outcome: clean` or `conflict`; the nodes
 the hold spans from `publish` to `push` and two builds publishing go in turn
 (the one that waits shows it, [a wait is shown](#a-wait-is-shown)).
 
-- A clean rebase goes to `check` (`pnpm run check`, once), then `push`, which
+- A clean rebase goes to `check` (`pnpm run check:rebased`, the checks of the
+  rebase; the full suite ran before the gate, in `precheck`), then `push`, which
   pushes the branch and opens or updates the pull request.
 - A rebase conflict is no longer aborted: `publish` leaves it open, and the
   resolver group runs on it, `ask` only when the resolution changes behaviour

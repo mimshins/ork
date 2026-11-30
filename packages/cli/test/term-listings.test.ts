@@ -22,6 +22,7 @@ import {
   formatFeedbackItems,
   formatProjects,
   formatReport,
+  formatRunEvent,
   formatRuns,
   listedStatus,
 } from "../src/index.ts";
@@ -122,6 +123,20 @@ describe("ork ps", () => {
     expect(
       formatRuns([live], false, NOW, statusWith(taken), plainTerm).join("\n"),
     ).not.toContain("waiting for slot");
+  });
+
+  it("reads a run queued for a run slot as waiting, with who holds them", () => {
+    const live = run({ status: "running", pid: process.pid });
+    const queued: RunEvent[] = [{ type: "run.queued", holders: ["a1", "b2"] }];
+    expect(listedStatus(live, queued)).toBe(
+      "waiting for a run slot, held by a1, b2",
+    );
+    expect(listedStatus(live, [...queued, { type: "run.admitted" }])).toBe(
+      "running",
+    );
+    expect(
+      queued.flatMap(event => formatRunEvent(event, 4, new Map())),
+    ).toEqual(["‖ waiting for a run slot, held by a1, b2"]);
   });
 
   it("reads a running run with a node waiting for a lock as waiting for it", () => {

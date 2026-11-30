@@ -146,3 +146,14 @@ measure and record first, since ending a called run changes what resume adopts:
   saw it once; on 2026-11-15 it did not reproduce (the group was gone within 5
   s). Closing it means recording the command's process group with the slot and
   sweeping only once that group is gone.
+- **L573 · `build`'s check under the lock finds only what the change's own files
+  reach.** After the rebase, `check` runs `pnpm run check:rebased`, whose tests
+  are `vitest run --changed origin/main`: the tests that import a file the
+  change touches. A test that starts the CLI or git as a child process does not
+  import it, so a merge that breaks only such a test is found by the full suite
+  in `precheck` (before the rebase, so without main's newer commits) and not
+  again before the push; the `pre-push` hook is skipped there (`--no-verify`). A
+  run saw four of nine publishes wait on one another for 6 to 54 minutes of full
+  suite each, which is why the full suite moved out of the lock. Closing it
+  means a list of the tests that spawn the CLI per source folder, run when that
+  folder changed, or a second full suite on `main` after the push.

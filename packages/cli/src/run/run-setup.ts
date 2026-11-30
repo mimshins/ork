@@ -1,7 +1,8 @@
 /**
  * @file The pieces `ork run` starts a workflow's run with, besides the run
  *   itself: its recorder (a new run's row, or a resumed run's appended to), the
- *   replay of a resumed run, the built-in executors and what they are told, and
+ *   replay of a resumed run, the built-in executors and what they are told, the
+ *   machine it shares (heavy slots, and a run slot for a top-level run), and
  *   the per-run files cleared around it.
  */
 
@@ -12,11 +13,16 @@ import {
   createRecorder,
   createReplay,
   inside,
+  loadProject,
+  machineRulesOf,
+  machineRunLedger,
+  machineSlotLedger,
   type NodeExecutors,
   placeFiles,
   type ProjectPlace,
   type Recorder,
   runScrubber,
+  type RunOptions,
   storePath,
 } from "@krapht/ork-core";
 import {
@@ -157,4 +163,26 @@ export const clearRunFiles = (
 ): void => {
   clearOutputFiles(runDir, err);
   if (succeeded) clearStateFiles(runDir, err);
+};
+
+/**
+ * The machine the run shares: the project's `heavy` and `priority` with the
+ * heavy slots, and a run slot for a top-level run. A called run takes none: its
+ * caller holds one while it waits for it.
+ */
+export const machineOf = (
+  options: Pick<RunWorkflowOptions, "home" | "calledBy" | "resume">,
+  place: ProjectPlace,
+): Pick<RunOptions, "machine" | "runSlots"> => {
+  const home = options.home === undefined ? {} : { home: options.home };
+  const called = options.calledBy ?? options.resume?.settings.calledBy;
+  return {
+    machine: {
+      rules: machineRulesOf(
+        loadProject(place.root, placeFiles(place).rules).project,
+      ),
+      ledger: machineSlotLedger(home),
+    },
+    ...(called === undefined ? { runSlots: machineRunLedger(home) } : {}),
+  };
 };

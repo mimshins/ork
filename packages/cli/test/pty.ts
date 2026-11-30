@@ -104,8 +104,13 @@ export const scriptOnPty = (
  */
 export const pressCtrlC = async (pty: PtyOrk): Promise<void> => {
   pty.keys.write(CTRL_C);
-  await vi.waitFor(() => {
-    expect(pty.output()).toContain("^C");
-  });
+  // `script` copies the echo to its file whenever it is scheduled: under load
+  // that can take seconds, past `waitFor`'s 1 s default.
+  await vi.waitFor(
+    () => {
+      expect(pty.output()).toContain("^C");
+    },
+    { timeout: 15_000 },
+  );
   pty.keys.end();
 };

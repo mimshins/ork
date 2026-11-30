@@ -660,6 +660,47 @@ nodes:
       command: pnpm check:static
       timeout: 20m
       attempts: 1
+  precheck:
+    type: tool.shell
+    script: |-
+      # The full suite runs here, before the gate and with no lock: main's other publishers don't wait for it.
+      # On a failure, the end of the output goes to stderr for prerepair.
+      log=$(mktemp)
+      trap 'rm -f "$log"' EXIT
+      # The command stands alone on its line, so the project's `heavy` list matches it and the check takes a machine slot.
+      rc=0
+      pnpm run check > "$log" 2>&1 || rc=$?
+      if [ "$rc" -eq 0 ]; then
+        exit 0
+      fi
+      grep -v -e "HTMLCanvasElement's getContext" -e "not configured to support act" "$log" | tail -n 150 >&2
+      exit 1
+    allow:
+      - sh
+    cwd: "{{nodes.docs.output.worktree}}"
+    timeout: 30m
+  prerepair:
+    type: agent.worker
+    prompt: |-
+      The reviewed change is finished and uncommitted in this checkout, and then `pnpm check` failed on it. Fix what fails, and nothing else.
+
+      A flake is a failure that is not the change's: a timeout under load, a test unrelated to the change, that passes when its file runs alone. For a flake change nothing and report `flake: true`; otherwise report `flake: false`. Keep what the reviewed change does; when a fix would change that, report fail and say why, and the maintainer decides.
+
+      Ork runs the check again after you, then stages what you changed. Run no git.
+
+      The end of the check's output:
+      {{nodes.precheck.output.stderr}}
+    isolation: continue
+    budgetUsd: 3
+    maxTurns: 60
+    tools:
+      allow:
+        - Edit
+        - Write
+        - Bash
+    output:
+      schema:
+        flake: boolean
   stage:
     type: tool.git
     command: add -A
@@ -983,11 +1024,13 @@ nodes:
     type: tool.shell
     script: |-
       # On a failure, the end of the output goes to stderr for repair.
+      # Main's tip was just fetched and this change rebased onto it: the full suite ran before the gate (precheck), so
+      # this runs the checks of the rebase itself: format, lint, types, the tests of the files the change touches, docs.
       log=$(mktemp)
       trap 'rm -f "$log"' EXIT
       # The command stands alone on its line, so the project's `heavy` list matches it and the check takes a machine slot.
       rc=0
-      pnpm run check > "$log" 2>&1 || rc=$?
+      pnpm run check:rebased > "$log" 2>&1 || rc=$?
       if [ "$rc" -eq 0 ]; then
         exit 0
       fi
@@ -1001,7 +1044,7 @@ nodes:
   repair:
     type: agent.worker
     prompt: |-
-      The reviewed change was rebased onto main and committed in this checkout, and then `pnpm check` failed on it. Fix what fails, and nothing else.
+      The reviewed change was rebased onto main and committed in this checkout, and then Ork's check (`pnpm run check:rebased`: format, lint, types, the tests of the files the change touches, docs) failed on it. Fix what fails, and nothing else.
 
       Most such failures come from two changes that were each fine alone: a gap id that both took (give this change's entries the next free ids, update every link to them and the next id in specs/gaps.md), a document the two together push over 200 lines (tighten it, or split it into a hub and chunks), or a test the other change broke. What main already has stays as it is: change this change's side. Keep what the reviewed change does; when a fix would change that, report fail and say why, and the maintainer decides.
 
@@ -1190,7 +1233,17 @@ edges:
     to: build
     when: choice == 'revise'
     maxRounds: 2
-  - docs -> stage
+  - docs -> precheck
+  - precheck -> stage
+  - from: precheck
+    to: prerepair
+    when: "!ok"
+  - from: docs
+    to: prerepair
+    when: ok && !ok
+  - from: prerepair
+    to: precheck
+    maxRounds: 2
   - stage -> decide
   - from: decide
     to: publish

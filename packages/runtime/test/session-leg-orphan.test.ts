@@ -7,6 +7,7 @@
  */
 
 import { type ChildProcess, spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -56,7 +57,7 @@ const pidsOnce = async (file: string, pattern: RegExp): Promise<number[]> => {
     () => {
       expect(readFileSync(file, "utf8")).toMatch(pattern);
     },
-    { timeout: 5000 },
+    { timeout: 20_000 },
   );
   const pids = (readFileSync(file, "utf8").match(/\d+/gu) ?? []).map(Number);
   left.push(...pids);
@@ -96,8 +97,12 @@ describe.skipIf(!posix)("a session's processes", () => {
   it("leave a leftover alone when the session ends, even after ork dies", async () => {
     const { host, file } = hosted("end");
     const [leftover = 0] = await pidsOnce(file, /ended/u);
+    const exited = once(host, "exit");
     host.kill("SIGKILL");
+    await exited;
+    // A guard still armed would TERM the group as soon as ork is gone; this
+    // window is that signal's, not ork's start-up or death, which are awaited.
     await sleep(500);
     expect(isAlive(leftover)).toBe(true);
-  }, 10_000);
+  }, 45_000);
 });

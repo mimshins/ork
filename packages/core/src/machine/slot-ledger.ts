@@ -4,9 +4,11 @@
  *   (`ORK_HEAVY_SLOTS`, default 2), so several full checks at once don't thrash
  *   the machine. The lease ledger's mechanism: a slot is a record file made
  *   with a hard link, which is atomic and fails when it exists. A waiter queues
- *   a ticket first, so slots go first come, first served. A record or ticket
- *   whose process is gone is swept, and its slot taken over. Records hold run
- *   ids, node ids and pids only.
+ *   a ticket first, so slots go first come, first served, except that a waiter
+ *   marked `urgent` (a node that holds a run-wide lock others queue behind)
+ *   goes ahead of the ones that are not. A record or ticket whose process is
+ *   gone is swept, and its slot taken over. Records hold run ids, node ids and
+ *   pids only.
  */
 
 import { randomUUID } from "node:crypto";
@@ -33,6 +35,11 @@ export type TakeOptions = {
   signal: AbortSignal;
   /** Called once, when the slot is not free at once, with who holds them. */
   onWait?: (holders: HeldSlot[]) => void;
+  /**
+   * The waiter holds a lock other runs wait for, so its slot goes ahead of
+   * waiters that do not (still first come among urgent ones).
+   */
+  urgent?: boolean;
 };
 
 /**
@@ -123,9 +130,12 @@ const dropIf = (file: string, id: string): void => {
 
 let tickets = 0;
 
-/** A ticket's name: sorted by when it was queued. */
-const ticketName = (id: string): string =>
-  `${String(Date.now()).padStart(15, "0")}-${String(process.pid).padStart(8, "0")}-${String((tickets += 1)).padStart(6, "0")}-${id}.json`;
+/**
+ * A ticket's name: sorted by when it was queued; an urgent one sorts first (`-`
+ * precedes a digit).
+ */
+const ticketName = (id: string, urgent: boolean): string =>
+  `${urgent ? "-" : ""}${String(Date.now()).padStart(15, "0")}-${String(process.pid).padStart(8, "0")}-${String((tickets += 1)).padStart(6, "0")}-${id}.json`;
 
 /** The ledger in `dir`, with `slots` slots. */
 export const fileSlotLedger = (options: {
@@ -176,10 +186,13 @@ export const fileSlotLedger = (options: {
     return false;
   };
 
-  const take: SlotLedger["take"] = async (holder, { signal, onWait }) => {
+  const take: SlotLedger["take"] = async (
+    holder,
+    { signal, onWait, urgent = false },
+  ) => {
     mkdirSync(queue, { recursive: true, mode: 0o700 });
     const record: HeldSlot = { id: randomUUID(), ...holder };
-    const ticket = path.join(queue, ticketName(record.id));
+    const ticket = path.join(queue, ticketName(record.id, urgent));
     writeWhole(ticket, record);
     let told = false;
     try {

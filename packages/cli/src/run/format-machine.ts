@@ -2,13 +2,14 @@
  * @file How a node's start and its waits for the machine read in `ork logs`: a
  *   start (with a line more when the `sessions.freshOver` rule or a changed
  *   driver began a fresh session), a slot for a heavy command (ADR-080) and a
- *   lock (RFC-016), each naming who holds it.
+ *   lock (RFC-016), each naming who holds it; and a run's wait for a run slot.
  */
 
 import {
   lockWaitLine,
   maskSecrets,
   type RunEvent,
+  runWaitLine,
   slotWaitLine,
 } from "@krapht/ork-core";
 
@@ -40,6 +41,15 @@ export const machineLine = (
   }
   return style("dim", `▸ let ${event.lock} go`);
 };
+
+/** A top-level run's wait for a run slot (`ORK_MAX_RUNS`), and its end. */
+export const turnLine = (
+  event: Extract<RunEvent, { type: "run.queued" | "run.admitted" }>,
+  style: (format: Format, text: string) => string,
+): string =>
+  event.type === "run.queued"
+    ? style("yellow", `‖ ${runWaitLine(event.holders)}`)
+    : style("dim", "▸ got a run slot");
 
 /** The lines for a node's start; `tag` leads the first, `blank` the next. */
 export const formatStarted = (

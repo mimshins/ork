@@ -69,6 +69,24 @@ describe("the slot ledger", () => {
     expect(ledger.holders().map(h => h.node)).toEqual(["c", "b"]);
   });
 
+  it("gives a freed slot to an urgent waiter ahead of an earlier one", async () => {
+    const { ledger } = ledgerIn(1);
+    const first = await ledger.take(holder("first"), { signal });
+    const order: string[] = [];
+    const queued = async (node: string, urgent: boolean) => {
+      const release = await ledger.take(holder(node), { signal, urgent });
+      order.push(node);
+      release?.();
+    };
+    const plain = queued("plain", false);
+    await sleep(30);
+    const urgent = queued("urgent", true);
+    await sleep(30);
+    first?.();
+    await Promise.all([plain, urgent]);
+    expect(order).toEqual(["urgent", "plain"]);
+  });
+
   it("takes over the slot of a holder whose process is gone", async () => {
     const { dir, ledger } = ledgerIn(1);
     mkdirSync(dir, { recursive: true });

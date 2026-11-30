@@ -161,6 +161,9 @@ describe("spawnTool", () => {
     KILL_AFTER_MS + 5000,
   );
 
+  // A real SIGKILL and process-group teardown: no fake clock reaches it, so
+  // the waits are on the condition with bounds far past the normal times
+  // (node start-up; the guard's TERM, `KILL_AFTER_MS`, then KILL).
   it.skipIf(!posix)(
     "ends the program's whole group when ork is SIGKILLed",
     async () => {
@@ -171,9 +174,9 @@ describe("spawnTool", () => {
       const host = spawn(process.execPath, [HOST, file], { stdio: "ignore" });
       await vi.waitFor(
         () => {
-          expect(readFileSync(file, "utf8")).toMatch(/\d+/u);
+          expect(readFileSync(file, "utf8")).toMatch(/\d+\n/u);
         },
-        { timeout: 5000 },
+        { timeout: 20_000 },
       );
       const pgid = Number(readFileSync(file, "utf8").trim());
       expect(groupAlive(pgid)).toBe(true);
@@ -182,10 +185,10 @@ describe("spawnTool", () => {
         () => {
           expect(groupAlive(pgid)).toBe(false);
         },
-        { timeout: 3000 },
+        { timeout: KILL_AFTER_MS + 20_000 },
       );
     },
-    10_000,
+    KILL_AFTER_MS + 45_000,
   );
 
   it.skipIf(!posix)(

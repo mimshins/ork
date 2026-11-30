@@ -90,6 +90,11 @@ export type RunOptions = {
    * slots.
    */
   machine?: { rules: MachineRules; ledger?: SlotLedger };
+  /**
+   * The machine's run slots: a top-level run takes one before its first node
+   * and lets it go as it ends. A called run has none (its caller holds one).
+   */
+  runSlots?: SlotLedger;
   /** The machine's locks (RFC-016); without them a node's `lock` is not taken. */
   locks?: LockLedgers;
   /**

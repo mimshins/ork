@@ -80,7 +80,10 @@ project. `ORK_HEAVY_SLOTS` sets how many at once; anything but a positive
 integer is the default, 2.
 
 - **First come, first served.** A command that finds no free slot queues a
-  ticket and polls; slots go to tickets in order.
+  ticket and polls; slots go to tickets in order. A node that holds a `lock:`
+  other runs queue behind goes ahead of waiters that do not (its ticket is
+  `urgent`; still first come among urgent ones), so a publisher is not held up
+  by builds that are still polishing.
 - **Atomic.** A record is written whole and linked into a free slot, which fails
   if the slot exists, as the [lease ledger](../packages/runtime/src/lease.ts)
   does.
@@ -125,6 +128,19 @@ The guard frees the slot at once with a `PostToolUse` request from its
 `tool_result` handler, which `omp` fires after a call that ran; a call refused
 first fires none, so the session's next call and its end are the backstop, as on
 Claude Code ([the `omp` page](./runtime/omp-rules.md#pausing-and-heavy-slots)).
+
+### A run slot
+
+A top-level run takes a slot in `~/.ork/run-slots` after `run.started` and
+before its first node, and gives it back when it ends in any way
+([run cap](../packages/core/src/machine/run-cap.ts)). `ORK_MAX_RUNS` sets how
+many (a positive integer; the default is `max(2, floor(cores / 3))`, read by the
+process that starts the run). Same ledger, so first come, first served, and a
+dead holder's slot is taken over. A run another run calls takes none, so a
+caller waiting on its child can't deadlock; a resume takes one again. A wait is
+`run.queued` (with who holds the slots) and `run.admitted`; `ork ps` and
+`ork tree` say `waiting for a run slot, held by <run>`. A queued run's clock
+stands still, and Ctrl-C or `ork stop` ends it without a node having run.
 
 ## Priority
 

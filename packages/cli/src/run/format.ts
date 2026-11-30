@@ -14,6 +14,7 @@ import {
   formatStarted,
   isMachineEvent,
   machineLine,
+  turnLine,
 } from "./format-machine.ts";
 import { formatOutcome } from "./format-outcome.ts";
 import { formatRunResult } from "./format-result.ts";
@@ -269,6 +270,9 @@ export const formatRunEvent = (
     return [`${tag(event.node)} ${style("yellow", `! ${over}`)}`];
   }
   if (event.type === "run.finished") return formatRunResult(event.result, term);
+  if (event.type === "run.queued" || event.type === "run.admitted") {
+    return [turnLine(event, style)];
+  }
   if (event.type === "run.resumed") {
     const [one] = event.kept;
     const kept =

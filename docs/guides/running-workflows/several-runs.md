@@ -47,6 +47,11 @@ next one waiting takes it over, and the killed run's command is ended within
 about 2 seconds, so for that moment the two may overlap. With no `heavy` in the
 project, nothing waits.
 
+Runs queue too: at most a third of your cores (at least 2) top-level runs work
+at once, 4 on 12 cores, and `ORK_MAX_RUNS` changes it. The next one shows
+`waiting for a run slot` in `ork ps` and starts when one ends; Ctrl-C or
+`ork stop` ends a queued run, and a run another run calls is not counted.
+
 Watch for a heavy `verify:` on a node that runs as many copies: a worker its
 leader can spawn (`maxWorkers`) or a `forEach` node. Each copy's check queues
 for one of the same few slots, so six runs of eight workers each, with a
@@ -127,14 +132,19 @@ edit to a spec or to most guides reruns the static checks but not the tests.
 Between edits, builders run `pnpm check:quick` (format and lint on the changed
 files, then types). Vitest uses at most a third of your cores, in a run or not.
 
-Two more things keep a busy machine from failing a check in this repository. The
-`build` workflow's final check takes a check slot like any heavy command, so
-overlapping builds queue for it instead of timing out together. And `pnpm test`
-(no arguments) runs a test file that failed only by timing out once more, alone,
-and says which files passed only when run alone. When the final check fails in a
-way `repair` judges a flake, not caused by the change, `build` runs the check
-again rather than failing with the change committed and unpushed; a second flake
-ends the run as any exhausted loop does.
+Three more things keep a busy machine from failing a check in this repository.
+The `build` workflow runs the full suite before its last gate, with no lock held
+(`precheck`), and takes a check slot like any heavy command, so overlapping
+builds queue for it instead of timing out together. After the rebase, under the
+`branch:main` lock that makes builds publish in turn, it runs only the checks of
+the rebase (`pnpm run check:rebased`: format, lint, types, the tests the change
+reaches, docs), so the lock is held for minutes, not for a whole suite. A node
+that holds a lock goes ahead of waiting nodes for a free slot. And `pnpm test`
+(no arguments) runs the test files that failed, up to eight, once more, alone,
+and says which files passed only when run alone. When a check fails in a way
+`repair` (or `prerepair`) judges a flake, not caused by the change, `build` runs
+the check again rather than failing; a second flake ends the run as any
+exhausted loop does.
 
 ## Run a check once: `ork once`
 

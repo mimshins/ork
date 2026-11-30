@@ -13,7 +13,9 @@ import {
   type NodeState,
   type RunEvent,
   type RunRecord,
+  runQueueOf,
   runStatus,
+  runWaitLine,
   slotWaitingOf,
   slotWaitLine,
   slotWaitsOf,
@@ -66,9 +68,10 @@ export { cost };
 const dim = (s: string): string => style("dim", s);
 
 /**
- * A run's status as `ork ps` reads it: for a running run, `waiting for <lock>,
- * held by <run>/<node>` with a node waiting for a lock, or `waiting for slot`
- * with a command waiting for a machine-wide slot; `events` are a running
+ * A run's status as `ork ps` reads it: for a running run, `waiting for a run
+ * slot, held by <run>, <run>` while it queues for its turn, `waiting for
+ * <lock>, held by <run>/<node>` with a node waiting for a lock, or `waiting for
+ * slot` with a command waiting for a machine-wide slot; `events` are a running
  * run's.
  */
 export const listedStatus = (
@@ -77,6 +80,8 @@ export const listedStatus = (
 ): string => {
   const status = runStatus(run, events);
   if (status !== "running") return status;
+  const queued = runQueueOf(events);
+  if (queued !== undefined) return runWaitLine(queued);
   const [lock] = lockWaitsOf(events);
   if (lock !== undefined) return lockWaitLine(lock.lock, lock.holders);
   return slotWaitsOf(events).length > 0 ? "waiting for slot" : status;

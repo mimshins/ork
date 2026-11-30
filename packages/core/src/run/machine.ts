@@ -31,6 +31,8 @@ export const machinePort = (
   runId: string,
   id: string,
   clock: SlotWaitClock,
+  /** The node holds a run-wide lock other runs wait for: its slot goes first. */
+  urgent = false,
 ): MachinePort | undefined => {
   const { machine } = options;
   if (machine === undefined) return undefined;
@@ -48,6 +50,7 @@ export const machinePort = (
           { run: runId, node: id, pid: process.pid },
           {
             signal,
+            urgent,
             onWait: holders => {
               waited = true;
               options.onEvent({

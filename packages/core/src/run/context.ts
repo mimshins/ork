@@ -126,8 +126,17 @@ export const nodeContext = (
   const owner = ownerPort(deps, id, template);
   if (owner !== undefined) context.owner = owner;
   if (template !== undefined) context.template = template;
+  const node = deps.nodeOf(activation);
   const machine =
-    clock === undefined ? undefined : machinePort(options, runId, id, clock);
+    clock === undefined
+      ? undefined
+      : machinePort(
+          options,
+          runId,
+          id,
+          clock,
+          node !== undefined && "lock" in node && node.lock !== undefined,
+        );
   if (machine !== undefined) context.machine = machine;
   if (activation.brief !== undefined) context.brief = activation.brief;
   if (activation.item !== undefined) context.item = activation.item;

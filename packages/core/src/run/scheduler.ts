@@ -40,7 +40,7 @@ import {
 } from "./results.ts";
 import { createRouter } from "./router.ts";
 import { runPlace, runScope } from "./scope.ts";
-import { createSlots, needsSlot, spendsBudget } from "./slots.ts";
+import { admitRun, createSlots, needsSlot, spendsBudget } from "./slots.ts";
 import { createClock, TIMEOUT_GRACE_MS, watchRunTimeout } from "./timeouts.ts";
 
 export const DEFAULT_CONCURRENCY = 4;
@@ -255,7 +255,7 @@ export const startRun = (options: RunOptions): RunHandle => {
 
   const pump = (): void => {
     for (let index = 0; index < queue.length;) {
-      if (stopped !== null || holds.runPaused()) break;
+      if (stopped !== null || holds.runPaused() || !turn.ready()) break;
       const activation = queue[index];
       const node = activation && nodeOf(activation);
       if (activation === undefined || node === undefined) {
@@ -284,7 +284,7 @@ export const startRun = (options: RunOptions): RunHandle => {
 
   onEvent(runStartedEvent(graph, runId, options));
   for (const id of graph.entries) enqueue(id);
-  queueMicrotask(pump);
+  const turn = admitRun(options, { runId, clock, stop, stopping, done }, pump);
 
   return {
     runId,

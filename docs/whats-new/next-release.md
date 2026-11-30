@@ -58,3 +58,15 @@ What lands on `main` is listed here until it ships.
   `ORK_OMP_ASK=<tool,...>` makes `omp` ask for approval of tools it would
   otherwise allow ([gate runs](../guides/drivers/gate-run.md)). Upgrade: none
   required; all three are off unless you set them.
+
+- **Runs queue when too many are active, and a build's lock is held for less.**
+  Nine builds started together took twice as long as they needed: the machine
+  was overloaded, checks timed out, and each build held the `main` lock for a
+  whole test suite. At most a third of your cores' worth (at least 2) of
+  top-level runs now work at once, and the rest show `waiting for a run slot` in
+  `ork ps` and `ork logs` until one ends
+  ([several runs](../guides/running-workflows/several-runs.md)). In this
+  repository's `build`, the full suite runs before the last gate and the lock
+  holds only the checks of the rebase. `pnpm test` retries up to 8 failed files
+  once, alone. Upgrade: a run past the cap now waits instead of starting; set
+  `ORK_MAX_RUNS=<n>` to change it.

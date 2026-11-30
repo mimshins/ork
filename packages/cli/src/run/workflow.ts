@@ -9,16 +9,12 @@ import {
   createWorkspace,
   endHeartbeat,
   endLinksOf,
-  loadProject,
-  machineRulesOf,
   machineLockLedgers,
-  machineSlotLedger,
   newRunId,
   parseInputPairs,
   replayLoopAnswers,
   resolveInputs,
   resumedOptions,
-  placeFiles,
   runDirOf,
   type RunEvent,
   type RunHandle,
@@ -57,6 +53,7 @@ import {
 import {
   clearRunFiles,
   executorsOf,
+  machineOf,
   nodesCwd,
   recordedInputs,
   recorderOf,
@@ -276,14 +273,7 @@ const runIn = async (
     ...(workspace === undefined ? {} : { workspace }),
     scrub: runScrubber(maskedNames, process.env),
     limits: ready.limits,
-    machine: {
-      rules: machineRulesOf(
-        loadProject(place.root, placeFiles(place).rules).project,
-      ),
-      ledger: machineSlotLedger(
-        options.home === undefined ? {} : { home: options.home },
-      ),
-    },
+    ...machineOf(options, place),
     locks: machineLockLedgers(root ?? place.root, place.root, options.home),
     beforeFinish: takeLastCommands(control, started.promise),
   });

@@ -83,6 +83,9 @@ export const lineOf = (event: Event): string => {
     case "run.resumed": {
       return `keeps ${String(event.kept.length)} nodes`;
     }
+    case "run.queued": {
+      return `held by ${event.holders.join(", ")}`;
+    }
     case "run.command": {
       return event.node === undefined
         ? event.command
@@ -181,6 +184,7 @@ export const lineOf = (event: Event): string => {
     case "message.read": {
       return `${String(event.ids.length)} messages`;
     }
+    case "run.admitted":
     case "decision.withdrawn":
     case "slot.taken":
     case "lock.taken":

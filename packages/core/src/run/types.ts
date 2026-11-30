@@ -254,6 +254,13 @@ export type RunEvent =
     }
   /** `ork resume` continues the run, `ork` that version; `kept` keep results. */
   | { type: "run.resumed"; kept: string[]; ork?: string }
+  /**
+   * A top-level run waits for a machine-wide run slot (`ORK_MAX_RUNS`) before
+   * its first node, held by these runs.
+   */
+  | { type: "run.queued"; holders: string[] }
+  /** The run that queued got its run slot; its nodes start. */
+  | { type: "run.admitted" }
   | NodeEvent
   | { type: "edge.taken"; from: string; to: string }
   | { type: "loop.exhausted"; from: string; to: string; maxRounds: number }

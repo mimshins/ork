@@ -15,6 +15,7 @@
     "check:static": "pnpm run check:fast && pnpm run map:check && pnpm run benchmarks:check",
     "check:changed": "pnpm ork once --as check:changed --with-head -- pnpm run check:changed:run",
     "check:changed:run": "pnpm run format:check && pnpm run lint && pnpm run typecheck && vitest run --changed --passWithNoTests && pnpm run docs:check && pnpm run map:check && pnpm run benchmarks:check",
+    "check:rebased": "pnpm run format:check && pnpm run lint && pnpm run typecheck && vitest run --changed origin/main --passWithNoTests && pnpm run docs:check && pnpm run map:check && pnpm run benchmarks:check",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint && node tools/lint/file-overview.ts && node tools/lint/entry-points.ts && node tools/release/changeset-names.ts",

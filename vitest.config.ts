@@ -13,6 +13,8 @@ import path from "node:path";
 
 import { defineConfig } from "vitest/config";
 
+import { SlowFirstSequencer } from "./tools/vitest/slow-first.ts";
+
 const HOME = mkdtempSync(path.join(tmpdir(), "ork-test-home-"));
 // The Node tests' children share one compile cache (tools/vitest/compile-cache.ts).
 process.env["ORK_TEST_COMPILE_CACHE"] = path.join(HOME, "compile-cache");
@@ -55,7 +57,10 @@ const workers = Math.max(1, Math.floor(availableParallelism() / 3));
 export default defineConfig({
   test: {
     maxWorkers: workers,
-    env: { HOME, ORK_TEST_READ_LOG: READ_LOG },
+    // The slowest files start first: a fresh worktree has no durations to order by.
+    sequence: { sequencer: SlowFirstSequencer },
+    // No test waits for a run slot: tests share this one HOME, and the cap is for people's machines.
+    env: { HOME, ORK_TEST_READ_LOG: READ_LOG, ORK_MAX_RUNS: "1000" },
     globalSetup: ["tools/vitest/read-guard-check.ts"],
     projects: [
       {

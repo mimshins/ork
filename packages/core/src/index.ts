@@ -75,6 +75,7 @@ export * from "./project/user-settings.ts";
 export * from "./project/allow-rules.ts";
 export * from "./project/heavy.ts";
 export * from "./machine/slot-ledger.ts";
+export * from "./machine/run-cap.ts";
 export * from "./machine/lock-ledger.ts";
 export * from "./machine/priority.ts";
 export * from "./machine/orphan-guard.ts";

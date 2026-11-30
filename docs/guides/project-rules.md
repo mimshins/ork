@@ -158,10 +158,10 @@ priority: low # low (the default) | normal
 ```
 
 `heavy` names the commands that load the machine. Each takes one of 2 shared
-slots (`ORK_HEAVY_SLOTS` changes the count), and a node with `verify:` may not
-run them in its session, since Ork runs that check. `priority: low` starts
-sessions and tool commands below your own programs; `normal` doesn't. A
-workflow's `rules:` changes neither.
+slots (`ORK_HEAVY_SLOTS` changes the count; `ORK_MAX_RUNS` caps the runs at
+once), and a node with `verify:` may not run them in its session, since Ork runs
+that check. `priority: low` starts sessions and tool commands below your own
+programs; `normal` doesn't. A workflow's `rules:` changes neither.
 
 ## Where follow-ups are kept
 

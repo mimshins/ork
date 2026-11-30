@@ -108,6 +108,7 @@ heavy:
   - pnpm run check *
   - pnpm check:changed
   - pnpm run check:changed
+  - pnpm run check:rebased
   - pnpm test
   - pnpm run test
   - vitest run

@@ -85,23 +85,30 @@ describe("createOrdered", () => {
     expect(out).toEqual([]);
   });
 
-  it("passes a throw from deliver to onError, never as an uncaught exception", async () => {
-    const errors: unknown[] = [];
-    const boom = new Error("boom");
-    const { push } = createOrdered<string>(
-      () => {
-        throw boom;
-      },
-      5,
-      error => {
-        errors.push(error);
-      },
-    );
-    push("a", T1, "aaaa", 1);
-    push("b", T2, "aaaa", 2);
-
-    await vi.waitFor(() => {
+  it("passes a throw from deliver to onError, never as an uncaught exception", () => {
+    // Fake timers: both items arrive at one instant and go in one release, so
+    // the throw drops the second; real timers could split them in two.
+    vi.useFakeTimers();
+    try {
+      const errors: unknown[] = [];
+      const boom = new Error("boom");
+      const { push } = createOrdered<string>(
+        () => {
+          throw boom;
+        },
+        5,
+        error => {
+          errors.push(error);
+        },
+      );
+      push("a", T1, "aaaa", 1);
+      push("b", T2, "aaaa", 2);
+      vi.advanceTimersByTime(5);
       expect(errors).toEqual([boom]);
-    });
+      vi.advanceTimersByTime(100);
+      expect(errors).toEqual([boom]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
