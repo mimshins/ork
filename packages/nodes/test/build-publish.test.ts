@@ -395,7 +395,7 @@ describe("build's publish steps", () => {
     vi.unstubAllEnvs();
   });
 
-  it("checks a clean rebase once, then pushes it to main", async () => {
+  it("runs the full check once before the gate, checks the rebase once, then pushes it to main", async () => {
     const w = world();
     const { result, ran } = await run(w, { change: "new\n", choice: "main" });
     expect(result.reasons).toEqual([]);
@@ -404,7 +404,10 @@ describe("build's publish steps", () => {
     expect(ran).not.toContain("resolve");
     expect(remoteFile(w, "main")).toBe("new\n");
     expect(
-      log(w).filter(line => line.startsWith("pnpm run check")),
+      log(w).filter(line => line.startsWith("pnpm run check @")),
+    ).toHaveLength(1);
+    expect(
+      log(w).filter(line => line.startsWith("pnpm run check:rebased")),
     ).toHaveLength(1);
     expect(log(w)).toContain("ork follow-ups published main");
   });
@@ -464,8 +467,10 @@ describe("build's publish steps", () => {
     expect(ran).not.toContain("ask");
     expect(remoteFile(w, "feature")).toBe("base\nupstream\nchange\n");
     const pushed = git(w.remote, "rev-parse", "feature").trim();
-    const checks = log(w).filter(line => line.startsWith("pnpm run check"));
-    expect(checks).toEqual([`pnpm run check @ ${pushed}`]);
+    const checks = log(w).filter(line =>
+      line.startsWith("pnpm run check:rebased"),
+    );
+    expect(checks).toEqual([`pnpm run check:rebased @ ${pushed}`]);
     expect(log(w).filter(line => line.startsWith("gh pr create"))).toHaveLength(
       1,
     );
@@ -818,6 +823,7 @@ const amendRounds = (): unknown[] =>
 describe("build's final check and its repair", () => {
   it("takes a machine slot: the project's `heavy` list matches the check script", () => {
     expect(takesSlot("check")).toBe(true);
+    expect(takesSlot("precheck")).toBe(true);
   });
 
   it("exits 0 with no output on a pass", () => {
