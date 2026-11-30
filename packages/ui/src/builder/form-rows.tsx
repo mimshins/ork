@@ -39,6 +39,7 @@ export const ListField = ({
   fixed,
   minRows = 0,
   draw,
+  problemId,
 }: FieldProps &
   Draws & {
     item: JsonSchema;
@@ -52,6 +53,7 @@ export const ListField = ({
       description={descriptionOf(schema)}
       name={name}
       open={rows.length > 0}
+      problemId={problemId}
     >
       {rows.map((row, index) => (
         <div
@@ -106,6 +108,7 @@ export const RecordField = ({
   context,
   valueSchema,
   draw,
+  problemId,
 }: FieldProps & Draws & { valueSchema: JsonSchema }) => {
   const rows = isRecord(value) ? Object.entries(value) : [];
   const [adding, setAdding] = useState("");
@@ -116,6 +119,7 @@ export const RecordField = ({
       description={descriptionOf(schema)}
       name={name}
       open={rows.length > 0}
+      problemId={problemId}
     >
       {rows.map(([key, row]) => (
         <div

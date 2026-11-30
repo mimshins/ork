@@ -61,23 +61,29 @@ empty `from` shows `forEach.from-path` until a list is chosen.
   tasks", "Cancel". A problem is tied to its control: while a field has one, its
   control has `aria-invalid="true"` and an `aria-describedby` that lists the
   control's hint, then the problem's lines, so a screen reader reads why a value
-  is refused when the control is focused (not as a live announcement, and the
-  problem's icon stays `aria-hidden`). A field makes one id for its problem and
-  wraps the lines in one element; each hand-drawn control spreads
-  `problemProps(field)` to get both attributes. This holds for every control a
-  field draws: the generated text, number, free and choice controls, the
-  Builder's own (owner, join count, a gate's answers, the notify target, agent,
-  the skills picker, `watch.until`), "List from", "Most items", "Most at once",
-  and the declare form's "New list" and "Item fields". A group's own problem (a
-  list, record, variant or object) is not tied
-  ([L525](../gaps/builder-problems-limits.md)), and none is announced when it
-  appears ([L526](../gaps/builder-problems-limits.md)), except the "Most items"
-  and "Most at once" counts, whose problem sits in a `role="alert"` region: they
-  are announced when they appear and read again on focus, unlike another
-  field's. A variant field draws a nested field for the same path, so its
-  problem lines are drawn twice (the outer copy has no id nothing refers to; the
-  inner one is tied); that is older than this tie and harmless to a screen
-  reader. The select's "(not offered)" is part of its option name.
+  is refused when the control is focused (the tie itself is not a live
+  announcement, and the problem's icon stays `aria-hidden`). A field makes one
+  id for its problem and wraps the lines in one element; each hand-drawn control
+  spreads `problemProps(field)` to get both attributes. This holds for every
+  control a field draws: the generated text, number, free and choice controls,
+  the Builder's own (owner, join count, a gate's answers, the notify target,
+  agent, the skills picker, `watch.until`), "List from", "Most items", "Most at
+  once", and the declare form's "New list" and "Item fields". A group's own
+  problem (an object, a list, a record, or For each at `nodes.<id>.forEach`) is
+  tied to its `summary`, which takes focus: the `summary` gets an
+  `aria-describedby` pointing at the problem's lines. Neither it nor its
+  `details` gets `aria-invalid`, `details` gets no new attribute, and the
+  problem is not repeated on a group or control inside. The lines are drawn
+  after the group, so they show while it's closed. A variant field draws a
+  nested field for the same path, and only that one draws the problem's lines,
+  once, tied to what the variant draws: a single control, or a group's
+  `summary`. Its "… as" select is not tied. Where a custom control takes the
+  variant's path, that field draws the lines itself. A new problem is also
+  [announced](./panels-builder-logs-and-decisions.md#builder) after the person's
+  own change; no field is a live region. A bad "Most items" or "Most at once"
+  count is the Builder's own check, and only its `role="alert"` region says it:
+  it is announced when it appears and read again on focus. The select's "(not
+  offered)" is part of its option name.
 - **Tokens:** none new. The group, hints, problems and form reuse the Builder's
   existing classes and components, so no pairing is added to
   [pairings.ts](../../packages/ui/test/pairings.ts).

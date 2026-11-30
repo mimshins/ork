@@ -14,7 +14,7 @@ where it applies; this register is the list to decide from.
 - A **chore** is upkeep on the repository rather than on Ork.
 
 Add an entry in the change that finds it, and remove it in the change that
-closes it. Ids are never reused: the next limit is L564, and the next chore is
+closes it. Ids are never reused: the next limit is L567, and the next chore is
 C19 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
 can each take the next one; `tools/decisions/renumber.ts` moves the ids a change
 adds that a fetched ref already has before the change is rebased). At a review,
@@ -579,6 +579,11 @@ Found closing the list QA follow-ups (list filters):
   shows, but a cost drawn as `$0.42` is `$0.4181` in the name, so axe reports
   `label-content-name-mismatch` (WCAG 2.5.3). Every drawn string, as drawn,
   should be in the name in order (found by the 2026-11-16 accessibility pass).
+  The Builder's problem-count cards get the same finding, rated serious (found
+  by a later Chrome check). Their drawn words, such as `build` and `1 error`,
+  are in the name in order. But `node-card.tsx` puts no text between the id and
+  the status badge, so axe 4.14.0's code reads them as `build1 error`, which the
+  name ("build, 1 error, …") doesn't hold as words.
 - **L386 · Notifications and Worktrees take a tab stop per control.** 99 stops
   in Notifications (48 of them disabled "Mark read" on read items) and 44 in
   Worktrees. Both work by keyboard; one roving stop per list, as the runs list

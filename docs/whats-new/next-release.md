@@ -4,6 +4,13 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **The Builder says new problems aloud, and reads a group's problem.** After
+  your own edit or undo, a screen reader hears each new error or warning once,
+  with its node and field; several arrive as one message. A problem on a whole
+  list, record, object or For each group is now read with the group's heading,
+  and a field that offers several shapes shows its problem once, not twice
+  ([accessibility](../guides/browser-view/keys-and-accessibility.md#accessibility)).
+
 - **On `omp`, a held call's refusal no longer says Ork paused the node when it
   waited for a `heavy` slot.** A call held past the 9-minute window is now
   refused with "Ork ended this turn before this call ran, so it did not run. Do

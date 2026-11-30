@@ -145,6 +145,7 @@ export const ForEachControl = ({
       description={descriptionOf(field.schema)}
       name="forEach"
       open={opened}
+      problemId={field.problemId}
     >
       <div
         className={styles["fields"]}

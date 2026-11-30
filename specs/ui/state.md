@@ -56,9 +56,11 @@ closed.
 ([builder-session.ts](../../packages/ui/src/state/builder-session.ts)) is what
 the [Builder](./panels-builder-logs-and-decisions.md#builder) has open: its
 project, the workflow, the server's last answer about it, the selected card, the
-undo steps, and the queue its changes wait in. It lives here, beside the run
-selection, so a panel moved to another group, closed and reopened, or stacked in
-a [narrow window](./workspace-layout-and-narrow-window.md#a-narrow-window) shows
+undo steps, the problems already known (so only new ones are
+[announced](./panels-builder-logs-and-decisions.md#builder)), and the queue its
+changes wait in. It lives here, beside the run selection, so a panel moved to
+another group, closed and reopened, or stacked in a
+[narrow window](./workspace-layout-and-narrow-window.md#a-narrow-window) shows
 the same workflow, card and undo; an answer that arrives while no Builder shows
 reaches the next one. The server keeps the draft itself.
 

@@ -49,7 +49,12 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
   the same path as an HTTP 500, so one failed-read test covers both.
 - oxlint's `max-dependencies` of 10 is why `feedback.ts` wires the plugin as
   `{...cmd, plugins}` and `useDecisionsRead` holds the read-failure check; put
-  new imports in a sibling module rather than raising the limit.
+  new imports in a sibling module rather than raising the limit. The same cap
+  (`import/max-dependencies`) is why the Builder's announce call lives in
+  `builder/use-problem-voice.ts`, not `use-builder.ts`, which keeps
+  `problem-voice.ts` pure.
+- In a "silent on X" test, if what's already remembered holds the problem, the
+  step cannot fail: use a different problem before the step under test.
 - A test that picks a run with `store.runs()[0]` depends on store order; select
   the run by id.
 - Tests of following several runs in store order (`followRuns`,

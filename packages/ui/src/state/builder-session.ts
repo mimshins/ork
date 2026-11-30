@@ -4,14 +4,21 @@
  *   closing and reopening it, or a window that crosses into the one-column
  *   layout mounts a new panel, which shows the same workflow, selection and
  *   undo history. The server holds the draft; this holds which one, the last
- *   answer about it, and the queue its changes wait in, so an answer on its way
+ *   answer about it, the problems already known (so only new ones are
+ *   announced), and the queue its changes wait in, so an answer on its way
  *   while no panel shows reaches the next one. Opening, selecting and each new
  *   answer tell the Context panel (context-target.ts); a panel mounting again
  *   tells it nothing.
  */
 
-import type { BuilderEditAnswer, BuilderView } from "@krapht/ork-server/client";
+import type {
+  BuilderEditAnswer,
+  BuilderView,
+  Diagnostic,
+} from "@krapht/ork-server/client";
 import { Container } from "react-containerized-state";
+
+import { newProblems, nextRemembered } from "../builder/problem-voice.ts";
 
 export type Opened = { project: string; name: string };
 
@@ -44,6 +51,8 @@ export const createBuilderSession = (tell: Tell) => {
   const selected = Container.create<string | null>(null);
   /** This page's undo steps, up to the last save. */
   const history = Container.create<readonly Step[]>([]);
+  /** What the next answer's problems are new against. */
+  let remembered: readonly Diagnostic[] = [];
   let queue: Promise<unknown> = Promise.resolve();
 
   const choose = (target: Opened, node: string | null): void => {
@@ -74,6 +83,7 @@ export const createBuilderSession = (tell: Tell) => {
      */
     show: (target: Opened | null, shown: BuilderView | null): void => {
       const before = opened.getValue();
+      remembered = shown?.diagnostics ?? [];
       void opened.setValue(target);
       void view.setValue(shown);
       void selected.setValue(null);
@@ -87,13 +97,16 @@ export const createBuilderSession = (tell: Tell) => {
         tell.builderChanged(target.project, target.name, shown.draft);
       }
     },
-    /** A new answer about what's open. */
-    update: (shown: BuilderView): void => {
+    /** A new answer about what's open; gives back the problems new in it. */
+    update: (shown: BuilderView): readonly Diagnostic[] => {
+      const fresh = newProblems(remembered, shown.diagnostics);
+      remembered = nextRemembered(remembered, shown.diagnostics);
       void view.setValue(shown);
       const target = opened.getValue();
       if (target !== null) {
         tell.builderChanged(target.project, target.name, shown.draft);
       }
+      return fresh;
     },
     /** The person selects a card, or none: the Context panel follows. */
     select: (node: string | null): void => {

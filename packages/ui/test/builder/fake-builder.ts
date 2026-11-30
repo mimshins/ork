@@ -13,7 +13,7 @@ import {
   newWorkflowText,
   parseWorkflow,
 } from "@krapht/ork-server";
-import type { WorkflowEdit } from "@krapht/ork-server/client";
+import type { Diagnostic, WorkflowEdit } from "@krapht/ork-server/client";
 import { z } from "zod";
 
 const SCHEMA: unknown = JSON.parse(
@@ -36,6 +36,8 @@ export const fakeBuilder = () => {
     saved: false,
     draft: false,
     edits: [] as WorkflowEdit[],
+    /** What the checks say, in place of the format's own, if a test says. */
+    diagnostics: null as Diagnostic[] | null,
   };
   const viewOf = () => {
     const parsed = parseWorkflow(held.text);
@@ -46,7 +48,7 @@ export const fakeBuilder = () => {
       text: held.text,
       document,
       graph,
-      diagnostics: parsed.ok ? [] : parsed.diagnostics,
+      diagnostics: held.diagnostics ?? (parsed.ok ? [] : parsed.diagnostics),
       walk: parsed.ok ? "Walked 2 ways through: 1 succeeds, 1 fails." : null,
       draft: held.draft,
       baseHash: null,

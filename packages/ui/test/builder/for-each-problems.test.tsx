@@ -23,14 +23,15 @@ const LINES = ["First thing wrong.", "Second thing wrong."];
 
 const FOR_EACH: FormPath = ["nodes", "build", "forEach"];
 
-const drawForEach = (lines: readonly string[]) => {
+const FROM: FormPath = [...FOR_EACH, "from"];
+
+const drawForEach = (lines: readonly string[], path: FormPath = FROM) => {
   render(
     <main>
       <Field
         context={{
           custom: field => forEachControl(builder, "build", field),
-          problems: at =>
-            at.join(".") === [...FOR_EACH, "from"].join(".") ? lines : [],
+          problems: at => (at.join(".") === path.join(".") ? lines : []),
           change: () => {},
         }}
         name="forEach"
@@ -42,6 +43,28 @@ const drawForEach = (lines: readonly string[]) => {
     </main>,
   );
 };
+
+const groupSummary = (): HTMLElement =>
+  screen.getByText("For each", { selector: "summary" });
+
+describe("the For each group", () => {
+  it("describes its summary by its own problem, and no control", () => {
+    drawForEach(LINES, FOR_EACH);
+    expect(described(groupSummary())).toEqual([LINES.join("")]);
+    expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
+    expect(
+      [...document.querySelectorAll<HTMLElement>("input, button")]
+        .flatMap(control => described(control))
+        .join(""),
+    ).not.toContain("First thing wrong.");
+    expect(screen.getAllByText("First thing wrong.")).toHaveLength(1);
+  });
+
+  it("leaves its summary plain when the problem is a field's", () => {
+    drawForEach(LINES);
+    expect(groupSummary().getAttribute("aria-describedby")).toBeNull();
+  });
+});
 
 describe("the For each controls", () => {
   it("ties List from to its problem", () => {

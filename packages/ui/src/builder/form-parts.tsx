@@ -48,7 +48,7 @@ export type FieldProps = {
   /**
    * The id of this field's `Problems` lines, set by `Field` only while it has
    * problems. A control draws it as `aria-describedby` and, being set, as
-   * `aria-invalid` and `invalid`.
+   * `aria-invalid` and `invalid`; a group only describes its summary by it.
    */
   problemId?: string | undefined;
 };
@@ -213,18 +213,27 @@ export const Group = ({
   name,
   description,
   open,
+  problemId,
   children,
 }: {
   name: string;
   description?: string | undefined;
   open: boolean;
+  /** The id of the group's own `Problems` lines, drawn after it by `Field`. */
+  problemId?: string | undefined;
   children: ReactNode;
 }) => (
   <details
     className={styles["group"]}
     open={open}
   >
-    <summary className={styles["summary"]}>{labelOf(name)}</summary>
+    {/* The summary takes focus, so it is what reads the group's problem. */}
+    <summary
+      aria-describedby={problemId}
+      className={styles["summary"]}
+    >
+      {labelOf(name)}
+    </summary>
     {description === undefined ? null : (
       <p className={styles["hint"]}>
         <CodeText text={description} />

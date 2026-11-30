@@ -112,6 +112,7 @@ export const controlOf = (props: FieldProps): ReactNode => {
           description={description}
           name={name}
           open={isRecord(value) && Object.keys(value).length > 0}
+          problemId={problemId}
         >
           <ObjectFields
             context={context}
@@ -187,16 +188,22 @@ export const Field = (props: FieldProps) => {
     hint === undefined
       ? tied
       : { ...tied, schema: { ...schema, description: hint } };
+  const custom = context.custom?.(tied) ?? null;
+  // A variant draws a nested `Field` at this same path, which draws the lines
+  // and ties them to its control.
+  const delegates = custom === null && kindOf(shown.schema).kind === "variants";
   return (
     <div
       className={styles["field"]}
       data-problem={problems.length > 0 ? "" : undefined}
     >
-      {context.custom?.(tied) ?? controlOf(shown)}
-      <Problems
-        id={tied.problemId}
-        lines={problems}
-      />
+      {custom ?? controlOf(shown)}
+      {delegates ? null : (
+        <Problems
+          id={tied.problemId}
+          lines={problems}
+        />
+      )}
     </div>
   );
 };

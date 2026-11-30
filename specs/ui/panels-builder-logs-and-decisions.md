@@ -55,6 +55,43 @@ editor and `ork validate`.
 - **What's open outlives the panel:** the project, the workflow, the selected
   card and the undo steps are kept in the page's [state](./state.md), so moving,
   closing or stacking the panel shows them again.
+- **New problems are announced,** once and politely, through the workspace's
+  [live region](./workspace-frame-and-banner.md)
+  ([which are new and the words](../../packages/ui/src/builder/problem-voice.ts),
+  [the call](../../packages/ui/src/builder/use-problem-voice.ts)). Outside a
+  shell there is no region, and nothing is said.
+  - **When:** only on a successful answer to an edit or an undo, for the
+    workflow still open. Opening or creating a workflow, a discard and a save
+    are silent, and only reset or refresh what is compared against, as is a
+    problem that only goes away. A refused edit keeps its alert and announces no
+    problem.
+  - **New:** every error and warning the server reports counts, including those
+    no field shows. One is known by its code, message and path, list indexes
+    left out, so removing a row above it doesn't say it again. They are counted,
+    so a second with the same words on another row is new. What was known is
+    kept with what's open, so it outlives the panel. While the file fails the
+    format's own checks (`schema.*` or `yaml.*`), the compiler doesn't run, so
+    earlier problems of other codes that the answer lacks are kept: they aren't
+    said again when it passes. Only those the answer lacks are added, since
+    adding all would raise the counts and silence a real second problem. A
+    format error that was fixed and returns is said again.
+  - **Words:** `New problem on <node>, <Field>: <words>.`, or `New warning`.
+    `<words>` are the problem's line, ending in exactly one period. `<Field>` is
+    the label made from the last named segment of the path (after `nodes.<id>`
+    for a node's problem), so it can differ from the control's label:
+    `forEach.from` says "From" and `maxItems` "Max items"
+    ([L566](../gaps/builder-problems-limits.md)). A path that stops at the node
+    has no field part. Outside a node, `in the workflow` replaces `on <node>`.
+  - **Several** make one message, errors first: `N new problems.`
+    (`N new warnings.` with no error), then up to three entries such as
+    `On build, Model: <words>.` (`In the workflow, <Field>: <words>.` outside a
+    node, `On <node>: <words>.` with no field), then `and N more.`
+  - **Not said:** what only the Builder's own checks find
+    ([L564](../gaps/builder-problems-limits.md); the two For each counts have
+    their own
+    [alert](./panels-builder-for-each-checks.md#keys-names-and-tokens)). A
+    renamed node's problems are said again
+    ([L565](../gaps/builder-problems-limits.md)).
 - **Save** writes the workflow's file, whole, and never commits. Errors block
   it. If the file changed since the draft began, it asks before replacing it.
 - **Run…** saves, says this is a real run, names the nodes that act outside the

@@ -5,7 +5,8 @@
  *   (state/builder-session.ts), so a panel moved, closed or stacked shows it
  *   again. Changes go one at a time and in order, and read what they build on
  *   when their turn comes, so nothing acts on a stale view. An answer about a
- *   workflow that's no longer open changes nothing on screen. Undo is this
+ *   workflow that's no longer open changes nothing on screen. Problems that an
+ *   edit or an undo brings are announced (use-problem-voice.ts). Undo is this
  *   page's history, up to the last save.
  */
 
@@ -23,11 +24,13 @@ import { useAppState } from "../state/context.tsx";
 import { readAt, sameJson } from "./builder-model.ts";
 import type { FormPath } from "./form-parts.tsx";
 import { useBuilderLists } from "./use-builder-lists.ts";
+import { useProblemVoice } from "./use-problem-voice.ts";
 
 const paramsOf = ({ project, name }: Opened) => ({ id: project, name });
 
 export const useBuilder = () => {
   const { client, builder: session } = useAppState();
+  const sayProblems = useProblemVoice();
   // The containers: a turn reads what they hold when it runs, which may be
   // newer than this render.
   const { inTurn, history, view: viewNow, opened: openedNow } = session;
@@ -79,19 +82,27 @@ export const useBuilder = () => {
     [forProject, openedNow, showOpened],
   );
 
-  /** Shows an answer about `target`, if it's still what's open. */
+  /**
+   * Shows an answer about `target`, if it's still what's open. With `speak`,
+   * the answer is to the person's own change, so its new problems are said.
+   */
   const take = useCallback(
-    (target: Opened, answer: CallResult<BuilderView>): boolean => {
+    (
+      target: Opened,
+      answer: CallResult<BuilderView>,
+      { speak }: { speak: boolean },
+    ): boolean => {
       if (!isOpen(target)) return answer.ok;
       if (answer.ok) {
-        session.update(answer.data);
+        const fresh = session.update(answer.data);
+        if (speak) sayProblems(fresh);
         setRefusal(null);
         return true;
       }
       setRefusal(answer.error);
       return false;
     },
-    [isOpen, session],
+    [isOpen, sayProblems, session],
   );
 
   const open = useCallback(
@@ -131,7 +142,7 @@ export const useBuilder = () => {
         params: paramsOf(target),
         body: { edits },
       });
-      const done = take(target, answer);
+      const done = take(target, answer, { speak: true });
       if (
         answer.ok &&
         isOpen(target) &&
@@ -186,7 +197,7 @@ export const useBuilder = () => {
               params: paramsOf(opened),
               body: last,
             });
-            if (take(opened, answer)) {
+            if (take(opened, answer, { speak: true })) {
               writeHistory(history.getValue().slice(0, -1));
             }
           }),
@@ -240,7 +251,8 @@ export const useBuilder = () => {
         // Older text can't come back: undoing past a save could put back what
         // someone else has since replaced, with no one asked.
         if (isOpen(opened)) writeHistory([]);
-        take(opened, await client.call("builderView", { params }));
+        const saved = await client.call("builderView", { params });
+        take(opened, saved, { speak: false });
         toasts.add({ title: `Saved ${opened.name}` });
         return true;
       });

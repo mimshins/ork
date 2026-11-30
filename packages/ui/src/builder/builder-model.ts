@@ -32,6 +32,10 @@ export const problemWords = (problem: Diagnostic): string => {
     : diagnosticText(problem);
 };
 
+/** Whether the format's own checks made it, before the compiler could run. */
+export const isFormatProblem = ({ code }: Diagnostic): boolean =>
+  /^(schema|yaml)\./u.test(code);
+
 /** The errors and warnings on each node. */
 const problemsByNode = (
   problems: readonly Diagnostic[],
@@ -55,7 +59,7 @@ export const factsOf = (
   const byNode = problemsByNode(problems);
   // A file the format refuses never reaches the compiler, so a card with no
   // problem so far may still have one.
-  const checked = !problems.some(({ code }) => /^(schema|yaml)\./u.test(code));
+  const checked = !problems.some(problem => isFormatProblem(problem));
   return new Map(
     graph.nodes.map(({ id }): [string, NodeFacts] => {
       const own = byNode.get(id) ?? [];

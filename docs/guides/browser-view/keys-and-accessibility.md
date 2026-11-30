@@ -34,10 +34,22 @@ whatever the system says. Changes are announced through one polite live region.
 
 In the Builder, a field the checks refuse is read with its control: when you
 focus it, a screen reader says it is invalid, then its hint and the problem in
-words. The problem is not announced as it appears, so after you leave a field
-with a bad value, go back to it to hear why. A problem on a whole list, record
-or group of fields is shown as text only, not tied to a control. The Model hint
-lists what a template may read once; Effort only points to it.
+words. When the problem belongs to a whole group of fields, such as a list or
+For each, it is read as the description of the group's heading, the line that
+opens and closes it. The Model hint lists what a template may read once; Effort
+only points to it.
+
+A new error or warning is also announced after your own edit or undo, once, with
+its node and field: "New problem on build, Model: …". Several arrive as one
+message, errors first, which names up to three and counts the rest. Opening,
+creating, saving or discarding a workflow announces no problems. The field's
+name comes from the workflow file's key, so it can differ from the label on
+screen (For each's "List from" is announced as "From").
+
+Two things behave differently. What only the Builder checks itself, such as the
+form that declares a new list, is not announced this way, though a bad "Most
+items" or "Most at once" count is still announced by its own alert. Renaming a
+node announces its existing problems again.
 
 It has been audited with axe and by keyboard in Chrome, but not yet with a real
 screen reader or by touch. If something does not work for you, please
