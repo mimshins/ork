@@ -150,10 +150,13 @@ codec chains the rest of its handshake through `decode`'s `write` (a reply to
 
 ## Limits
 
-[L497 to L502 and L534 to L537](../gaps/omp-limits.md), as the gate run left
-them: chunked frames are not read (`omp` cut the one large output it was given,
-so none came), a cost cap over several prompts and protocol version 2, event
-volume, approvals paired first in, first out, and what host tools leave
-unmeasured (cancel, `loadMode`, what `omp` reads from a failed result). For
-`codex app-server`, [L548 to L559](../gaps/codex-app-server-limits.md): shapes
-read from the schema, not a run, and the rest of its list.
+[L497, L499, L500, L502, L534, L535 and L537](../gaps/omp-limits.md), as the
+gate run left them: chunked frames are not read (`omp` cut the one large output
+it was given, so none came), a cost cap over several prompts and protocol
+version 2, event volume, approvals paired first in, first out, and what host
+tools leave unmeasured (cancel, `loadMode`, what `omp` reads from a failed
+result). For `codex app-server`,
+[L548 to L559](../gaps/codex-app-server-limits.md): shapes read from the schema,
+not a run, and the rest of its list. For both, [L563](../gaps/omp-limits.md): a
+message sent after the session's end frame, or just before a deferral's `abort`
+and not yet answered, is lost with no sign.

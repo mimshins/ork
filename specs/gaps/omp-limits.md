@@ -10,7 +10,7 @@ and G46 are closed). L497 to L502 came with the rpc path
 model check and the deferral reason
 ([ADR-113](../../decisions/ADR-113-omp-host-tools.md)), both built and tested on
 a fake `omp` that replays the spike's frames. L560 to L562 came with the gate
-run.
+run, and L563 from reading the two-way client.
 
 Found building the `omp` driver (spec: [runtime/omp.md](../runtime/omp.md))
 ([RFC-026](../../rfcs/archived/RFC-026-omp-driver.md)), reading `omp` 18.22.2's
@@ -153,13 +153,17 @@ simpler, or could not be checked:
 - **L497 · A frame `omp` sends in chunks is not read.** `ready` reports
   `maxFrameBytes: 1048576` and says frames above it come in chunks; no chunk was
   captured, so its shape is unknown and cannot be reassembled blind. The codec
-  recognizes a chunk marker (a guess) and ends the leg failed with one line
-  naming the limit. Shortcut: no reassembly; upgrade once a real chunked frame
-  is captured. On the gate run a 2 MB single-line output did not make one: `omp`
-  cut it to 768 bytes itself (`details.meta.limits.columnTruncated`, the rest
-  kept as `artifact://0`), and the largest frame was 258,368 bytes, mostly the
-  call's `details.trace.history`. How `omp` cuts a result that is large in
-  lines, or a long file read, is not measured.
+  takes a frame as a chunk on any of three guessed markers (a `type` containing
+  `chunk`, a `chunk` field, or `chunked: true`) and ends the leg failed with one
+  line naming the limit. The breadth is deliberate until a real chunk is
+  captured (maintainer, 2026-11-30): it fails closed, so a harmless frame that
+  matches one marker would end the leg. Shortcut: no reassembly; upgrade once a
+  real chunked frame is captured. On the gate run a 2 MB single-line output did
+  not make one: `omp` cut it to 768 bytes itself
+  (`details.meta.limits.columnTruncated`, the rest kept as `artifact://0`), and
+  the largest frame was 258,368 bytes, mostly the call's
+  `details.trace.history`. How `omp` cuts a result that is large in lines, or a
+  long file read, is not measured.
 - **L499 · A cost cap over several prompts and protocol version 2 are not
   measured.** `--max-cost` over rpc is measured for one prompt: a node capped at
   $0.10 ended with `prompt_result` of status `error` and `error.code`
@@ -245,3 +249,12 @@ simpler, or could not be checked:
   worktree bug that `fbd8b8fc` fixed was one cause), the question goes to a
   person with nothing in the run's log saying a fork was tried or why it was not
   made. An event or a log line naming the plan's failure would close it.
+- **L563 · A message sent as a two-way session ends is lost with no sign.**
+  Found by reading the code, not reproduced; not specific to `omp` (the client
+  serves `codex-app-server` too). After the session's end frame the leg closes
+  stdin but keeps its input attached until the process exits (up to 10 s). A
+  message sent then (`Session.send`, through the input's `write`) goes to
+  `message()`, `write()` skips it as stdin is no longer writable, and its
+  rejection at the leg's end is ignored. Likewise a message written just before
+  a deferral's `abort` and not yet answered is rejected, not queued for the
+  resumed leg; whether `omp` acts on it before aborting is not measured.

@@ -505,22 +505,30 @@ describe("runDuplexLeg's messages", () => {
     expect(texts(run.events)).toEqual(["mid-call", "allow"]);
   });
 
-  it("rejects the interrupt's own request and a pending message when the leg ends", async () => {
-    const run = start("deaf");
-    await yielded(run, "session.started");
-    const pending = run.io().message("hi");
-    run.io().stop();
-    await expect(pending).rejects.toThrow("ended");
-    await run.finish;
-    const replies = await Promise.allSettled(waited.map(({ reply }) => reply));
-    // The prompt, the message, the interrupt.
-    expect(waited.map(({ id }) => id)).toEqual(["r1", "r2", "r3"]);
-    expect(replies.map(({ status }) => status)).toEqual([
-      "fulfilled",
-      "rejected",
-      "rejected",
-    ]);
-  });
+  it.each([
+    ["stop", { kind: "failed", end: "interrupted" }],
+    ["defer", { kind: "deferred" }],
+  ] as const)(
+    "rejects the interrupt's own request and a pending message when a %s ends the leg",
+    async (action, end) => {
+      const run = start("deaf");
+      await yielded(run, "session.started");
+      const pending = run.io().message("hi");
+      run.io()[action]();
+      await expect(pending).rejects.toThrow("ended");
+      await expect(run.finish).resolves.toMatchObject(end);
+      const replies = await Promise.allSettled(
+        waited.map(({ reply }) => reply),
+      );
+      // The prompt, the message, the interrupt.
+      expect(waited.map(({ id }) => id)).toEqual(["r1", "r2", "r3"]);
+      expect(replies.map(({ status }) => status)).toEqual([
+        "fulfilled",
+        "rejected",
+        "rejected",
+      ]);
+    },
+  );
 
   it("keeps a message sent once deferring began for the resumed leg, never the dying turn", async () => {
     const run = start("wait");

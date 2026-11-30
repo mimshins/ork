@@ -98,6 +98,14 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
   so the `existsSync(STOPPED)` check in `omp-guard.ts` is the only guard against
   a held call running. `FAKE_OMP_IGNORE_SIGINT=1` keeps the fake alive past
   SIGINT to test it.
+- In the guard's hold tests (`omp-guard.test.ts`), wait until the fake endpoint
+  has seen the hold request (`endpoint.seen`, filled when the request body ends,
+  before the reply), not for a fixed delay. On a slow machine a delay could
+  write the stopped marker before the guard's first `STOPPED` check, so the test
+  passed without reaching the second, and a "still pending" assertion could fail
+  falsely. These waits were checked by shape only; the flake fix is not proven
+  under load. Fixed waits asserting that something did not happen stay: nothing
+  signals that case.
 - `specs/check-once.md` is near the 200-line hub limit; the next addition to it
   needs a chunk split first
   ([docs-structure](../skills/docs-structure/SKILL.md)).

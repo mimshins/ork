@@ -21,7 +21,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import {
@@ -419,9 +419,11 @@ describe("the omp guard's hold", () => {
     const endpoint = await standIn(() => release.promise);
     const guard = await loadGuard({ allow: ["Bash"] }, endpoint.hold);
     const pending = outcome(guard, "bash", { command: "ls" });
+    await vi.waitFor(() => {
+      expect(endpoint.seen).toHaveLength(1);
+    }, 5000);
     const early = await Promise.race([pending, delay(150, "waiting")]);
     expect(early).toBe("waiting");
-    expect(endpoint.seen).toHaveLength(1);
     release.resolve({ status: 200, body: "{}" });
     expect(await pending).toBe("runs");
     await endpoint.close();
@@ -488,7 +490,9 @@ describe("the omp guard's hold", () => {
     const endpoint = await standIn(() => release.promise);
     const guard = await loadGuard({ allow: ["Bash"] }, endpoint.hold);
     const pending = outcome(guard, "bash", { command: "ls" });
-    await delay(100);
+    await vi.waitFor(() => {
+      expect(endpoint.seen).toHaveLength(1);
+    }, 5000);
     writeFileSync(path.join(guard.dir, OMP_STOPPED_FILE), "");
     // An aborted hold answers "go".
     release.resolve({ status: 200, body: "{}" });

@@ -75,12 +75,13 @@ overlay names no entry for. The `omp-rpc` codec reads such a request:
 
 - With `Approve` and `Deny` among its options, it goes to `ports.human.permit`
   (the call `permission.ts` makes for `claude-code`) with the tool and arguments
-  of the `tool_execution_start` before it: the request names no call, so they
-  are paired **by order** ([L502](../gaps/omp-limits.md)). Allow answers an
-  `extension_ui_response` with `value: "Approve"`, deny `"Deny"`. Ork never
-  sends `Approve … for this session`. Measured on the gate run: the `select`'s
-  title names the tool but carries no arguments, an `Approve` let the call run
-  and a `Deny` stopped it, in order ([the gate run](./omp-gate.md)).
+  of the oldest call that has started (`tool_execution_start`) and is neither
+  paired nor ended: the request names no call, so they are paired **by order**
+  ([L502](../gaps/omp-limits.md)). Allow answers an `extension_ui_response` with
+  `value: "Approve"`, deny `"Deny"`. Ork never sends
+  `Approve … for this session`. Measured on the gate run: the `select`'s title
+  names the tool but carries no arguments, an `Approve` let the call run and a
+  `Deny` stopped it, in order ([the gate run](./omp-gate.md)).
 - A `select` with no `Approve` or `Deny` option, or one with no call to pair, is
   answered as a cancel; a request it cannot read is never an allow.
 - A request of another method (`setWidget`, …) gets no answer and no error.

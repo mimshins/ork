@@ -500,10 +500,14 @@ describe("the omp rpc codec", () => {
     ]);
   });
 
-  it("fails the leg at a chunked frame, naming the limit", () => {
+  it.each([
+    ["a type naming chunk", { type: "frame_chunk", id: "c1", index: 0 }],
+    ["a chunk field", { type: "message_update", chunk: { index: 0 } }],
+    ["chunked: true", { type: "message_update", chunked: true }],
+  ])("fails the leg at a chunked frame (%s), naming the limit", (_, frame) => {
     const codec = opened();
-    expect(
-      codec.decode({ type: "frame_chunk", id: "c1", index: 0, data: "…" }).fail,
-    ).toContain("1048576-byte frame limit");
+    expect(codec.decode({ ...frame, data: "…" }).fail).toContain(
+      "1048576-byte frame limit",
+    );
   });
 });
