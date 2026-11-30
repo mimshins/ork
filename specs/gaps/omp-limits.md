@@ -6,19 +6,20 @@ Status: **Open**: to decide at the next review, as the register's other entries.
 The gaps found with them are G47 to G49 in [the register](../gaps.md#gaps) (G45
 and G46 are closed). L497 to L502 came with the rpc path
 ([RFC-027](../../rfcs/archived/RFC-027-long-lived-protocol-drivers.md),
-[the client](../runtime/duplex-client.md)) and L534 to L540 with host tools, the
-model check and the deferral reason
-([ADR-113](../../decisions/ADR-113-omp-host-tools.md)), both built and tested on
-a fake `omp` that replays the spike's frames. L560 to L562 came with the gate
-run, and L563 from reading the two-way client.
+[the client](../runtime/duplex-client.md)) and L534 to L539 with host tools and
+the model check ([ADR-113](../../decisions/ADR-113-omp-host-tools.md)), both
+built and tested on a fake `omp` that replays the spike's frames. L560 to L562
+came with the gate run, and L563 from reading the two-way client.
 
 Found building the `omp` driver (spec: [runtime/omp.md](../runtime/omp.md))
 ([RFC-026](../../rfcs/archived/RFC-026-omp-driver.md)), reading `omp` 18.22.2's
 own documents and running its free hand check (no paid model call, a local
 stand-in for the model), and on its capped gate run (2026-11-21,
 [measured](../runtime/omp-gate.md#measured-on-the-gate-run)), which proved it.
-L498, L501 and L536 were closed by the gate run and are gone. What was left
-simpler, or could not be checked:
+L498, L501 and L536 were closed by the gate run and are gone. L540 (the guard's
+refusal said Ork paused the node on a `heavy` slot deferral too) was closed
+later, when the refusal became one neutral text for both causes, and is gone
+too. What was left simpler, or could not be checked:
 
 - **L464 · A pause that outlasts the hold window costs one resume.** A held call
   waits up to `OMP_HOLD_WINDOW_MS` (9 minutes, `claude-code`'s). Past it the
@@ -224,12 +225,6 @@ simpler, or could not be checked:
   `ork validate` stays offline, and `ork run --node` and `ork chat` do not
   check, so an unknown exact model there still fails when the session starts.
   Running the check there waits until the preflight's form is settled.
-- **L540 · The guard's refusal text still says Ork paused the node on a slot
-  deferral.** The resume message names the real reason (a pause, or a `heavy`
-  slot that was not free), but the guard's refusal, which the model reads first,
-  is "Ork paused this node, so this call did not run." on both. Carrying the
-  reason in the hold hook's answer, and following it in the fake's `PAUSED`
-  pattern, would close it.
 - **L560 · A refused shell redirect is reported as "bash is not allowed for this
   node".** Found on the gate run: a redirect in a command of a node's prompt was
   refused, and the refusal the model read named the whole `bash` tool, not the

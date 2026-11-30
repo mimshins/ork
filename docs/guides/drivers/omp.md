@@ -106,7 +106,8 @@ make.
   costs one resume, with a cold prompt cache, not one model request for each
   window. The session's usage across both stretches is added up for the node's
   budgets. The resume waits for `omp`'s start-up (above) and for a `heavy` slot
-  if the call needs one.
+  if the call needs one. As a stretch ends, the held call is refused with "Ork
+  ended this turn before this call ran, so it did not run. Do nothing else."
 - **`ork stop`.** A held call never runs: the session ends `interrupted`, with
   no report. Ork tells `omp` to abort, then closes it and ends the process if it
   is still running after a short wait. A stop while the stretch is ended at a

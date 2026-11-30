@@ -106,6 +106,11 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
   falsely. These waits were checked by shape only; the flake fix is not proven
   under load. Fixed waits asserting that something did not happen stay: nothing
   signals that case.
+- In the fake omp (`packages/runtime/test/fixtures/fake-omp.mjs`), a resumed leg
+  with no step marked as paused starts at step 0 of its script, so a one-step
+  script cannot show whether the `PAUSED` pattern matched the guard's refusal: a
+  replay test needs at least one step that ran before the held one. `PAUSED`
+  must keep matching the start of `OMP_PAUSED` in `omp-guard.ts`.
 - `specs/check-once.md` is near the 200-line hub limit; the next addition to it
   needs a chunk split first
   ([docs-structure](../skills/docs-structure/SKILL.md)).

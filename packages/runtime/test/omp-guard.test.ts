@@ -437,7 +437,7 @@ describe("the omp guard's hold", () => {
     const guard = await loadGuard({ allow: ["Bash"] }, endpoint.hold);
     expect(await outcome(guard, "bash", { command: "ls" })).toBe(OMP_PAUSED);
     expect(OMP_PAUSED).toBe(
-      "Ork paused this node, so this call did not run. Do nothing else.",
+      "Ork ended this turn before this call ran, so it did not run. Do nothing else.",
     );
     await endpoint.close();
   });

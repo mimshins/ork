@@ -4,6 +4,13 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **On `omp`, a held call's refusal no longer says Ork paused the node when it
+  waited for a `heavy` slot.** A call held past the 9-minute window is now
+  refused with "Ork ended this turn before this call ran, so it did not run. Do
+  nothing else." for a pause and a slot wait alike; the message that resumes the
+  session still names the cause ([omp](../guides/drivers/omp.md)). Upgrade: none
+  required.
+
 - **A leader's `questions: owner` now forks the leader when it has its own
   worktree.** A leader on the default `worktree` isolation failed the fork's
   plan, so its children's questions went to you with no fork and no word of why.

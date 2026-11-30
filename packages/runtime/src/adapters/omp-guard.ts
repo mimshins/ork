@@ -2,18 +2,18 @@
  * @file The `omp` guard (RFC-026): the extension Ork writes in a session's
  *   private folder and loads with `--trusted-extension`, the fence that holds
  *   an `omp` session to its node's tool rules and holds a paused node's next
- *   call. Its `tool_call` handler, for each call: maps the name to Ork's words
- *   (`bash` is `Bash`, the host tool `ork_<tool>` is `mcp__ork__<tool>`) and
- *   refuses one Ork does not know (any `mcp__` name among them); refuses
- *   everything once the session's `stopped` marker exists; refuses an address
- *   with a scheme, a path in Ork's private folder, and an `edit` or `write`
- *   whose real path is outside the worktree or that names no path it can read,
- *   `--yolo` included (`omp` has no sandbox); applies the node's rules and the
- *   reading rule with the shared matcher (`tools/tool-rules-source.ts`); then,
- *   when the session can be held, asks Ork's hold endpoint (`hold.json`: its
- *   URL and the bearer token) and waits for the answer. Its `tool_result`
- *   handler frees a `heavy` slot after a `Bash` call that was asked. Anything
- *   going wrong refuses the call.
+ *   call, or one waiting for a `heavy` slot. Its `tool_call` handler, for each
+ *   call: maps the name to Ork's words (`bash` is `Bash`, the host tool
+ *   `ork_<tool>` is `mcp__ork__<tool>`) and refuses one Ork does not know (any
+ *   `mcp__` name among them); refuses everything once the session's `stopped`
+ *   marker exists; refuses an address with a scheme, a path in Ork's private
+ *   folder, and an `edit` or `write` whose real path is outside the worktree or
+ *   that names no path it can read, `--yolo` included (`omp` has no sandbox);
+ *   applies the node's rules and the reading rule with the shared matcher
+ *   (`tools/tool-rules-source.ts`); then, when the session can be held, asks
+ *   Ork's hold endpoint (`hold.json`: its URL and the bearer token) and waits
+ *   for the answer. Its `tool_result` handler frees a `heavy` slot after a
+ *   `Bash` call that was asked. Anything going wrong refuses the call.
  */
 
 import {
@@ -38,15 +38,19 @@ export const OMP_STOPPED_FILE = "stopped";
 /** What `hold.json` holds. */
 export type OmpHoldFile = { url: string; token: string };
 
-/** The hold endpoint's answer the guard reads as "the node is still paused". */
+/**
+ * The hold endpoint's answer the guard reads as "the call is still held" (the
+ * node is paused, or no `heavy` slot came free).
+ */
 export const HELD: Readonly<Record<string, string>> = { ork: "held" };
 
 /**
- * The refusal of a call a paused node made, once the hold window ran out: the
- * runner then ends the leg, and the resumed one asks for the call again.
+ * The refusal of a held call, once the hold window ran out: the same text for a
+ * pause and a `heavy` slot wait. The runner then ends the leg, and the resumed
+ * one names the real cause and asks for the call again.
  */
 export const OMP_PAUSED =
-  "Ork paused this node, so this call did not run. Do nothing else.";
+  "Ork ended this turn before this call ran, so it did not run. Do nothing else.";
 
 /** Where the guard's own files are. */
 export type GuardFiles = {

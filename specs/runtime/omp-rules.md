@@ -111,9 +111,10 @@ request and takes no `heavy` slot.
   unknown tool name is refused (`ompToolName` returns `undefined`).
 - **A long pause** is a true deferral. At the window's end
   (`OMP_HOLD_WINDOW_MS`, `claude-code`'s 9 minutes) the endpoint answers `defer`
-  and the guard refuses the call with "Ork paused this node, so this call did
-  not run. Do nothing else." The runner then ends the leg: an `abort` frame, a
-  bounded wait for the session to settle, the process closed
+  and the guard refuses the call with "Ork ended this turn before this call ran,
+  so it did not run. Do nothing else." (`OMP_PAUSED`), the same text whether a
+  pause or a `heavy` slot wait held the call. The runner then ends the leg: an
+  `abort` frame, a bounded wait for the session to settle, the process closed
   ([the client](./duplex-client.md#what-the-client-does)). On `ork continue`
   (and a free `heavy` slot) a new leg runs `omp --mode rpc --resume <id>` with
   `--session-dir` and sends one message, asking the model to make the held call
@@ -122,20 +123,19 @@ request and takes no `heavy` slot.
   `LegContext.deferredFor`, and the codec picks the words. A pause says Ork
   paused the node and it has continued; a slot says the call waited for a free
   `heavy` slot, none came in time, the slot is now taken, and to make the same
-  call again now. (The guard's own refusal text, which the model reads first,
-  still says "Ork paused this node" on a slot deferral:
-  [L540](../gaps/omp-limits.md).) Only a resume after a deferral sends that
-  message; any other resume (a re-entered leader, a late message, a failed-check
-  retry, `ork resume`) sends the node's own prompt, as on every driver. The
-  session's usage over both legs is combined as for `claude-code`; a stop while
-  deferred ends it `interrupted` and never resumes. A pause costs one resume,
-  not one model request per window. Measured on the gate run: the deferral fired
-  at 9 minutes 0.0 seconds, `omp` answered the `abort` with a `prompt_result` of
-  status `aborted` and a `session_settled`, the process exited, the held call
-  did not run, and the `--resume` leg made it again and finished
-  ([the gate run](./omp-gate.md)). No refuse-and-repeat path is left to fall
-  back on. A hold of 135 seconds, with a handler timeout of two hours, also ran
-  on the print path.
+  call again now. The guard's refusal, which the model reads first, names no
+  cause, so it is true for both; the resume message names it. Only a resume
+  after a deferral sends that message; any other resume (a re-entered leader, a
+  late message, a failed-check retry, `ork resume`) sends the node's own prompt,
+  as on every driver. The session's usage over both legs is combined as for
+  `claude-code`; a stop while deferred ends it `interrupted` and never resumes.
+  A pause costs one resume, not one model request per window. Measured on the
+  gate run: the deferral fired at 9 minutes 0.0 seconds, `omp` answered the
+  `abort` with a `prompt_result` of status `aborted` and a `session_settled`,
+  the process exited, the held call did not run, and the `--resume` leg made it
+  again and finished ([the gate run](./omp-gate.md)). No refuse-and-repeat path
+  is left to fall back on. A hold of 135 seconds, with a handler timeout of two
+  hours, also ran on the print path.
 - **The handler's timeout.** `omp` cuts a `tool_call` handler after
   `extensionHandlers.toolCallTimeoutMs`, so the overlay sets
   `2 × OMP_HOLD_WINDOW_MS + 60 000`: one window for a pause and one for a

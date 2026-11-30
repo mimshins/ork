@@ -80,7 +80,8 @@ export const ompArgs = (spec: SessionSpec): string[] => [
 
 /**
  * The guard's reading of the hold endpoint's answer: `{}` lets the call run,
- * {@link HELD} refuses it as paused while the runner ends the leg.
+ * {@link HELD} refuses it as held (a pause or a `heavy` slot wait) while the
+ * runner ends the leg.
  */
 export const ompHoldAnswer: HoldHook["answer"] = answer =>
   answer === "go" ? {} : { ...HELD };

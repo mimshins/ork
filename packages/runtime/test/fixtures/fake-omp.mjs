@@ -36,9 +36,9 @@
  *   waits; the assistant `message_end` comes after the last answer, then the
  *   calls run concurrently. A refused call still gets `tool_execution_end`
  *   with `isError: true` and the reason, and no `tool_result` event; a call
- *   that ran gets one. A script call refused as paused ("Ork paused this
- *   node") marks its step in the session's file, and a resumed leg plays the
- *   script from it. SIGINT exits 130 at once (mid-turn after an aborted
+ *   that ran gets one. A script call refused as held ("Ork ended this turn
+ *   before this call ran") marks its step in the session's file, and a resumed
+ *   leg plays the script from it. SIGINT exits 130 at once (mid-turn after an aborted
  *   assistant message and `turn_end`); with `FAKE_OMP_IGNORE_SIGINT=1` it is
  *   ignored. `--max-cost` counts the whole session (its spend is kept in the
  *   session's file): over it before a request, it prints a `cost-gate`
@@ -523,7 +523,7 @@ const turn = async ({ say, calls = [], stopReason }) => {
 
 /** The script step being played, kept as the paused one if a call is refused as paused. */
 let step = 0;
-const PAUSED = /^Ork paused this node/u;
+const PAUSED = /^Ork ended this turn before this call ran/u;
 const call = (...calls) => turn({ calls });
 const finish = async say => {
   await turn({ say });

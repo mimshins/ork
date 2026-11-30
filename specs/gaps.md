@@ -268,9 +268,9 @@ command and file change. The new driver is unproven, so what it leaves is in
 
 Found building the `omp` driver (spec: [runtime/omp.md](./runtime/omp.md),
 RFC-026, 2026-11-19, proven on its gate run 2026-11-21; the limits found with
-them are L464 to L482, L497 to L502, L534 to L540 and L560 to L563, in
-[their chunk](./gaps/omp-limits.md); L498, L501 and L536 were closed). G45 (no
-message mid-turn, no approval) and G46 (no true deferral) were closed by
+them are L464 to L482, L497 to L502, L534 to L539 and L560 to L563, in
+[their chunk](./gaps/omp-limits.md); L498, L501, L536 and L540 were closed). G45
+(no message mid-turn, no approval) and G46 (no true deferral) were closed by
 [the two-way client](./runtime/duplex-client.md) (RFC-027, 2026-11-20).
 
 - **G47 · A node's own `.mcp.json` servers, sub-agents and `maxTurns` are not

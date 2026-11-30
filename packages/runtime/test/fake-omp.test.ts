@@ -560,21 +560,21 @@ describe("the fake omp, holding a call", () => {
   });
 
   it("makes a call refused as paused again in the resumed leg", async () => {
+    // Only the second step is held: a resume from step 0 would run the first again.
     const dir = folder(
-      `pi.on("tool_call", () => existsSync(release) ? undefined : { block: true, reason: "Ork paused this node, so this call did not run. Do nothing else." });`,
+      `pi.on("tool_call", e => e.input.command !== "b" || existsSync(release) ? undefined : { block: true, reason: "Ork ended this turn before this call ran, so it did not run. Do nothing else." });`,
     );
-    const first = leg(dir, legArgs(dir), [{ calls: [BASH("true")] }]);
+    const script = [{ calls: [BASH("a")] }, { calls: [BASH("b")] }];
+    const first = leg(dir, legArgs(dir), script);
     expect(await first.status).toBe(0);
     writeFileSync(path.join(dir, "release"), "");
     const id = String(sessionOf(first.lines())?.id);
-    const again = leg(dir, legArgs(dir, ["--resume", id]), [
-      { calls: [BASH("true")] },
-    ]);
+    const again = leg(dir, legArgs(dir, ["--resume", id]), script);
     expect(await again.status).toBe(0);
     expect([
       recordOf(dir, "asked").length,
       recordOf(dir, "ran").length,
-    ]).toEqual([2, 1]);
+    ]).toEqual([3, 2]);
   });
 });
 
@@ -612,8 +612,10 @@ describe("the fake omp, sessions", () => {
     await first.status;
     const id = String(sessionOf(first.lines())?.id);
     const resumed = leg(dir, legArgs(dir, ["--resume", id]));
+    // In turn, not at once: both legs use the same session's file.
+    const resumedStatus = await resumed.status;
     const forked = leg(dir, legArgs(dir, ["--fork", id]));
-    expect([await resumed.status, await forked.status]).toEqual([0, 0]);
+    expect([resumedStatus, await forked.status]).toEqual([0, 0]);
     expect(sessionOf(resumed.lines())).toMatchObject({ id });
     expect(
       resumed.lines().filter(line => line.type === "tool_execution_start"),
