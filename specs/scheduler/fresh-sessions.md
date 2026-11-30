@@ -2,8 +2,8 @@
 
 _Part of [Scheduler](../scheduler.md)._
 
-Status: **Built**, off by default; its quality effect is not measured yet
-([limits](../gaps/fresh-session-limits.md)).
+Status: **Built**, off by default; its quality effect is not measured, as its
+A/B was not run ([limits](../gaps/fresh-session-limits.md)).
 [A changed driver](#a-changed-driver) starts a session fresh too, always, and is
 built ([tests](../../packages/core/test/driver-change.test.ts)). Built: the
 decision, its record on `node.started`, the handover note of earlier tasks, the

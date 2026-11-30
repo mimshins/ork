@@ -40,10 +40,19 @@ checked:
   carries `driverChanged` on `node.started`, but the log panel ignores the
   field, so a browser user sees a new session id and nothing says why
   ([a changed driver](../scheduler/fresh-sessions.md#a-changed-driver)).
-- **L461 · The quality effect is unmeasured.** The estimate that found the
-  saving (about 7% of builder cost) could not see what a fresh builder loses of
-  its earlier tasks. The same-task A/B of both settings is pending, so the rule
-  stays off by default until it is read.
+- **L461 · The quality effect is unmeasured, so the rule stays off.** The
+  estimate that found the saving (about 7% of builder cost) could not see what a
+  fresh builder loses of its earlier tasks. A same-task A/B of both settings was
+  to decide the default
+  ([ADR-103](../../decisions/ADR-103-fresh-session-for-the-next-task.md)). It
+  was not run: on 2026-11-30 the maintainer closed the follow-up that asked for
+  it, without running it. There is no measured result, so no benchmark of it is
+  published, `never` stays the default, and this repository's project rules do
+  not set the rule. Changing the default needs new work: the same tasks run with
+  `never` and with `100000`, where a pair counts only if the `never` run records
+  a would-fire and the other a fire
+  ([fresh sessions in a benchmark](../../benchmarks/method.md#fresh-sessions)),
+  judged by the bar in ADR-103's Consequences.
 - **L462 · A sub-agent's requests may make the figure read low.** `claude-code`
   skips messages with a `parent_tool_use_id`, but whether `open-code`'s
   `step_finish` and `command-code`'s `model_request_end` include a sub-agent's
