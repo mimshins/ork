@@ -70,6 +70,7 @@ id: [running, resuming and stopping](./scheduler/limits.md),
 - [Limits found keeping Ork's sessions apart from a project's own agent process](./gaps/session-apart-limits.md)
 - [Limits found tying the Builder's problems to its controls](./gaps/builder-problems-limits.md)
 - [Limits found building the `codex-app-server` driver](./gaps/codex-app-server-limits.md)
+- [Rediscovery: the measurement behind proposed lessons](./gaps/rediscovery.md)
 
 ## Gaps
 
@@ -291,6 +292,19 @@ them are L464 to L482, L497 to L502, L534 to L539 and L560 to L563, in
   `omp` among its drivers (as L454 for `codex`). Dropping the built-ins'
   `maxTurns` for the token caps, or not offering a driver the built-ins refuse,
   would close both.
+
+Found deciding on a memory unit (2026-11-20) and measured on 2026-11-30:
+
+- **G50 · Proposed lessons.** A node would propose a short project fact in its
+  report, with the files it rests on; the maintainer would accept it like a
+  follow-up; it would join the workflow's lessons, scoped to the role, and be
+  dropped when those files change. None of this is built: a lesson comes only
+  from an accepted feedback item, is scoped to a workflow with no role or file
+  link, and a workflow's lessons share a cap of 1,500 tokens. Looking up again
+  what an earlier run of the same role had found took 0.5% of measured cost
+  (upper bound 1.5%), under the bar fixed before measuring, so the
+  recommendation is **don't build**
+  ([the numbers, the bar and the method's limits](./gaps/rediscovery.md)).
 
 ## Limits
 

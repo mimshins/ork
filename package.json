@@ -30,6 +30,7 @@
     "benchmark:carried": "node tools/benchmark/carried.ts",
     "benchmark:control": "node tools/benchmark/control.ts",
     "benchmark:publish": "node tools/benchmark/publish.ts",
+    "benchmark:rediscovery": "node tools/benchmark/rediscovery.ts",
     "benchmarks:check": "node tools/benchmark/public-check.ts",
     "changesets:create": "changeset add",
     "changesets:empty": "changeset add --empty",

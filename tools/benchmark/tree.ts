@@ -1,7 +1,8 @@
 /**
- * @file Reads one run and every run it called, at any depth, from a copy of
- *   Ork's store: the runs, their events, decisions and per-session usage. Also
- *   makes that copy (`copyStore`), so the live store is never read.
+ * @file Reads one run and every run it called, at any depth, or every run of a
+ *   project, from a copy of Ork's store: the runs, their events, decisions and
+ *   per-session usage. Also makes that copy (`copyStore`), so the live store is
+ *   never read.
  */
 
 import { copyFileSync, mkdtempSync } from "node:fs";
@@ -175,6 +176,35 @@ export const loadTree = (db: DatabaseSync, prefix: string): Tree => {
     .all(...ids)
     .map(u => toUsage(u));
   return { runs, events, decisions, usage };
+};
+
+/**
+ * Every run of one project, with the events that start its agents' sessions and
+ * its usage; no other event or decision is read.
+ */
+export const loadProject = (db: DatabaseSync, project: string): Tree => {
+  const runs = db
+    .prepare("select * from runs where project = ? order by started_at, id")
+    .all(project)
+    .map(r => toRun(r));
+  const events = db
+    .prepare(
+      `select e.run_id, e.at, e.type, e.node, e.data from events e
+        join runs r on r.id = e.run_id
+        where r.project = ? and e.type = 'node.event'
+          and json_extract(e.data, '$.event.type') = 'session.started'
+        order by e.at, e.run_id, e.seq`,
+    )
+    .all(project)
+    .map(e => toEvent(e));
+  const usage = db
+    .prepare(
+      `select u.* from usage u join runs r on r.id = u.run_id
+        where r.project = ? order by u.at, u.run_id, u.seq`,
+    )
+    .all(project)
+    .map(u => toUsage(u));
+  return { runs, events, decisions: [], usage };
 };
 
 /** A consistent copy of the live store, in a folder of its own. */

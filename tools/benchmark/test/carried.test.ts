@@ -261,6 +261,17 @@ describe("from a run tree", () => {
     expect(Object.keys(rec(out?.by_role))).toHaveLength(1);
   });
 
+  it.each(["cli", "sdk"])(
+    "counts a session stored under the retired driver `%s`",
+    driver => {
+      const out = carriedReport(
+        tree([started("implement", "s1", { driver })]),
+        home,
+      );
+      expect(out?.sessions).toBe(1);
+    },
+  );
+
   it("gives nothing when no transcript is found", () => {
     expect(carriedReport(tree([started("review", "s2")]), home)).toBeNull();
   });

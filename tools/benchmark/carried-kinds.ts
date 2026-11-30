@@ -20,7 +20,7 @@ export const KINDS = [
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
-const READS = new Set([
+export const READS = new Set([
   "cat",
   "sed",
   "head",
@@ -30,7 +30,7 @@ const READS = new Set([
   "bat",
   "awk",
 ]);
-const SEARCHES = new Set(["rg", "grep", "find", "ls", "fd", "tree"]);
+export const SEARCHES = new Set(["rg", "grep", "find", "ls", "fd", "tree"]);
 const CHECKS = new Set([
   "pnpm",
   "npm",
@@ -50,7 +50,7 @@ const GIT_READS = new Set(["diff", "show", "log"]);
 const PREFIX = new Set(["cd", "export", "set", "unset", "source", "."]);
 
 /** The words of the first real command in a shell line. */
-const firstCommand = (line: string): string[] => {
+export const firstCommand = (line: string): string[] => {
   for (const part of line.split(/&&|\|\||;|\||\n/u)) {
     const words = part.trim().split(/\s+/u).filter(Boolean);
     while (words[0] !== undefined && /^[A-Za-z_]\w*=/u.test(words[0])) {

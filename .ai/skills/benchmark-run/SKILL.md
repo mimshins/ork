@@ -109,3 +109,21 @@ itself, and the README's account of what happened.
    `pnpm benchmarks:check`, and commit only when the maintainer asks.
 10. **Report** the headline numbers to the maintainer (cost, working, waiting and
    wall minutes, the control's median and range), and anything that went wrong.
+
+## Rediscovery
+
+A separate measure, over all of a project's stored runs rather than one:
+`pnpm benchmark:rediscovery [--project <root>] [--since <day>] [--until <day>]`
+estimates the share of cost spent looking up what an earlier run of the same role
+had found ([method](../../../benchmarks/method.md#rediscovery); the results so
+far are in [specs/gaps/rediscovery.md](../../../specs/gaps/rediscovery.md)). Use
+it only when asked to measure that.
+
+- Take every number you publish from one run of it, with its command and window.
+  Never estimate one by hand.
+- Before publishing, check that every workflow in the output is public: in this
+  repository (now or in its history) or built into Ork.
+- Check the coverage count against `ork usage` for the same days: a session the
+  tool doesn't count at all doesn't show as missing.
+- Don't change the categories or the verdict's bar to change a result. Fix a
+  classifier or loader bug with a test, and run it again.

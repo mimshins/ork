@@ -67,13 +67,142 @@ in `carried.json` from `pnpm benchmark`, or alone from
   (leading `cd`, `export` and assignments skipped; a pipeline by its first
   command). A compound one can land in the wrong kind; that moves weight between
   kinds, never the total.
-- **Left out:** subagent transcripts, forks, drivers other than `claude-code`,
-  and sessions whose transcript is not on the machine (counted by role as
-  `missing_transcripts`; with none found, no file is written).
+- **Left out:** subagent transcripts, forks, drivers other than `claude-code`
+  (its retired ids `cli` and `sdk` count as it), and sessions whose transcript
+  is not on the machine (counted by role as `missing_transcripts`; with none
+  found, no file is written).
 - **A proxy, not a cost:** it ignores cache read and write prices, the model and
   output. Compare runs of the same work with it, beside cost.
 - **Private:** only names of roles and kinds and numbers are written; no path,
   command, file name or result text.
+
+## Rediscovery
+
+What share of run cost went to looking up facts that an earlier run of the same
+role had already found. `pnpm benchmark:rediscovery` estimates it over one
+project's stored runs, and prints JSON. It is not part of any one benchmark.
+
+```sh
+pnpm benchmark:rediscovery [--project <root>] [--since <day>] [--until <day>] \
+  [--db <state.db>] [--home <dir>]
+```
+
+`--project` is a project's root as the store records it; the default is the main
+checkout of the repository the tool runs in. It reads a temporary copy of the
+store, which it removes, and the sessions' own transcripts. It calls no model
+and no network, and writes nothing else.
+
+### Sessions and history
+
+- **Sessions:** Claude Code's, once each (a resumed one counts under the first
+  run that started it), with the retired driver ids `cli` and `sdk`
+  ([ADR-076](../decisions/ADR-076-cli-drivers-only.md)). Forks, subagent
+  transcripts and other drivers are left out. A role is as for carried weight,
+  with its workflow's name.
+- **Window:** sessions of runs started from `--since` (default: 30 days before
+  `--until`) to `--until` (default: today). Days are UTC, and both count.
+- **History:** every session, of any age, of the same role, from another run,
+  that had ended before the measured session started, by their transcripts'
+  first and last timestamps. So concurrent runs and rounds inside one run don't
+  count. A transcript with no timestamp gets and gives no history. A role's
+  first run stays in the cost with no repeats.
+- **Coverage:** a session with no transcript is neither measured nor history. It
+  is counted by role. With none to measure, the tool says so and exits 1.
+
+### Units and categories
+
+A unit is one tool call, or one program of an `extract` call (found by the
+result's `### n.` headers; a program cut from the page is no unit). The
+session's folder is stripped from paths, so worktrees match. The first rule that
+matches names the unit:
+
+1. **Excluded: tests and checks,** passing or failing. Any part of the shell
+   line that runs `vitest`, `tsc`, `oxlint`, `oxfmt`, `jest`, `eslint`,
+   `prettier`, `pytest` or `node --test`; a package script named `test`,
+   `check`, `lint`, `typecheck` or `format`, or with `:check` in its name; or
+   `cargo`, `go` or `make` with `test`, `check` or `lint`.
+2. **Failed** (replaceable): the result is an error, an Ork refusal included.
+   Repeated when history has the same tool, target (a shell call's program and
+   subcommand or first argument; another tool's path or pattern; an `extract`
+   program's producer and target) and first telling error line, with quoted
+   text, paths and digits masked in that line.
+3. **Excluded: edits, writes and reads of changes.** Edit and Write tools; a
+   shell line that redirects into a file, or runs `rm`, `mv`, `cp`, `mkdir`,
+   `touch`, `tee`, `chmod`, `ln`, `rmdir`, `truncate`, `sed -i` or a git command
+   that writes (`add`, `commit`, `checkout`, `fetch`, `push` and the like);
+   `git diff`/`show`/`log`/`status` and `extract`'s git programs; and Ork's
+   other tools. A call that no rule takes is excluded too.
+4. **CLI usage** (replaceable): a shell call with `--help`, `-h` or a `help`
+   word; and, where a session calls one `program subcommand` with two or more
+   different command lines, every call to it but the last. `pnpm <bin>` and
+   `pnpm exec <bin>` count as `<bin>`. Readers, searchers, check runners and
+   shell utilities are not CLIs. Repeated when the role's history worked out the
+   same `program subcommand`, failed attempts included.
+5. **Locate** (replaceable): Grep, Glob, `extract`'s `files` and `search`
+   programs, and shell searches and listings (`git grep` and `git ls-files`
+   too). Repeated only when the query, cuts included, and the result are both
+   identical.
+6. **Read** (upper bound only): Read, `extract`'s `read`, and shell reads. A
+   numbered result is matched line by line (path, number and text), and its
+   repeated part is the repeated lines' share of the characters. Any other
+   matches on the command and an identical result.
+
+The **upper bound** is every repeat from rules 2, 4, 5 and 6; the
+**replaceable** share leaves reads out. A unit has one category, so replaceable
+is never above the upper bound.
+
+### Cost and shares
+
+- Each message is priced once, from its last logged usage, with the rates in
+  [`transcripts.ts`](../tools/benchmark/transcripts.ts) (an unknown model gets
+  the default ones).
+- A repeated result's tokens are its characters over 4, times its repeated part.
+  They cost one cache write, at the 1-hour or 5-minute rate, whichever the
+  session wrote more tokens at (1-hour on a tie), then one cache read for each
+  turn from the second after the call, until a compaction.
+- A turn's whole message is added only when every unit of it is wholly repeated,
+  judged for each bound by itself. It splits evenly over the turn's units, not
+  its calls, so each `extract` program takes its own share.
+- Neither bound passes the session's priced total; the three categories shrink
+  together.
+- A **percentage** is that cost over the priced cost of the group's measured
+  sessions. `failed`, `cli` and `locate` are points of the replaceable
+  percentage.
+- **USD** is the percentage of what the store recorded for the same workflow or
+  role in the window (usage rows of Claude Code or with no driver). The total
+  adds the roles with a measured session, while a workflow takes all its
+  recorded usage. So when a role has no transcript at all, the total and the sum
+  of `by_workflow` can differ. It is an estimate at API prices.
+
+### The verdict
+
+`inconclusive` when under 50% of the window's sessions have a transcript.
+Otherwise `build` when the replaceable share is at least 10% overall, or at
+least 20% in a role holding at least 10% of the measured cost; else
+`dont-build`. Unrounded figures are compared. `verdict_roles` names the roles
+over the role bar (none when `inconclusive`, and possibly none for a `build`).
+The bar was fixed before the first measurement; don't change it to fit a result.
+
+### Limits
+
+- Shell lines are read by heuristics: mostly the first real command. Heredoc
+  text and quoted pipes can mislabel one, and `VAR=$(prog sub …)` reads as the
+  program `sub`.
+- It errs low on shifted lines, reworded searches and matches across tools, and
+  high on a necessary second look, or on routine or test use of one CLI
+  subcommand.
+- It also errs low on a session id resumed in a later round: its one span covers
+  both rounds, and its later end hides its earlier findings from a run that
+  started in between.
+- Claude Code deletes old transcripts, so older history can be missing. Coverage
+  counts only the window.
+- Characters over 4 and the rate table are rough: trust shares more than
+  dollars.
+- **Private:** the output holds only names of workflows, roles and categories,
+  days and numbers; no path, command, pattern, result text or other project's
+  name. Check that every workflow in it is public before publishing it.
+
+Measured results: [specs/gaps/rediscovery.md](../specs/gaps/rediscovery.md).
 
 ## Fresh sessions
 

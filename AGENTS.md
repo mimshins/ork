@@ -126,6 +126,9 @@ bug fixes need no plan unless they are architectural.
   safe parts into the public `benchmarks/`, which `pnpm benchmarks:check` (part
   of `pnpm check`) keeps free of private data
   ([benchmark-run](./.ai/skills/benchmark-run/SKILL.md)).
+- `pnpm benchmark:rediscovery` estimates, over this project's stored runs, the
+  share of cost spent looking up what an earlier run of the same role had found
+  ([method](./benchmarks/method.md#rediscovery)).
 - `pnpm build` bundles the CLI into `packages/cli/dist/bin.mjs`.
 - `pnpm format` fixes formatting (oxfmt); `pnpm lint:fix` fixes lint (oxlint).
 - `pnpm ork <args>` runs the CLI from source.

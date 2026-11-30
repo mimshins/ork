@@ -212,13 +212,23 @@ export const report = (
  * A node id without its instance suffix: `implement-2` is `implement`, and a
  * fan-out item `review.1` is `review`.
  */
-const roleOf = (workflow: string, node: string): string =>
+export const roleOf = (workflow: string, node: string): string =>
   `${workflow}.${node.replace(/[-.]\d+$/u, "")}`;
 
+/**
+ * Claude Code's driver ids as a stored run records them: `cli` and `sdk` are
+ * its retired ones, never rewritten in the store (ADR-076).
+ */
+export const CLAUDE_DRIVERS: ReadonlySet<unknown> = new Set([
+  "claude-code",
+  "cli",
+  "sdk",
+]);
+
 /** The Claude Code sessions a tree started, once each, not forks. */
-const sessionsOf = (tree: Tree) => {
+export const sessionsOf = (tree: Tree) => {
   const seen = new Set<string>();
-  const found: { id: string; cwd: string; role: string }[] = [];
+  const found: { id: string; cwd: string; role: string; run: string }[] = [];
   for (const e of tree.events) {
     const inner = rec(e.data["event"]);
     const id = text(inner["sessionId"]);
@@ -229,10 +239,10 @@ const sessionsOf = (tree: Tree) => {
     }
     if (id === undefined || cwd === undefined || seen.has(id)) continue;
     if (inner["fork"] === true) continue;
-    if (driver !== undefined && driver !== "claude-code") continue;
+    if (driver !== undefined && !CLAUDE_DRIVERS.has(driver)) continue;
     seen.add(id);
     const workflow = tree.runs.find(r => r.id === e.run)?.workflow ?? "";
-    found.push({ id, cwd, role: roleOf(workflow, e.node ?? "") });
+    found.push({ id, cwd, role: roleOf(workflow, e.node ?? ""), run: e.run });
   }
   return found;
 };

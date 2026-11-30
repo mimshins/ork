@@ -29,6 +29,15 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
 
 ## Traps
 
+- Stored sessions and usage rows can carry the retired driver ids `cli` and
+  `sdk`, read as `claude-code` and never rewritten
+  ([ADR-076](../../decisions/ADR-076-cli-drivers-only.md)). A loader of the
+  store that filters on `claude-code` alone drops them silently, even from its
+  own coverage count, so coverage can show 100%. Check a loader's coverage
+  against `ork usage`.
+- In a shell tool result, the first line of an error can be `Exit code N`.
+  Matching failures on that line makes unrelated failures of one program look
+  the same, so skip it and Ork's marker lines.
 - A zod field that core types as optional (such as `description` against core's
   `Described`) uses `.exactOptional()`, not `.optional()`: `.optional()` does
   not compile under `exactOptionalPropertyTypes`. The JSON Schema still lists it
