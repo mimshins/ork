@@ -30,11 +30,7 @@ import type { HumanChannel, RuntimeEvent, SessionSpec } from "@krapht/ork-core";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import {
-  codexDecoder,
-  codexTurnUsage,
-  codexUsage,
-} from "../src/adapters/codex-events.ts";
+import { codexDecoder, codexUsage } from "../src/adapters/codex-events.ts";
 import {
   CODEX_TOKEN_VAR,
   codexArgs,
@@ -412,37 +408,17 @@ describe("the codex decoder", () => {
 });
 
 describe("codex usage", () => {
-  it("counts input without its cached part, as the gate run measured", () => {
-    // Codex's own record: input 210,767 with 178,816 cached.
-    expect(
-      codexTurnUsage({
-        input_tokens: 210_767,
-        cached_input_tokens: 178_816,
-        output_tokens: 1_000,
-      }),
-    ).toMatchObject({ inputTokens: 31_951, cacheReadTokens: 178_816 });
-  });
-
-  it("counts input without its cached part, never below zero, and no dollars", () => {
-    expect(
-      codexTurnUsage({
-        input_tokens: 10,
-        cached_input_tokens: 40,
-        output_tokens: 3,
-      }),
-    ).toEqual({
+  it("combines two legs as one session", () => {
+    // One leg of `USAGE`, as the decoder reads it.
+    const turn = {
       costUsd: 0,
-      inputTokens: 0,
-      outputTokens: 3,
-      cacheReadTokens: 40,
-      cacheWriteTokens: 0,
+      inputTokens: 200,
+      outputTokens: 80,
+      cacheReadTokens: 1000,
+      cacheWriteTokens: 50,
       turns: 1,
       durationMs: 0,
-    });
-  });
-
-  it("combines two legs as one session", () => {
-    const turn = codexTurnUsage(USAGE);
+    };
     expect(codexUsage.dollars).toBe(false);
     expect(codexUsage.combine(turn, turn)).toMatchObject({
       costUsd: 0,
@@ -612,9 +588,16 @@ const ENDPOINT = {
   token: "tok-ork-secret-42",
 };
 
-/** A codex adapter whose secrets and system hooks file are in `root`. */
+/**
+ * A codex adapter whose secrets and system hooks file are in `root`, and its
+ * threads' totals in a folder of their own, never the real home's.
+ */
 const adapterIn = (root: string, systemHooks = path.join(root, "none.json")) =>
-  createCodexAdapter({ secretRoot: root, systemHooks });
+  createCodexAdapter({
+    secretRoot: root,
+    systemHooks,
+    spentRoot: temp("ork-codex-spent-"),
+  });
 
 /** Wires a session; a refusal is a rejection, however `wire` throws. */
 const wireOf = (
@@ -811,6 +794,13 @@ describe("a codex session on the fake codex", () => {
       session.send("Also add tests");
     });
     expect(outcomeOf(events).text).toContain("got: Also add tests");
+    // The resumed leg's total holds the first leg's too; it is counted once.
+    expect(outcomeOf(events).usage).toMatchObject({
+      inputTokens: 200,
+      cacheReadTokens: 160,
+      outputTokens: 40,
+      turns: 2,
+    });
     const [first, second] = legs();
     expect(second?.args.slice(0, 3)).toEqual(["exec", "resume", "th-fake-1"]);
     expect(

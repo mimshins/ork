@@ -236,7 +236,7 @@ to one report:
 | `claude-code`  | each `assistant` message's usage, per message id | one model response; its output count may lag a little; result lines exact | the last main-thread `assistant` message's prompt (one with no `parent_tool_use_id`) |
 | `open-code`    | each `step_finish`                               | one step                                                                  | the last `step_finish`: `tokens.input` + `cache.read` + `cache.write`                |
 | `command-code` | each `model_request_end`                         | one model request                                                         | the last `model_request_end`: `inputTokens` + `cacheReadTokens` + `cacheWriteTokens` |
-| `codex`        | each `turn.completed`                            | one turn (usage arrives once, at a turn's end)                            | unset: no per-request usage ([Codex](./codex.md#output-usage-and-ends))              |
+| `codex`        | each `turn.completed`                            | one turn (usage arrives once, at a turn's end)                            | unset: its usage is a sum ([Codex](./codex-output.md#output-usage-and-ends))         |
 | `omp`          | each assistant `message_end`                     | one model request (a held call's request is counted late)                 | the last assistant `message_end`: `input` + `cacheRead` + `cacheWrite`               |
 
 The context column is the session's `contextTokens`

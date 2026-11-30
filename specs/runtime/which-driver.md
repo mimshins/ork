@@ -111,15 +111,16 @@ tool gets the model without it. A plain model (`deepseek/x`) names no driver.
   not yet proven (its gate run is pending,
   [`codex-app-server`](./codex-app-server.md)), so the doctor skips it and a run
   refuses it by name, whatever is installed. The others are proven; `codex` was,
-  on its gate run (2026-11-18, [the page](./codex.md#measured-on-the-gate-run)),
-  and `omp` on its own (2026-11-21, [the page](./omp-gate.md)). `codex` comes
-  after the first three in registry order, so a signed-in `codex` is taken only
-  when no other proven driver is ready; `codex-app-server` and then `omp` come
-  last, so `omp` is taken only when none of the ones before it is ready.
-  Registry order is unchanged by the proof: `omp` stays last and is never
-  preferred, so a machine with a ready `claude-code`, `open-code`,
-  `command-code` or `codex` still runs its unnamed nodes there, and a machine
-  with only a signed-in `omp` runs them on it, as for any other proven driver.
+  on its gate run (2026-11-18,
+  [the page](./codex-measured.md#measured-on-the-gate-run)), and `omp` on its
+  own (2026-11-21, [the page](./omp-gate.md)). `codex` comes after the first
+  three in registry order, so a signed-in `codex` is taken only when no other
+  proven driver is ready; `codex-app-server` and then `omp` come last, so `omp`
+  is taken only when none of the ones before it is ready. Registry order is
+  unchanged by the proof: `omp` stays last and is never preferred, so a machine
+  with a ready `claude-code`, `open-code`, `command-code` or `codex` still runs
+  its unnamed nodes there, and a machine with only a signed-in `omp` runs them
+  on it, as for any other proven driver.
 - **A gate run can allow one unproven driver.** `--allow-unproven <id>` on
   `ork run` (with `--node` and `--detach` too) and `ork validate` lifts only the
   proven refusal, for that one driver:

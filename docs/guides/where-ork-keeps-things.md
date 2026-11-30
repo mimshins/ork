@@ -50,6 +50,7 @@ the files, the check's name, a time and who ran it
 | `watch/`                         | `ork watch`'s own files, when you use it                                                                                     |
 | `omp/sessions/`                  | the session files of [`omp`](./drivers/omp.md) nodes: whole transcripts, one lock file per stretch; never pruned             |
 | `omp/spent/`                     | one small file of dollar figures per `omp` session, so a resumed session gets its own budget; never pruned                   |
+| `codex/spent/<thread id>`        | one small file of token counts per [`codex`](./drivers/codex.md) session, so a resumed one counts its own; never pruned      |
 
 `~/.ork/` is readable only by you: Ork creates it, and the sockets folder, with
 mode `0700`, and `state.db` with `0600`, and tightens an older `~/.ork/` that
@@ -57,8 +58,9 @@ others could read the next time it opens the store. A `claude-code` session's
 MCP servers and settings go to it in files in a private temporary folder, not on
 its command line where other users' `ps` could see them, and the files are
 removed when the session ends; an `omp` session's settings, guard and hold file
-(with a copy of Ork's token) are kept the same way. `omp/sessions/` is `0700`.
-Ork never prunes `omp/sessions/` or `omp/spent/` (`ork prune` leaves them):
+(with a copy of Ork's token) are kept the same way. `omp/sessions/` is `0700`,
+and so is `codex/spent/`, whose files are `0600`. Ork never prunes
+`omp/sessions/`, `omp/spent/` or `codex/spent/` (`ork prune` leaves them):
 delete them yourself once you no longer resume those sessions.
 
 With `ORK_FRAME_LOG` set (a debug switch, off by default), Ork also writes frame

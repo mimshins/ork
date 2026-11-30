@@ -167,7 +167,9 @@ In streaming mode a later result carries running totals; read the latest, never
 sum. The same holds across a resume: a resumed session's cost is the session's
 total so far, when its transcript saved one, while its tokens, turns and
 duration are that process's own; a crash's result may carry zero
-([usage](./usage.md#what-a-resumed-session-spent)).
+([usage](./usage.md#what-a-resumed-session-spent)). `codex exec` reports a
+thread's running token total instead, so its adapter keeps a leg to its own
+([Codex](./runtime/codex-output.md#output-usage-and-ends)).
 
 The usage may also carry `contextTokens`: the prompt of the session's last model
 request (input + cache read + cache write, the
@@ -219,6 +221,10 @@ benchmark ([register](./gaps.md#limits)).
 - [What a session loads](./runtime/what-a-session-loads.md)
 - [The `open-code` driver](./runtime/open-code.md)
 - [The `codex` driver](./runtime/codex.md)
+  - [A session, its flags and Ork's endpoint](./runtime/codex-sessions.md)
+  - [What holds a node to its rules](./runtime/codex-rules.md)
+  - [Output, loading and the doctor check](./runtime/codex-output.md)
+  - [Measured and not measured](./runtime/codex-measured.md)
 - [The `codex-app-server` driver](./runtime/codex-app-server.md)
 - [The two-way session client](./runtime/duplex-client.md)
 - [The `omp` driver](./runtime/omp.md)

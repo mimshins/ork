@@ -434,12 +434,15 @@ describe("the codex app-server codec", () => {
       cacheReadTokens: 400,
       outputTokens: 200,
     });
-    expect(finished(codec.decode(TURN_COMPLETED))?.usage).toMatchObject({
+    const usage = finished(codec.decode(TURN_COMPLETED))?.usage;
+    expect(usage).toMatchObject({
       inputTokens: 300,
       cacheReadTokens: 400,
       outputTokens: 200,
       turns: 1,
     });
+    // Its `last` is unmeasured as one request's, so it gives no context.
+    expect(usage).not.toHaveProperty("contextTokens");
   });
 
   it("ends a failed turn with the kind its error means", () => {

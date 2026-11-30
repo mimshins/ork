@@ -16,10 +16,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { countedTokens } from "@krapht/ork-core";
-import type { DriverCapabilities } from "@krapht/ork-integrations";
+import type { DriverCapabilities, DriverId } from "@krapht/ork-integrations";
 import { describe, expect, it, vi } from "vitest";
 
-import { ADAPTERS } from "../../src/index.ts";
+import { ADAPTERS, type CliAdapter } from "../../src/index.ts";
 import { BAD_ARGUMENTS } from "../../src/tools/tool.ts";
 import { CONTRACT, TOOL_ENDS } from "./entries.ts";
 import {
@@ -47,6 +47,17 @@ const registered = (): string[] =>
     .filter(([, adapter]) => adapter !== null)
     .map(([driver]) => driver);
 
+/**
+ * What an entry's adapter must share with the registered one: all of it, but
+ * for `codex`, whose entry is built with a temporary `spentRoot`, so its
+ * closures are not the registered ones.
+ */
+const identityOf = (
+  driver: DriverId,
+  adapter: CliAdapter | null | undefined,
+): unknown =>
+  driver === "codex" ? [adapter?.driver, adapter?.command] : adapter;
+
 /** When a message sent mid-session reaches the tool. */
 const when = (capabilities: DriverCapabilities): string =>
   capabilities.midTurnMessages ? "as soon as it can" : "at its next leg";
@@ -59,9 +70,9 @@ describe("the contract list", () => {
   });
 
   it("tests the adapter registered under each entry's id", () => {
-    expect(CONTRACT.map(entry => ADAPTERS[entry.driver])).toEqual(
-      CONTRACT.map(entry => entry.adapter),
-    );
+    expect(
+      CONTRACT.map(entry => identityOf(entry.driver, ADAPTERS[entry.driver])),
+    ).toEqual(CONTRACT.map(entry => identityOf(entry.driver, entry.adapter)));
   });
 });
 

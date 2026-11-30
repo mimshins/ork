@@ -10,12 +10,16 @@ starts a delegated worker's next task in a new session once the old one's
 context is over `sessions.freshOver`. What was left simpler, or could not be
 checked:
 
-- **L455 · The rule never fires on `codex`.** Codex reports usage once, at a
-  turn's end, and what that sum holds was never checked, so the driver sets no
-  `contextTokens` and a `codex` worker always resumes
-  ([Codex](../runtime/codex.md#output-usage-and-ends)). Measuring what
-  `turn.completed` holds across a turn with several requests would give it a
-  figure.
+- **L455 · The rule never fires on `codex`.** The only usage `codex exec --json`
+  gives is on `turn.completed`, and it is a sum: the thread's running total over
+  all its requests. Measured on `codex-cli` 0.169.0 (2026-11-30): after a leg of
+  6 requests it reported 144,090 input tokens, while the last request's were
+  24,740
+  ([measurement](../runtime/codex-measured.md#measured-what-turncompleted-holds)).
+  The last request's prompt cannot be known from it, so the driver sets no
+  `contextTokens` and a `codex` worker always resumes. Codex's per-request
+  records are in its own session files, which Ork does not read: their format is
+  undocumented and they hold whole conversations.
 - **L456 · No handover note after `ork resume`.** A resumed run keeps no earlier
   tasks, so a delegated builder starts fresh there, as before, with no note. The
   note is built from what the scheduler kept in the process.

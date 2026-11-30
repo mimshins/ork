@@ -2,9 +2,10 @@
  * @file Vitest configuration: where the packages' and tools' tests live. The
  *   UI's tests (`.tsx`) run in a DOM (jsdom); the rest run in Node. `HOME` is a
  *   temp folder, so no test reaches the developer's own `~/.ork/state.db`, and
- *   the caller's `ORK_PLAIN` and `NO_COLOR` are dropped. The Node tests' child
- *   Node processes share one compile cache, so a CLI start costs half. A run
- *   fails if its tests read a file the tests' `ork once --on` list leaves out.
+ *   the caller's `ORK_PLAIN`, `NO_COLOR` and `TERM=dumb` are dropped. The Node
+ *   tests' child Node processes share one compile cache, so a CLI start costs
+ *   half. A run fails if its tests read a file the tests' `ork once --on` list
+ *   leaves out.
  */
 
 import { mkdtempSync, rmSync } from "node:fs";
@@ -24,9 +25,11 @@ const READ_LOG = path.join(HOME, "reads");
 process.env["ORK_TEST_READ_LOG"] = READ_LOG;
 
 // The caller's terminal settings stay out of the tests: an `ork run --plain`
-// (or NO_COLOR) around `pnpm check` would change what the CLI's tests see.
+// (or NO_COLOR, or an agent shell's TERM=dumb) around `pnpm check` would change
+// what the CLI's tests see.
 delete process.env["ORK_PLAIN"];
 delete process.env["NO_COLOR"];
+if (process.env["TERM"] === "dumb") delete process.env["TERM"];
 process.once("exit", () => {
   // A test's straggling child (an `npm` writing its cache) can still add files
   // as the run ends: retry, and never fail a passed run over a temp folder.

@@ -14,7 +14,7 @@ where it applies; this register is the list to decide from.
 - A **chore** is upkeep on the repository rather than on Ork.
 
 Add an entry in the change that finds it, and remove it in the change that
-closes it. Ids are never reused: the next limit is L574, and the next chore is
+closes it. Ids are never reused: the next limit is L577, and the next chore is
 C19 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
 can each take the next one; `tools/decisions/renumber.ts` moves the ids a change
 adds that a fetched ref already has before the change is rebased). At a review,
@@ -228,9 +228,9 @@ Ork's own workflows (`.ork/`, 2026-11-08), to decide at the next review:
   ([event store](./event-store.md#masking))
 
 Found building [the `codex` driver](./runtime/codex.md) (RFC-024, 2026-11-18;
-the limits found with them are L438 to L454, in
-[their chunk](./gaps/codex-limits.md)). G39 (no message mid-turn, no approval
-through Ork) was closed by the
+the limits found with them are L438 to L454, and L574 to L576 came with the
+usage measurement, in [their chunk](./gaps/codex-limits.md)). G39 (no message
+mid-turn, no approval through Ork) was closed by the
 [`codex-app-server` driver](./runtime/codex-app-server.md) (RFC-027,
 2026-11-21), on the [two-way client](./runtime/duplex-client.md): `codex` itself
 still takes no message mid-turn and asks no approval, by design, since it runs

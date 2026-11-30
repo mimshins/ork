@@ -31,7 +31,7 @@ filters another command's output, which `extract` can't read, so
 - **`codex`**: the session's `PreToolUse` hook refuses the shell read, and a
   text read when the node is `extract-only`, with the reason, from the matcher
   it shares with the `command-code` mod; Codex has no read tool to gate
-  ([the page](./codex.md#the-hook)).
+  ([the page](./codex-rules.md#the-hook)).
 - **`omp`**: the session's guard refuses the `bash` read, and a `read` of a text
   file when the node is `extract-only`, with the reason, from the same shared
   matcher; `grep` and `glob` are not in `--tools` unless the node names them,

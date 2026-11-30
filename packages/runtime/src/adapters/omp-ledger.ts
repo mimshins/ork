@@ -9,13 +9,8 @@
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
 
-/** A session id that is safe as a file name: no separator, no leading dot. */
-const SAFE_ID = /^[\w-][\w.-]*$/u;
-
-const fileOf = (dir: string, id: string): string | undefined =>
-  SAFE_ID.test(id) ? path.join(dir, id) : undefined;
+import { fileOf } from "./session-file.ts";
 
 /** What the ledger in `dir` says session `id` has spent, in dollars; 0 if none. */
 export const sessionSpend = (dir: string, id: string): number => {

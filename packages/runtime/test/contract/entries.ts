@@ -6,6 +6,9 @@
  *   against it.
  */
 
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { EndKind } from "@krapht/ork-core";
@@ -18,8 +21,8 @@ import {
 import {
   type CliAdapter,
   claudeCodeAdapter,
-  codexAdapter,
   codexAppServerAdapter,
+  createCodexAdapter,
   commandCodeAdapter,
   ompAdapter,
   openCodeAdapter,
@@ -103,7 +106,10 @@ export const CONTRACT: readonly ContractEntry[] = [
   },
   {
     driver: "codex",
-    adapter: codexAdapter,
+    // Its threads' totals in a throwaway folder, never the real home's.
+    adapter: createCodexAdapter({
+      spentRoot: mkdtempSync(path.join(tmpdir(), "ork-contract-codex-spent-")),
+    }),
     fakeTool: fixture("fake-codex.mjs"),
     capabilities: capabilitiesOf("codex"),
     // No key caps a Codex session's turns (RFC-024 spike), so none ends there.

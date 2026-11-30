@@ -4,6 +4,16 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **Resumed and forked `codex` sessions no longer count earlier tokens again.**
+  Codex reports a session's running total, and Ork added it up as each stretch's
+  own, so usage read high and `budgetTokens` stopped sessions early. Ork now
+  keeps each session's total in `~/.ork/codex/spent/` and counts only what a
+  stretch added. A session started before this counts its whole total once more
+  when next resumed or forked. Usage already recorded is not rewritten. A
+  `codex` worker still never gets a
+  [fresh session](../guides/fresh-builder-sessions.md) by size
+  ([Codex](../guides/drivers/codex.md)).
+
 - **The Builder says new problems aloud, and reads a group's problem.** After
   your own edit or undo, a screen reader hears each new error or warning once,
   with its node and field; several arrive as one message. A problem on a whole

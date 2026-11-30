@@ -5,14 +5,17 @@
  *   `item.started`/`item.completed` with an `item` of type `agent_message`
  *   (`text`), `command_execution` (`command`, `status` `completed` or
  *   `failed`), `file_change` (`changes[]`) or `mcp_tool_call` (`server`,
- *   `tool`, `arguments`, `error`); then `turn.completed` with the turn's
- *   `usage`, or `turn.failed` (`error.message`). An item of type `error` is a
- *   warning (the hook-trust bypass prints one twice a leg, measured at the gate
- *   run) and is dropped; a top-level `error` line may be one too, so it ends
- *   nothing by itself. There is no result line: the process's exit ends the
- *   leg. Tool names come back in Claude Code's words (a shell command is
- *   `Bash`, a patch is `Edit`, an MCP call `mcp__<server>__<tool>`), the words
- *   a node's rules use.
+ *   `tool`, `arguments`, `error`); then `turn.completed` with `usage`, or
+ *   `turn.failed` (`error.message`). That `usage` is the thread's running total
+ *   over all its requests, earlier legs and a fork's source included (measured
+ *   on 0.169.0, 2026-11-30), so it gives no context figure (`codex-ledger.ts`
+ *   keeps a leg to its own). An item of type `error` is a warning (the
+ *   hook-trust bypass prints one twice a leg, measured at the gate run) and is
+ *   dropped; a top-level `error` line may be one too, so it ends nothing by
+ *   itself. There is no result line: the process's exit ends the leg. Tool
+ *   names come back in Claude Code's words (a shell command is `Bash`, a patch
+ *   is `Edit`, an MCP call `mcp__<server>__<tool>`), the words a node's rules
+ *   use.
  */
 
 import {
@@ -28,6 +31,7 @@ import { parsed } from "../frame-lines.ts";
 import { classifyProviderError } from "../provider-errors.ts";
 import { errorEnd } from "../session-end.ts";
 import { isBadArguments, orkMessage } from "../tools/tool.ts";
+import { codexTurnUsage } from "./codex-ledger.ts";
 import { addUsage } from "./session-usage.ts";
 
 type Json = Record<string, unknown>;
@@ -37,8 +41,6 @@ const isObject = (value: unknown): value is Json =>
 
 const get = (value: unknown, key: string): unknown =>
   isObject(value) ? value[key] : undefined;
-
-const num = (value: unknown): number => (typeof value === "number" ? value : 0);
 
 const str = (value: unknown): string =>
   typeof value === "string" ? value : "";
@@ -111,25 +113,6 @@ const itemResult = (item: unknown, id: string): RuntimeEvent => {
   };
 };
 
-/**
- * One `turn.completed`'s usage, as a session's of one turn. `input_tokens`
- * includes the cached part (measured at the gate run: Codex's own total is
- * input plus output); reasoning is already in `output_tokens`. Codex gives no
- * dollars.
- */
-export const codexTurnUsage = (usage: unknown): SessionUsage => ({
-  costUsd: 0,
-  inputTokens: Math.max(
-    0,
-    num(get(usage, "input_tokens")) - num(get(usage, "cached_input_tokens")),
-  ),
-  outputTokens: num(get(usage, "output_tokens")),
-  cacheReadTokens: num(get(usage, "cached_input_tokens")),
-  cacheWriteTokens: num(get(usage, "cache_write_input_tokens")),
-  turns: 1,
-  durationMs: 0,
-});
-
 /** Codex reports tokens, never dollars. */
 export const codexUsage: UsageReader = { dollars: false, combine: addUsage };
 
@@ -171,10 +154,13 @@ export type CodexDecoder = LegDecoder & {
 /**
  * A decoder for one leg of a Codex session: it starts the session at
  * `thread.started` (a fork prints its new id there), and keeps the last text,
- * the turns' usage and the errors for the end, which comes at the exit.
+ * the turns' usage and the errors for the end, which comes at the exit. With
+ * `own` (a `codex exec` leg), each `turn.completed` is a running total and the
+ * leg's usage is `own`'s share of the latest; without it, turns add.
  */
 export const codexDecoder = (
   spec: Pick<SessionSpec, "model" | "cwd">,
+  own?: (threadId: string, usage: unknown) => unknown,
 ): CodexDecoder => {
   const began = Date.now();
   let sessionId = "";
@@ -247,7 +233,14 @@ export const codexDecoder = (
         return { events: item(type, get(message, "item")) };
       }
       case "turn.completed": {
-        usage = addUsage(usage, codexTurnUsage(get(message, "usage")));
+        const raw = get(message, "usage");
+        usage =
+          own === undefined
+            ? addUsage(usage, codexTurnUsage(raw))
+            : {
+                ...codexTurnUsage(own(sessionId, raw)),
+                turns: usage.turns + 1,
+              };
         return { events: [], usage };
       }
       case "turn.failed": {

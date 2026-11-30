@@ -50,6 +50,18 @@ so the adapter keeps a ledger of what each session has spent
 the leg reports the session's total
 ([the `omp` page](./runtime/omp-output.md#budgets)).
 
+On `codex` it is the tokens that run on: `codex exec` reports the thread's
+running total, so a resumed leg's figure includes every earlier leg, and a
+fork's includes its source thread
+([measured](./runtime/codex-measured.md#measured-what-turncompleted-holds)). The
+adapter stores each thread's total (`~/.ork/codex/spent/<thread id>`) and a leg
+reports only what it added to the one stored for the thread it resumed or
+forked, so a row's tokens are that process's own, in a new process or after
+`ork resume` too. Tokens of a leg that ended with no `turn.completed` (stopped
+or crashed) are in the next leg's figure. With no stored total, the whole figure
+counts ([limits](./gaps/codex-limits.md)). Rows recorded before this are not
+rewritten.
+
 Two reports read differently. A total of zero is a crash or startup error saying
 nothing, so it adds nothing and the session's total stands. A total below the
 last one is a session whose transcript had no total to carry, so all of it is

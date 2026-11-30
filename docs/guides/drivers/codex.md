@@ -35,6 +35,13 @@ names no driver still takes `claude-code`; name `codex` to use it.
   stops a session between stretches, as usage arrives at the end of each. The
   input Ork counts leaves out the cached part, which Codex reports inside its
   input.
+- Codex reports the running token total of the whole session, so a resumed or
+  forked stretch's figure includes the earlier ones. Ork keeps each session's
+  total in [`~/.ork/codex/spent/`](../where-ork-keeps-things.md) and counts only
+  what each stretch added. With no total kept (a session started by an older
+  Ork, or a file you deleted), the whole figure counts once. Because Codex gives
+  no figure for a single request, a `codex` worker never gets
+  [a fresh session by size](../fresh-builder-sessions.md).
 - Ork's tools (`ask_user`, `delegate`, messages, `extract`, `report`) reach it.
   A node's own `mcp` servers (Codex does not read a project `.mcp.json`),
   `agent.subagent` nodes and `maxTurns` are refused, so `ork onboard` and

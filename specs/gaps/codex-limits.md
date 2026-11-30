@@ -8,8 +8,9 @@ is closed by the [`codex-app-server` driver](../runtime/codex-app-server.md)).
 
 Found building [the `codex` driver](../runtime/codex.md)
 ([RFC-024](../../rfcs/archived/RFC-024-codex-driver.md)) and on its gate run
-(2026-11-18, codex-cli 0.169.0), which proved it. What was left simpler, or
-could not be checked:
+(2026-11-18, codex-cli 0.169.0), which proved it; L574 to L576 came with the
+[usage measurement](../runtime/codex-measured.md#measured-what-turncompleted-holds)
+(2026-11-30). What was left simpler, or could not be checked:
 
 - **L438 · A Codex session sees the bundled skills and your own.** Codex has no
   way to turn skills off: the bundled ones and those in `~/.agents/skills` and
@@ -77,3 +78,23 @@ could not be checked:
   offers a ready `codex` among its drivers. Dropping the built-ins' `maxTurns`
   for the token caps, or not offering a driver the built-ins refuse, would close
   it.
+- **L574 · A leg can count tokens that are not its own.** `codex` reports a
+  thread's running total, and a leg takes off only the total Ork
+  [stored](../runtime/codex-output.md#output-usage-and-ends) for the thread it
+  resumes or forks. A thread with no entry (started by an older Ork, or its file
+  deleted) counts its whole total once. A failed write is caught and the leg
+  goes on: the thread's next leg reads the older entry, or none, so it counts
+  again what that write should have recorded (with no entry, the whole total,
+  once). Tokens the thread used that Ork never stored, such as your own
+  `codex resume` of it, count in the next leg or fork too. A fork taken while
+  its source's turn is still running was not measured: if it copies that turn's
+  requests, they count in the fork and again in the source.
+- **L575 · The stored totals are never pruned.** Ork keeps one small file per
+  thread in `~/.ork/codex/spent/`, and `ork prune` leaves them.
+- **L576 · What `turn.completed` holds was measured on one version.** The
+  running total, across resume and fork, was seen on `codex-cli` 0.169.0 with
+  one account, and its cache-write count was 0 throughout, so that one's
+  totalling was not seen. The tests use the fake `codex`, so a later Codex that
+  reported per-leg or per-request figures would go unnoticed: a leg whose counts
+  were all at or above the stored ones would be under-counted. Measuring again
+  after a Codex upgrade is the only check.

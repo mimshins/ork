@@ -31,11 +31,16 @@
  *   measured, the others are OpenAI-shaped stand-ins). Codex has no turn
  *   limit, so there is no `end:turn_limit`. `FAKE_CODEX_RECORD` gets a line per
  *   leg: its folder, arguments, the token it read and its pid. `FAKE_CODEX_NO_HOOK=1`
- *   skips the hook, as a Codex that did not load it would.
+ *   skips the hook, as a Codex that did not load it would. A `turn.completed`'s
+ *   usage is the thread's running total, as measured on 0.169.0: each request
+ *   adds the same counts, a resumed leg goes on from its thread's total and a
+ *   fork from its source's, kept under `$CODEX_HOME/fake-threads` (with no
+ *   `CODEX_HOME`, every leg starts from zero).
  */
 
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
+import path from "node:path";
 import { spawnSync } from "node:child_process";
 
 const argv = process.argv.slice(2);
@@ -194,7 +199,27 @@ const callOrk = async (tool, args) => {
 
 const say = text => out({ type: "item.completed", item: { id: nextId(), type: "agent_message", text } });
 const USAGE = { input_tokens: 180, cached_input_tokens: 80, cache_write_input_tokens: 5, output_tokens: 20, reasoning_output_tokens: 5 };
-const turnDone = () => out({ type: "turn.completed", usage: USAGE });
+// The threads' running totals, kept only under a CODEX_HOME, as Codex keeps its rollouts.
+const threads = process.env.CODEX_HOME === undefined ? undefined : path.join(process.env.CODEX_HOME, "fake-threads");
+const totalOf = id => {
+  const none = Object.fromEntries(Object.keys(USAGE).map(key => [key, 0]));
+  if (threads === undefined || id === undefined) return none;
+  try {
+    return JSON.parse(readFileSync(path.join(threads, id), "utf8"));
+  } catch {
+    return none;
+  }
+};
+// A resumed leg goes on from its thread's total, a fork from its source's.
+const total = totalOf(resumed);
+const turnDone = () => {
+  for (const key of Object.keys(USAGE)) total[key] += USAGE[key];
+  if (threads !== undefined) {
+    mkdirSync(threads, { recursive: true });
+    writeFileSync(path.join(threads, session), JSON.stringify(total));
+  }
+  out({ type: "turn.completed", usage: total });
+};
 const finish = said => {
   say(said);
   turnDone();

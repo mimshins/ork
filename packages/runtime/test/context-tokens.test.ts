@@ -1,9 +1,9 @@
 /**
  * @file Each driver's decoder sets a session's context (`contextTokens`): the
  *   prompt of its last model request, input + cache read + cache write. Claude
- *   Code skips a sub-agent's requests; Codex, with no per-request usage, leaves
- *   it unset; `omp` reads its last assistant message. Two legs of one session
- *   keep the later leg's.
+ *   Code skips a sub-agent's requests; Codex, whose usage is a sum over a
+ *   thread's requests, leaves it unset; `omp` reads its last assistant message.
+ *   Two legs of one session keep the later leg's.
  */
 
 import type {
@@ -102,6 +102,9 @@ const ompRequest = (input: number) => ({
   },
 });
 
+/** A `codex exec` leg's share of a new thread's total: the whole of it. */
+const whole = (_id: string, raw: unknown): unknown => raw;
+
 describe("a session's context", () => {
   it("is claude-code's last main-thread response, sub-agents' skipped", () => {
     const outcome = ended(claudeDecoder(), [
@@ -143,12 +146,18 @@ describe("a session's context", () => {
     expect(outcome.usage.contextTokens).toBe(433);
   });
 
-  it("is unset on codex, which reports usage once a turn", () => {
-    const outcome = ended(codexDecoder(spec), [
-      { type: "thread.started", thread_id: "th" },
-      { type: "turn.completed", usage: { input_tokens: 500 } },
-    ]);
-    expect(outcome.usage).not.toHaveProperty("contextTokens");
+  it("is unset on codex, whose turn.completed is the thread's running total over its requests (measured on 0.169.0), so the last request's prompt cannot be known", () => {
+    for (const decoder of [codexDecoder(spec), codexDecoder(spec, whole)]) {
+      const outcome = ended(decoder, [
+        { type: "thread.started", thread_id: "th" },
+        // Leg 1 of the measurement: six requests, the last one's input 24,740.
+        {
+          type: "turn.completed",
+          usage: { input_tokens: 144_090, cached_input_tokens: 132_352 },
+        },
+      ]);
+      expect(outcome.usage).not.toHaveProperty("contextTokens");
+    }
   });
 });
 

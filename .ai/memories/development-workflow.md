@@ -131,3 +131,12 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
 - `specs/check-once.md` is near the 200-line hub limit; the next addition to it
   needs a chunk split first
   ([docs-structure](../skills/docs-structure/SKILL.md)).
+- A test that builds the `codex` adapter passes a temporary `spentRoot`, so it
+  never writes to the real home (`vitest.config.ts` also points `HOME` at a
+  temporary folder). The default spent folder comes from the Ork process's
+  `os.homedir()`, not the session env's `HOME` as `omp`'s does.
+- A shell with `TERM=dumb` forces plain CLI output, which failed 4 CLI tests, so
+  `vitest.config.ts` drops that value, as it drops `NO_COLOR` and `ORK_PLAIN`.
+- `export * from` an adapter module in the runtime's `index.ts` makes every new
+  export in that module public. Keep package-internal helpers in a module the
+  entry point does not export (such as `session-file.ts`).

@@ -21,6 +21,7 @@ import type { SessionSpec } from "@krapht/ork-core";
 
 import type { CliAdapter, LegDecoder } from "../adapter.ts";
 import { codexDecoder, codexUsage } from "./codex-events.ts";
+import { codexSpentFolder, legShare } from "./codex-ledger.ts";
 import {
   CODEX_SYSTEM_HOOKS,
   CODEX_TOKEN_VAR,
@@ -74,30 +75,41 @@ export const codexArgs = (spec: SessionSpec): string[] => [
  * the line asks the runner to kill the leg (`kill`), so Codex runs no further
  * unguarded; nothing is decoded after it. A call the hook refused leaves no
  * line (RFC-024 spike), so each refusal in the calls file becomes a refused
- * tool call at the next line or the leg's exit, marked `fault: "refused"`.
+ * tool call at the next line or the leg's exit, marked `fault: "refused"`. Its
+ * usage is the leg's own: the thread's running total less what `spent` (the
+ * ledger folder, `codex-ledger.ts`) held for it when the leg started.
  */
-const guarded = (spec: SessionSpec): LegDecoder => {
-  const canary = hookCanary(spec);
-  const decoder = codexDecoder(spec);
-  return {
-    decode: line => {
-      // Ended: nothing Codex prints after the canary is the session's.
-      if (canary.tripped()) return { events: [] };
-      const decoded = decoder.decode(line);
-      // The hook ran before this line was printed.
-      const events = canary.check(decoded.events, decoder.toolsRan());
-      return canary.tripped() ? { events, kill: true } : { ...decoded, events };
-    },
-    exit: code =>
-      canary.tripped() ? [] : [...canary.refused(), ...decoder.exit(code)],
+const guarded =
+  (spent: string | undefined) =>
+  (spec: SessionSpec): LegDecoder => {
+    const canary = hookCanary(spec);
+    const decoder = codexDecoder(
+      spec,
+      legShare(spent ?? codexSpentFolder(), spec.resume),
+    );
+    return {
+      decode: line => {
+        // Ended: nothing Codex prints after the canary is the session's.
+        if (canary.tripped()) return { events: [] };
+        const decoded = decoder.decode(line);
+        // The hook ran before this line was printed.
+        const events = canary.check(decoded.events, decoder.toolsRan());
+        return canary.tripped()
+          ? { events, kill: true }
+          : { ...decoded, events };
+      },
+      exit: code =>
+        canary.tripped() ? [] : [...canary.refused(), ...decoder.exit(code)],
+    };
   };
-};
 
 export type CodexOptions = {
   /** The system's hooks file to refuse on (tests). */
   systemHooks?: string;
   /** Where the sessions' private folders go; the system's temporary folder. */
   secretRoot?: string;
+  /** Where the threads' totals go (tests); `~/.ork/codex/spent`. */
+  spentRoot?: string;
 };
 
 /** `codex`, as the session runner's strategies. */
@@ -106,7 +118,7 @@ export const createCodexAdapter = (options: CodexOptions = {}): CliAdapter => ({
   command: { bin: "codex", args: codexArgs },
   decode: line => codexDecoder({ cwd: "" }).decode(line),
   // No result line: a leg's decoder keeps what the session's end needs.
-  legDecoder: guarded,
+  legDecoder: guarded(options.spentRoot),
   mcp: codexWiring(
     options.systemHooks ?? CODEX_SYSTEM_HOOKS,
     options.secretRoot,

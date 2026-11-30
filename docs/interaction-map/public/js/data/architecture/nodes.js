@@ -1283,6 +1283,7 @@ export const NODES = [
       "Deny by default: `read-only` or `workspace-write` sandbox (never wider, `--yolo` too), and a `PreToolUse` hook Ork writes in a 0700 private folder outside the checkout, with the same matcher as Command Code's mod; an unknown tool is refused.",
       "Fails closed: a user or system `hooks.json` ends the node before any model call, and a leg that ran tools with no hook call is killed and ends as a driver error.",
       "Tokens only (`budgetUsd` alone is warned about); no `hold`, so pause and stop land at a leg's end. A node with `mcp` servers, sub-agents, `maxTurns` or a path-scoped `Read` deny is refused. Reports go by Ork's `report` tool, as the API refuses Ork's report schemas under `--output-schema`. A message sent mid-leg waits for the next leg (`codex-app-server` takes one before the turn ends), and a refused call is logged with no input (gaps G40 to G44, L438 to L454).",
+      "Codex reports a thread's running token total (measured on 0.169.0), so Ork keeps each thread's in `~/.ork/codex/spent/` and a resumed or forked leg counts only what it added. The sum gives no context figure (L455, L574 to L576).",
     ],
     docs: [
       RUNTIME.codex,
