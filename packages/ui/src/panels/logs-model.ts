@@ -53,6 +53,27 @@ export const descriptionOf = (event: Event): string | undefined => {
   return text === undefined || text === "" ? undefined : text;
 };
 
+/**
+ * Why a node started in a fresh session, if it did. The words are
+ * `formatStarted`'s in the CLI, copied as the UI cannot import it.
+ */
+export const freshStartsOf = (event: Event): string[] => {
+  if (event.type !== "node.started") return [];
+  const { fresh, driverChanged } = event;
+  return [
+    ...(fresh === undefined
+      ? []
+      : [
+          `starts a fresh session: context ${String(fresh.contextTokens)} tokens over ${String(fresh.over)}`,
+        ]),
+    ...(driverChanged === undefined
+      ? []
+      : [
+          `starts a fresh session: driver changed from ${driverChanged.from} to ${driverChanged.to}`,
+        ]),
+  ];
+};
+
 /** The event in a line; empty when its type says it all. */
 export const lineOf = (event: Event): string => {
   switch (event.type) {

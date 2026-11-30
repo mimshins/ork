@@ -18,6 +18,15 @@ What lands on `main` is listed here until it ships.
   session still names the cause ([omp](../guides/drivers/omp.md)). Upgrade: none
   required.
 
+- **The browser view says why a node started fresh, and Open run no longer picks
+  a node that doesn't exist.** The Logs panel's `node.started` row now says that
+  a node started a fresh session, and why (its context size, or a changed
+  driver), in the words `ork logs` uses
+  ([fresh sessions](../guides/fresh-builder-sessions.md)). In the Worktrees
+  panel, **Open run** on a worktree Ork made for no node (`_readonly`,
+  `audit-root`) opens the run with no node selected
+  ([worktrees in the browser](../guides/worktrees.md#in-the-browser)).
+
 - **A leader's `questions: owner` now forks the leader when it has its own
   worktree.** A leader on the default `worktree` isolation failed the fork's
   plan, so its children's questions went to you with no fork and no word of why.

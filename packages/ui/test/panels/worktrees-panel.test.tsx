@@ -14,7 +14,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { violations } from "../axe.ts";
 import { stubWindow } from "../dom.ts";
 import { describedBy } from "./feedback-harness.tsx";
-import { BUILD, DOCS, LEAD, project, row } from "./worktrees-fixtures.ts";
+import {
+  BUILD,
+  DOCS,
+  LEAD,
+  project,
+  READONLY,
+  row,
+} from "./worktrees-fixtures.ts";
 import { openWorktrees, removeOf, rowOf } from "./worktrees-harness.tsx";
 
 beforeEach(() => {
@@ -101,6 +108,38 @@ describe("the Worktrees panel's list", () => {
       run: "4f2a1c",
       node: "build",
     });
+  });
+
+  it("opens the run alone, no node, from a row that belongs to none", async () => {
+    const opened = await openWorktrees({
+      projects: [project("app", [READONLY])],
+    });
+    // A node chosen before must not stay chosen.
+    opened.state.selectRun("4f2a1c");
+    opened.state.selectNode("build");
+    await userEvent.click(
+      within(rowOf(READONLY.key)).getByRole("button", {
+        name: "Open run 4f2a1c",
+      }),
+    );
+    expect(opened.goTo).toHaveBeenCalledWith("monitor");
+    expect(opened.state.selection.getValue()).toEqual({
+      run: "4f2a1c",
+      node: null,
+    });
+  });
+
+  it("keeps Open run disabled for such a row of a run Ork has no records of", async () => {
+    await openWorktrees({
+      projects: [
+        project("app", [{ ...READONLY, run: { known: false, live: false } }]),
+      ],
+    });
+    expect(
+      within(rowOf(READONLY.key)).getByRole("button", {
+        name: "Open run 4f2a1c: it isn't in Ork's records",
+      }),
+    ).toHaveProperty("ariaDisabled", "true");
   });
 
   it("moves among the rows' same buttons with the arrow keys", async () => {

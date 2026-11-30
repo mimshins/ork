@@ -8,7 +8,7 @@
  */
 
 import type { StoredEvent } from "@krapht/ork-server/client";
-import { memo } from "react";
+import { Fragment, memo } from "react";
 
 import { EndBadge } from "../components/end-badge.tsx";
 import { EndNote } from "../components/end-note.tsx";
@@ -16,6 +16,7 @@ import {
   descriptionOf,
   endedOf,
   endLineOf,
+  freshStartsOf,
   lineOf,
   nodeOf,
   timeOf,
@@ -36,6 +37,7 @@ export const LogRow = memo(
     const { seq, at, event } = stored;
     const ended = endedOf(event);
     const description = descriptionOf(event);
+    const freshStarts = freshStartsOf(event);
     return (
       <li className={styles["item"]}>
         <button
@@ -51,7 +53,13 @@ export const LogRow = memo(
           <span className={styles["time"]}>{timeOf(at)}</span>
           <span className={styles["node"]}>{nodeOf(event) ?? "run"}</span>
           <span className={styles["type"]}>{event.type}</span>
-          <span className={styles["line"]}>
+          <span
+            className={
+              freshStarts.length === 0
+                ? styles["line"]
+                : `${styles["line"] ?? ""} ${styles["wraps"] ?? ""}`
+            }
+          >
             {ended === undefined ? (
               <>
                 {lineOf(event)}
@@ -61,6 +69,12 @@ export const LogRow = memo(
                     <span className={styles["label"]}>· {description}</span>
                   </>
                 )}
+                {freshStarts.map(text => (
+                  <Fragment key={text}>
+                    {" "}
+                    <span className={styles["label"]}>· {text}</span>
+                  </Fragment>
+                ))}
               </>
             ) : (
               <>

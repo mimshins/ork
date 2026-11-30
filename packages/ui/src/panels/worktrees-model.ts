@@ -107,10 +107,19 @@ export const rowParts = (
     : [{ text: `clean keeps it: ${row.cleanKeeps}`, risk: false }]),
 ];
 
-export const openRunName = (row: WorktreeRow): string =>
-  row.run.known
-    ? `Open run ${row.runId} at ${row.nodeId}`
-    : `Open run ${row.runId}: it isn't in Ork's records`;
+/** The node Open run selects: none for a row that belongs to no node. */
+export const openRunNode = (row: WorktreeRow): string | undefined =>
+  row.noNode === true ? undefined : row.nodeId;
+
+export const openRunName = (row: WorktreeRow): string => {
+  if (!row.run.known) {
+    return `Open run ${row.runId}: it isn't in Ork's records`;
+  }
+  const node = openRunNode(row);
+  return node === undefined
+    ? `Open run ${row.runId}`
+    : `Open run ${row.runId} at ${node}`;
+};
 
 /** `Remove ork/9b1e07/lead…`, with why it can't be, when it can't. */
 export const removeName = (row: WorktreeRow): string => {

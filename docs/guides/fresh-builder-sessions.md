@@ -74,8 +74,9 @@ build │ agent.worker, for lead · add the parser
 A session also starts fresh when a node set to resume now runs on another driver
 than its last session did; the line then reads
 `starts a fresh session: driver changed from claude-code to open-code`, under
-the one above when both apply, and `--json` carries `driverChanged`. The browser
-view shows neither.
+the one above when both apply, and `--json` carries `driverChanged`. In the
+browser view, the Logs panel says either reason, in the same words, on the
+node's `node.started` row.
 
 `ork chat <run> <node>` reaches the node's newest session, the fresh one.
 

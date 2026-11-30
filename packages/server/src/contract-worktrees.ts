@@ -92,6 +92,8 @@ export type WorktreeRow = OrkWorktree & {
     known: boolean;
     live: boolean;
   };
+  /** Its id is one Ork sets itself, so no node of the run is behind it. */
+  noNode?: true;
   /** Why the default clean keeps a merged item, when it does. */
   cleanKeeps?: string;
   remove: {

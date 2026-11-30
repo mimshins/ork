@@ -108,7 +108,12 @@ uncommitted files.
   skipped there too. A resumed run uses the recorded base commit.
 - **Id and upstream.** `_readonly` cannot be a node id (ids do not start with an
   underscore). Places in it are dropped before upstream resolution. A crashed
-  run's `_readonly` worktree is adopted on resume.
+  run's `_readonly` worktree is adopted on resume. It and the run root's
+  `audit-root` are the ids Ork sets itself, naming no node.
+  `isReservedWorktreeId`
+  ([reserved-ids.ts](../packages/core/src/worktree/reserved-ids.ts)) is their
+  one definition: the server [flags such rows](./server/api.md), so the UI keeps
+  no copy of the ids.
 - A workflow whose only isolated need is such a node still gets the repository
   check below, and a non-git project stops with the same message.
 
@@ -306,11 +311,14 @@ deletes a branch it did not create. Delete it with git.
   `--all`; one with a commit the current branch lacks is not merged, so `clean`
   takes it only with `--all`, and with `--force` when it has changes or holds
   commits no branch, tag or remote has (a
-  [`tool.git`](../decisions/ADR-034-tool-git.md) commit). A merged one with
-  uncommitted changes is still kept ("uncommitted changes") unless `--force`. A
-  worktree created detached that is now on a branch the workflow made
-  (`switch -c`) shows that branch and counts its commits like an Ork branch's;
-  `clean` never deletes that branch, so removing the worktree loses nothing.
+  [`tool.git`](../decisions/ADR-034-tool-git.md) commit). Being detached does
+  not change its state, which can read `merged`: it shows as an item with no
+  `branch` or `checkedOut`, and as "(detached)" in the clean plan. A merged one
+  with uncommitted changes is still kept ("uncommitted changes") unless
+  `--force`. A worktree created detached that is now on a branch the workflow
+  made (`switch -c`) shows that branch and counts its commits like an Ork
+  branch's; `clean` never deletes that branch, so removing the worktree loses
+  nothing.
 - `ork worktrees clean`: by default only branches merged into the current
   branch; `--run <id>` limits it to one run; `--all` includes unmerged ones;
   `--branches` also deletes the branches. A worktree with uncommitted changes,

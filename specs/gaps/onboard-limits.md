@@ -175,7 +175,10 @@ could not be checked:
 - **L545 · The run root is still named `audit-root`.** `RUN_ROOT_ID` is
   `"audit-root"` (`packages/core/src/worktree/run-root.ts`), so an onboard run's
   root is `ork-<run>-audit-root` and its branch or event id says audit. Renaming
-  it changes event ids stored runs hold.
+  it changes event ids stored runs hold. The id also matches the node id
+  pattern, so a workflow's own node named `audit-root` is taken for the run
+  root's: in the browser's Worktrees panel, **Open run** on its row selects no
+  node.
 - **L546 · A discarded onboard run leaves an empty folder.** The writer's
   worktree is cut from the run root, so it lives in
   `ork-<run>-audit-root-worktrees/`; removing the worktree leaves that empty

@@ -31,15 +31,6 @@ checked:
 - **L459 · `ork chat` cannot reach the old session.** `ork chat <run> <node>`
   talks to the node's latest own session, which after a fresh start is the new
   one.
-- **L460 · The browser view does not show the fresh start.** Only `ork logs` and
-  `--json` carry it (`fresh` on `node.started`); the log panel ignores the
-  field.
-- **L515 · The browser view does not show a fresh start from a changed driver.**
-  `ork logs` and the live stream print
-  `starts a fresh session: driver changed from <from> to <to>`, and `--json`
-  carries `driverChanged` on `node.started`, but the log panel ignores the
-  field, so a browser user sees a new session id and nothing says why
-  ([a changed driver](../scheduler/fresh-sessions.md#a-changed-driver)).
 - **L461 · The quality effect is unmeasured, so the rule stays off.** The
   estimate that found the saving (about 7% of builder cost) could not see what a
   fresh builder loses of its earlier tasks. A same-task A/B of both settings was

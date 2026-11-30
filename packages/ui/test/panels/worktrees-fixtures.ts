@@ -60,6 +60,12 @@ export const DOCS = row("ork/77c0de/docs", {
   remove: { label: "Delete branch…" },
 });
 
+/** A leftover worktree whose id Ork sets itself: it belongs to no node. */
+export const READONLY = row("ork/4f2a1c/_readonly", {
+  noNode: true,
+  state: "detached",
+});
+
 export const project = (
   name: string,
   items: WorktreeRow[],

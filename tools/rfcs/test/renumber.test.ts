@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  inside,
   renumber,
   renumberIndex,
   renumberText,
@@ -181,6 +182,22 @@ describe("renumberText", () => {
   });
 });
 
+describe("inside", () => {
+  it.each(["/etc/passwd", "../outside.md", "rfcs/../../outside.md", "rfcs/.."])(
+    "refuses %s",
+    file => {
+      expect(() => inside(file)).toThrow(`Refusing the path ${file}.`);
+    },
+  );
+
+  it.each(["rfcs/active/RFC-027-a.md", "rfcs/active/RFC-027-a..b.md", "..a"])(
+    "returns %s unchanged",
+    file => {
+      expect(inside(file)).toBe(file);
+    },
+  );
+});
+
 describe("renumberIndex", () => {
   const ours = row("027", OURS, "Ours");
 
@@ -236,6 +253,19 @@ describe("renumber", () => {
     expect(git(w.ours, "status", "--porcelain")).toBe("");
     git(w.ours, "rebase", "origin/main");
     expect(git(w.ours, "rev-list", "--count", "origin/main..HEAD")).toBe("1");
+  });
+
+  it("moves a file's own number and leaves a longer one starting with it", () => {
+    const w = world();
+    commitOurs(w, {
+      [`rfcs/active/${OURS}`]:
+        "# RFC-027\n\nRFC-0270, RFC-02701 and RFC-027.\n",
+    });
+    upstreamTakes(w);
+    renumber(w.ours, ["origin/main"]);
+    expect(read(w.ours, "rfcs/active/RFC-028-ours.md")).toBe(
+      "# RFC-028\n\nRFC-0270, RFC-02701 and RFC-028.\n",
+    );
   });
 
   it("gives several added RFCs consecutive numbers", () => {

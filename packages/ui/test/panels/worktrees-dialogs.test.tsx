@@ -22,6 +22,8 @@ import {
   FORCED,
   LEAD,
   plan,
+  project,
+  READONLY,
 } from "./worktrees-fixtures.ts";
 import {
   announced,
@@ -157,6 +159,27 @@ describe("Remove…", () => {
       ),
     ).toBeDefined();
   });
+
+  it.each([
+    { row: BUILD, name: "Open run 4f2a1c at build", node: "build" },
+    { row: READONLY, name: "Open run 4f2a1c", node: null },
+  ])(
+    "opens the run from its dialog with $name",
+    async ({ row, name, node }) => {
+      const opened = await openWorktrees({
+        projects: [project("app", [row])],
+      });
+      opened.state.selectRun("4f2a1c");
+      opened.state.selectNode("lead");
+      await userEvent.click(removeOf(row.key));
+      await userEvent.click(dialog().getByRole("button", { name }));
+      expect(opened.goTo).toHaveBeenCalledWith("monitor");
+      expect(opened.state.selection.getValue()).toEqual({
+        run: "4f2a1c",
+        node,
+      });
+    },
+  );
 
   it("deletes a branch with no worktree", async () => {
     await openWorktrees({

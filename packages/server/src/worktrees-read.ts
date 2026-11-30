@@ -13,6 +13,7 @@ import path from "node:path";
 import {
   type CleanStep,
   cleanStep,
+  isReservedWorktreeId,
   keyOf,
   labelOf,
   mergeStateOf,
@@ -134,6 +135,7 @@ const rowOf = (
     state: mergeStateOf(item),
     parts: stateParts(item),
     run: { known: runKnown(context, item.runId), live: going },
+    ...(isReservedWorktreeId(item.nodeId) ? { noNode: true } : {}),
     ...(keeps === undefined ? {} : { cleanKeeps: keeps }),
     remove: {
       label: item.path === null ? "Delete branch…" : "Remove…",

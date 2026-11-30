@@ -119,10 +119,11 @@ Its CLI twin is `ork tree <run>`.
   task that named it (`description`, at most 80 characters, masked of secrets)
   shows that after its id, small and muted, on one line clipped with an ellipsis
   (the id keeps up to 60% of the cell), with the whole label in a hover tooltip;
-  the strip shows it under the id in full, the Logs line for `node.started` ends
-  with `· <description>` in muted text, and the row's accessible name is
-  `id, description, status, …`. The id always shows; a node without one reads as
-  before.
+  the strip shows it under the id in full, the Logs line for `node.started` adds
+  `· <description>` in muted text after the type and round (a
+  [fresh start](./panels-builder-logs-and-decisions.md)'s words follow it), and
+  the row's accessible name is `id, description, status, …`. The id always
+  shows; a node without one reads as before.
 - **Now** says what a node is doing or last did, in a line: its last tool and
   what that tool is working on, what it asked and was told, its summary when it
   ends, or why it failed. The server folds this from recorded events

@@ -7,7 +7,8 @@ A/B was not run ([limits](../gaps/fresh-session-limits.md)).
 [A changed driver](#a-changed-driver) starts a session fresh too, always, and is
 built ([tests](../../packages/core/test/driver-change.test.ts)). Built: the
 decision, its record on `node.started`, the handover note of earlier tasks, the
-resumed-run behavior and the [`ork logs` line](../cli/running-and-runs.md)
+resumed-run behavior, the [`ork logs` line](../cli/running-and-runs.md) and the
+browser view's [Logs row](../ui/panels-builder-logs-and-decisions.md)
 ([fresh-session.ts](../../packages/core/src/run/fresh-session.ts),
 [handover.ts](../../packages/core/src/run/handover.ts),
 [scheduler.ts](../../packages/core/src/run/scheduler.ts),
@@ -114,11 +115,11 @@ The fresh activation's `node.started` carries `driverChanged: { from, to }`, the
 two drivers. `ork logs` and the live stream print it under the start line as
 `starts a fresh session: driver changed from <from> to <to>`, after the
 `freshOver` line when both apply; `--json` carries the field as stored, and the
-browser view ignores it ([L515](../gaps/fresh-session-limits.md)). A delegated
-task also gets the handover note, as under `freshOver`. On `ork resume` the
-earlier driver is read from the run's recorded events; when it cannot be read,
-the session resumes as before. A run recorded before this has no
-`driverChanged`.
+browser view's Logs panel says the same on the start's row
+([Logs](../ui/panels-builder-logs-and-decisions.md)). A delegated task also gets
+the handover note, as under `freshOver`. On `ork resume` the earlier driver is
+read from the run's recorded events; when it cannot be read, the session resumes
+as before. A run recorded before this has no `driverChanged`.
 
 ## What carries over, and what does not
 

@@ -177,6 +177,7 @@ export * from "./worktree/names.ts";
 export * from "./worktree/patch.ts";
 export * from "./worktree/project-state.ts";
 export * from "./worktree/remove.ts";
+export * from "./worktree/reserved-ids.ts";
 export * from "./worktree/resumed.ts";
 export * from "./worktree/run-root.ts";
 export * from "./worktree/seed.ts";

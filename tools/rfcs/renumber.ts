@@ -88,7 +88,7 @@ const changedFiles = (cwd: string): [string, string][] => {
 };
 
 /** A path from git that stays inside the worktree. */
-const inside = (file: string): string => {
+export const inside = (file: string): string => {
   if (path.isAbsolute(file) || file.split("/").includes("..")) {
     throw new Error(`Refusing the path ${file}.`);
   }

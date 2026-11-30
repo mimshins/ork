@@ -1,7 +1,8 @@
 /**
- * @file Tests for the Worktrees panel's CLI twins: each runs from the project's
- *   root, and a root or a key with a space or a quote is quoted, so a person
- *   who pastes it runs exactly what the panel would have done.
+ * @file Tests for the Worktrees panel's words: its counts, Open run's name, and
+ *   its CLI twins, each run from the project's root with a root or a key with a
+ *   space or a quote quoted, so a person who pastes it runs exactly what the
+ *   panel would have done.
  */
 
 import { describe, expect, it } from "vitest";
@@ -10,9 +11,17 @@ import {
   cleanTwin,
   countSaid,
   countWords,
+  openRunName,
   removeTwin,
 } from "../../src/panels/worktrees-model.ts";
-import { BUILD, DOCS, LEAD, project, row } from "./worktrees-fixtures.ts";
+import {
+  BUILD,
+  DOCS,
+  LEAD,
+  project,
+  READONLY,
+  row,
+} from "./worktrees-fixtures.ts";
 
 const many = (label: string, count: number, over = {}) =>
   Array.from({ length: count }, (_, i) => row(`${label}${String(i)}`, over));
@@ -44,6 +53,25 @@ describe("the Worktrees panel's counts", () => {
     expect(countSaid([project("app", [BUILD, LEAD])], "app")).toBe(
       "2 worktrees in app.",
     );
+  });
+});
+
+describe("Open run's name", () => {
+  const unknown = { run: { known: false, live: false } };
+
+  it.each([
+    { item: BUILD, name: "Open run 4f2a1c at build" },
+    { item: READONLY, name: "Open run 4f2a1c" },
+    {
+      item: { ...BUILD, ...unknown },
+      name: "Open run 4f2a1c: it isn't in Ork's records",
+    },
+    {
+      item: { ...READONLY, ...unknown },
+      name: "Open run 4f2a1c: it isn't in Ork's records",
+    },
+  ])("is $name", ({ item, name }) => {
+    expect(openRunName(item)).toBe(name);
   });
 });
 

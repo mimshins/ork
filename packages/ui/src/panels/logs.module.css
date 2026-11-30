@@ -174,8 +174,15 @@
 
 .line {
   --logs-node-grid-column: initial;
+  --logs-line-overflow-wrap: anywhere;
 
   grid-column: var(--logs-node-grid-column, revert);
+  overflow-wrap: var(--logs-line-overflow-wrap);
+}
+
+/* Keep after `.node, .type, .line`: equal specificity, so source order wins. */
+.wraps {
+  --logs-node-white-space: normal;
 }
 
 @container (max-width: 40rem) {

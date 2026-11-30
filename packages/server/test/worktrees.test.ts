@@ -30,16 +30,17 @@ const recordRun = (
   { store }: TestServer,
   root: string,
   id: string,
-  created: { node: string; folder: string; branch: string },
+  created: { node: string; folder: string; branch?: string },
   running = false,
 ): void => {
   store.begin({ id, workflow: "demo", file: "/w.ork.yaml", project: root });
+  const { node, folder, ...named } = created;
   store.append(id, {
     type: "worktree",
-    id: created.node,
+    id: node,
     action: "created",
-    path: created.folder,
-    branch: created.branch,
+    path: folder,
+    ...named,
   });
   if (running) return;
   store.append(id, {
@@ -79,6 +80,17 @@ const withRepo = async (running = false) => {
     running,
   );
   return { server: fixture, root, lead };
+};
+
+/** Finished run r2's detached `_readonly` worktree, at the current commit. */
+const addReadonly = ({
+  server,
+  root,
+}: Awaited<ReturnType<typeof withRepo>>) => {
+  const folder = path.join(path.dirname(root), "ork-r2-_readonly");
+  git(root, "worktree", "add", "--quiet", "--detach", folder);
+  recordRun(server, root, "r2", { node: "_readonly", folder });
+  return folder;
 };
 
 type Opened = Awaited<ReturnType<typeof withRepo>>;
@@ -133,6 +145,30 @@ describe("the worktrees list", () => {
       error: "Not in a git repository with a commit.",
       items: [],
     });
+  });
+
+  it("marks the rows of ids Ork sets itself as no node's, and no other", async () => {
+    const opened = await withRepo();
+    const { server, root } = opened;
+    addReadonly(opened);
+    const folder = path.join(path.dirname(root), "ork-r3-audit-root");
+    const branch = "ork/r3/audit-root";
+    git(root, "worktree", "add", "--quiet", "-b", branch, folder);
+    recordRun(server, root, "r3", { node: "audit-root", folder, branch });
+    const { projects } = dataOf(
+      await server.client.call("worktrees", { query: { project: root } }),
+    );
+    const rows = projects.flatMap(project => project.items);
+    expect(
+      Object.fromEntries(rows.map(row => [row.nodeId, row.noNode])),
+    ).toStrictEqual({
+      _readonly: true,
+      "audit-root": true,
+      lead: undefined,
+    });
+    expect(rows.find(row => row.nodeId === "lead")).not.toHaveProperty(
+      "noNode",
+    );
   });
 
   it("says a registered project's folder is gone, with the command that fixes it", async () => {
@@ -215,6 +251,55 @@ describe("Remove…", () => {
       status: 200,
       data: { done: [`removed ${opened.lead}`] },
     });
+  });
+});
+
+describe("a leftover _readonly worktree", () => {
+  it("is listed detached, planned by Clean merged… and removed for good", async () => {
+    const opened = await withRepo();
+    const { root } = opened;
+    const { client } = opened.server;
+    const folder = addReadonly(opened);
+    const { projects } = dataOf(
+      await client.call("worktrees", { query: { project: root } }),
+    );
+    const row = projects[0]?.items.find(item => item.nodeId === "_readonly");
+    // Detached is having no branch; the badge reads merged: its commit is on main.
+    expect(row).toMatchObject({
+      key: folder,
+      path: folder,
+      state: "merged",
+      parts: [{ text: "nothing committed", risk: false }],
+      noNode: true,
+      run: { known: true, live: false },
+    });
+    expect(row).not.toHaveProperty("branch");
+    expect(row).not.toHaveProperty("checkedOut");
+
+    const clean = dataOf(
+      await client.call("worktreesCleanPlan", {
+        body: { project: root, branches: false },
+      }),
+    );
+    const step = clean.projects[0]?.steps.find(s => s.key === folder);
+    expect(step).toMatchObject({
+      line: { text: "r2/_readonly (detached): remove worktree" },
+      removeWorktree: true,
+      deleteBranch: false,
+    });
+    expect(step).not.toHaveProperty("skip");
+
+    const body = { project: root, key: folder, deleteBranch: false };
+    const { digest } = dataOf(
+      await client.call("worktreeRemovePlan", { body }),
+    );
+    expect(
+      await client.call("worktreeRemove", {
+        body: { ...body, force: false, digest },
+      }),
+    ).toMatchObject({ ok: true, data: { done: [`removed ${folder}`] } });
+    expect(existsSync(folder)).toBe(false);
+    expect(git(root, "worktree", "list", "--porcelain")).not.toContain(folder);
   });
 });
 

@@ -110,8 +110,23 @@ The selected run's events, live
   stop, so the keys can scroll it. A `node.finished` that did not end well shows
   its end kind as a badge and Ork's sentence, and opened, its end note
   ([design](./design-components-and-copy.md#how-a-node-ended)) over the event. A
-  `node.started` of a delegated node ends its line with the task's `description`
-  in muted text (`· fix login redirect`); the node column stays the id.
+  `node.started` of a delegated node adds the task's `description` to its line,
+  in muted text after the type and round (`· fix login redirect`; a fresh
+  start's words follow it); the node column stays the id.
+- **A fresh start** is said on its `node.started` row, after the type, round and
+  any description, in `ork logs`' words and the same muted text:
+  `· starts a fresh session: context <contextTokens> tokens over <over>`
+  (`fresh`) and `· starts a fresh session: driver changed from <from> to <to>`
+  (`driverChanged`), in that order when both apply. The numbers are plain
+  digits, as the CLI prints them. The words are the signal (no icon, no color of
+  its own) and part of the row button's text, so its accessible name has them.
+  Such a row's line wraps at every panel width, so the reason is never cut off.
+  Other rows stay on one line with an ellipsis above a 40rem panel and wrap
+  below it. A long unbroken word in a wrapping line breaks rather than
+  overflows. In
+  [`logs.module.css`](../../packages/ui/src/panels/logs.module.css) the `.wraps`
+  rule must stay after `.node, .type, .line`: their specificity is equal, so
+  source order decides.
 - **Filters** are by node, by event type and by text anywhere in the event. The
   node filter is the shared selection, so choosing a node in the Monitor opens
   it here and the other way round. They look through what is loaded

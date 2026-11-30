@@ -27,8 +27,14 @@ so it has no Go to digit; its tab sits after Feedback in the bottom group.
   `merged`), then its run and node, path, and state as core words it; work
   removing would lose (uncommitted changes, commits on no branch) is a heavier
   weight, never a color. A merged row that Clean merged… would keep says why.
-  **Open run** is named for its run and node, and disabled when Ork has no
-  records of the run; **Remove…** (or **Delete branch…** for a branch with no
+  **Open run** is named for its run and node (`Open run 4f2a1c at build`) and
+  selects both in the Monitor. A row the server flags as belonging to no node
+  (an id Ork sets itself, `_readonly` or `audit-root`) names it for the run
+  alone (`Open run 4f2a1c`) and selects the run with no node, here and in the
+  Remove… dialog; the row's visible text stays. It is disabled when Ork has no
+  records of the run, flagged or not, with the name
+  `Open run 4f2a1c: it isn't in Ork's records` and the tooltip "It isn't in
+  Ork's records."; **Remove…** (or **Delete branch…** for a branch with no
   worktree) is named for the row, described by its state and its CLI twin, and
   disabled, with its reason in its name and tooltip, for the main checkout's
   branch or a run still going: the reasons come with the list, by the rule the

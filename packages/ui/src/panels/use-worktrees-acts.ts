@@ -18,7 +18,7 @@ import { useAppState } from "../state/context.tsx";
 import { WorkspaceContext } from "../workspace/context.ts";
 import { openRunIn } from "./open-run.ts";
 import type { RowActs } from "./worktree-card.tsx";
-import { removedSaid } from "./worktrees-model.ts";
+import { openRunNode, removedSaid } from "./worktrees-model.ts";
 
 export type Opened =
   | {
@@ -61,7 +61,7 @@ export const useWorktreesActs = (
   const rowActs: RowActs = useMemo(
     () => ({
       openRun: row => {
-        openRunIn(state, workspace, row.runId, row.nodeId);
+        openRunIn(state, workspace, row.runId, openRunNode(row));
       },
       remove: (row, project) => {
         afterRemove.current = "back";
@@ -136,7 +136,7 @@ export const useWorktreesActs = (
     openRemovedRun: (row: WorktreeRow): void => {
       afterRemove.current = "run";
       setOpen(false);
-      openRunIn(state, workspace, row.runId, row.nodeId);
+      openRunIn(state, workspace, row.runId, openRunNode(row));
     },
   };
 };

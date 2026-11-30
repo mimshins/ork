@@ -162,6 +162,8 @@ terminal, add `--yes`.
 The **Worktrees** panel in [`ork ui`](./browser-view.md) shows the same list for
 every project at once, with the
 [filter bar](./filtering-lists.md#in-the-browser-and-ork-mcp) (run and project).
+**Open run** shows a row's run and node in the Monitor; for a worktree Ork made
+for no node (`_readonly`, `audit-root`) it shows the run with no node selected.
 **Remove…** on a row shows its plan and the matching `ork worktrees remove`
 command, and asks; if removing it would lose work, a second step lists exactly
 what, and only **Remove and lose this work** goes ahead. **Clean merged…** shows
