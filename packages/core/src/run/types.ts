@@ -211,10 +211,7 @@ export type RunSettings = {
   machineClaude?: boolean;
   /** `--yolo`: no permission prompts (a resume needs it again; calls inherit). */
   yolo?: boolean;
-  /**
-   * `--allow-unproven`: the one unproven driver this run may use, for a gate
-   * run (a resume keeps it; calls inherit).
-   */
+  /** `--allow-unproven`: the one unproven driver this run may use. */
   allowUnproven?: Driver;
   /** The rules turned links off: this run's nodes cannot be linked. */
   links?: "off";
@@ -254,12 +251,8 @@ export type RunEvent =
     }
   /** `ork resume` continues the run, `ork` that version; `kept` keep results. */
   | { type: "run.resumed"; kept: string[]; ork?: string }
-  /**
-   * A top-level run waits for a machine-wide run slot (`ORK_MAX_RUNS`) before
-   * its first node, held by these runs.
-   */
+  /** A top-level run waits for a run slot (`ORK_MAX_RUNS`), held by `holders`. */
   | { type: "run.queued"; holders: string[] }
-  /** The run that queued got its run slot; its nodes start. */
   | { type: "run.admitted" }
   | NodeEvent
   | { type: "edge.taken"; from: string; to: string }
