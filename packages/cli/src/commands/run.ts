@@ -6,40 +6,25 @@
 
 // oxlint-disable import/max-dependencies -- a command wires one module per part of a run
 import {
-  type AgentRuntime,
   beginDetachedHeartbeat,
   DETACHED_ENV,
   openStore,
 } from "@krapht/ork-core";
-import { sessionEnv } from "@krapht/ork-nodes";
 import { defineCommand } from "citty";
 
 import { ORK_VERSION } from "../__build_info__.ts";
 import { callsShown, createTerminalHuman } from "../human.ts";
 import { style, write, writeErr } from "../output.ts";
-import {
-  badDriver,
-  DRIVER_CHOICES,
-  type Driver,
-  isDriver,
-} from "../run/drivers.ts";
+import { ALLOW_UNPROVEN_ARG, runDriverFlags } from "../run/driver-check.ts";
+import { badDriver, DRIVER_CHOICES, isDriver } from "../run/drivers.ts";
+import { debugWarnings, loadRuntime } from "../run/load-runtime.ts";
 import { runNode } from "../run/node.ts";
 import { runWorkflowFile } from "../run/workflow.ts";
 import { flagValues } from "../short-flags.ts";
 import { refusedBuiltin, workflowArg } from "../workflows.ts";
 
-export { badDriver, isDriver };
-
-/** Loads the drivers only when a run starts, so other commands stay fast. */
-export const loadRuntime = async (
-  driver: Driver,
-  runs?: string,
-): Promise<AgentRuntime> =>
-  (await import("@krapht/ork-runtime")).createRuntime(
-    driver,
-    sessionEnv(process.env),
-    runs,
-  );
+// Loaded only when a run starts, so other commands stay fast.
+export { badDriver, isDriver, loadRuntime };
 
 /**
  * Ctrl-C asks the run to stop, and so does a terminal closing or a polite kill,
@@ -157,6 +142,7 @@ export const run = defineCommand({
         "With --yolo: agree without the y/N (needed with no terminal)",
       default: false,
     },
+    "allow-unproven": ALLOW_UNPROVEN_ARG,
     "run-id": {
       type: "string",
       description: "Internal: the id `--detach` picked for the run",
@@ -189,8 +175,8 @@ export const run = defineCommand({
   run: async ({ args, rawArgs }) => {
     // A detached child shows it is alive until its run is recorded.
     beginDetachedHeartbeat();
-    if (args.driver !== undefined && !isDriver(args.driver)) {
-      writeErr(badDriver(args.driver));
+    const flags = runDriverFlags(args, writeErr);
+    if (flags === null) {
       process.exitCode = 1;
       return;
     }
@@ -212,6 +198,8 @@ export const run = defineCommand({
     const store = openStore(undefined, { version: ORK_VERSION });
     // The detached copy runs with ORK_DETACHED=1, and never detaches again.
     if (args.detach && process.env[DETACHED_ENV] !== "1") {
+      // The copy inherits them, checks the folder and says them in its log.
+      for (const line of debugWarnings()) writeErr(line);
       try {
         const { startDetached } = await import("../run/detached.ts");
         await startDetached(store, {
@@ -238,6 +226,7 @@ export const run = defineCommand({
       inPlace: args["in-place"],
       ...(args["machine-claude"] ? { machineClaude: true } : {}),
       ...(yoloKit === undefined ? {} : { yolo: true }),
+      ...(flags.allowed === undefined ? {} : { allowUnproven: flags.allowed }),
       json: args.json,
       verbose: args.verbose,
       runtime: loadRuntime,
@@ -245,7 +234,7 @@ export const run = defineCommand({
       ...(human === undefined ? {} : { human }),
       out: write,
       err: writeErr,
-      ...(args.driver === undefined ? {} : { driver: args.driver }),
+      ...(flags.driver === undefined ? {} : { driver: flags.driver }),
     };
     try {
       const { exitCode } =

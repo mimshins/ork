@@ -11,9 +11,11 @@ the [`open-code`](./runtime/open-code.md) and
 [two-way session client](./runtime/duplex-client.md) it runs on are built and
 proven on a real `omp` (the gate run, 2026-11-21); the
 [`codex-app-server`](./runtime/codex-app-server.md) driver, on the same client,
-is built and not yet proven (its gate run is pending, so a run refuses it); the
-[write limit](./runtime/write-limit.md) is built on all but `open-code`. Drivers
-run one node at a time by
+is built and not yet proven (its gate run is pending, so a run refuses it unless
+that run was started with
+[`--allow-unproven`](../docs/guides/drivers/gate-run.md#allowing-an-unproven-driver));
+the [write limit](./runtime/write-limit.md) is built on all but `open-code`.
+Drivers run one node at a time by
 [`ork run --node`](./cli/running-and-runs.md#running-one-node). Why:
 [ADR-004](../decisions/ADR-004-no-credentials.md),
 [ADR-005](../decisions/ADR-005-one-runtime-port-two-drivers.md),

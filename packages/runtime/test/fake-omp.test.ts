@@ -161,6 +161,19 @@ const PROTOCOL = new Set([
   "session_settled",
 ]);
 
+const SelectSchema = z.object({
+  type: z.literal("extension_ui_request"),
+  id: z.string(),
+  method: z.literal("select"),
+});
+
+/** The ids of the approval `select`s among `lines`. */
+const selectsIn = (lines: readonly unknown[]): string[] =>
+  lines.flatMap(line => {
+    const select = SelectSchema.safeParse(line);
+    return select.success ? [select.data.id] : [];
+  });
+
 /** A frame Ork writes, as one line. */
 const frame = (value: object): string => `${JSON.stringify(value)}\n`;
 
@@ -208,18 +221,25 @@ const leg = (
     stdout += chunk.toString();
     const end = stdout.lastIndexOf("\n") + 1;
     // `--version` prints no JSON: only a line that is an object can be a call.
-    const calls = stdout
+    const objects = stdout
       .slice(read, end)
       .split("\n")
       .filter(line => line.startsWith("{"))
-      .flatMap(line => {
-        const call = HostCallSchema.safeParse(JSON.parse(line));
-        return call.success ? [call.data] : [];
-      });
+      .map((line): unknown => JSON.parse(line));
+    const calls = objects.flatMap(line => {
+      const call = HostCallSchema.safeParse(line);
+      return call.success ? [call.data] : [];
+    });
     read = end;
     for (const call of calls) {
       hostCalls.push(call);
       child.stdin.write(frame(hostResult(call)));
+    }
+    // An approval `omp` asks is denied.
+    for (const select of selectsIn(objects)) {
+      child.stdin.write(
+        frame({ type: "extension_ui_response", id: select, value: "Deny" }),
+      );
     }
     if (stdout.includes('"session_settled"')) child.stdin.end();
   });
@@ -472,23 +492,21 @@ describe("the fake omp, a leg", () => {
     ]);
   });
 
-  it("fails an Ork tool with no approval entry before the guard sees it", async () => {
+  it("asks the host about a tool with no approval entry, after the guard saw it", async () => {
     const dir = folder();
     const child = leg(dir, legArgs(dir), [
       { calls: [{ ork: "extract", input: {} }] },
     ]);
     expect(await child.status).toBe(0);
+    expect(guardLog(dir)).toMatchObject([{ name: "ork_extract" }]);
+    expect(
+      recordOf(dir, "approval").map(line => [line["tool"], line["value"]]),
+    ).toEqual([["ork_extract", "Deny"]]);
     expect(ends(child.lines())[0]).toMatchObject({
       isError: true,
-      result: {
-        content: [
-          {
-            text: 'Tool "ork_extract" requires approval but no interactive UI available',
-          },
-        ],
-      },
+      result: { content: [{ text: 'Tool "ork_extract" was denied' }] },
     });
-    expect(guardLog(dir)).toEqual([]);
+    expect(child.hostCalls()).toEqual([]);
   });
 
   it("fails a call whose handler outlasts toolCallTimeoutMs", async () => {

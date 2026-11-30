@@ -34,21 +34,14 @@ import {
   legInputOf,
   type LegShared,
   runAnyLeg,
+  type RunnerOptions,
   wireSaying,
 } from "./session-leg-input.ts";
 import { sessionRules } from "./session-rules.ts";
 import { hostTools, orkTools, preapprovedTools } from "./tools/registry.ts";
 import { REPORT_TOOL } from "./tools/report.ts";
 
-export type RunnerOptions = {
-  /** The program to run; defaults to the adapter's, on the PATH. */
-  bin?: string;
-  env?: Readonly<Record<string, string | undefined>>;
-  /** How long a held call waits before it defers (tests shorten it). */
-  holdWindowMs?: number;
-  /** The project's runs folder: a `lease` wiring keeps its ledger there. */
-  runs?: string;
-};
+export type { RunnerOptions };
 
 /** A spec that resumes `sessionId`; a fork's later legs continue the fork. */
 const resumed = (spec: SessionSpec, sessionId: string): SessionSpec => ({
@@ -194,6 +187,7 @@ export const createSessionRuntime = (
             io = attached;
             defer = attached?.defer;
           },
+          frameLog: options.frameLog,
         };
         let legSpec = spec;
         let spent: SessionUsage | undefined;

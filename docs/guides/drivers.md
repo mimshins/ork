@@ -101,7 +101,10 @@ A node asks for something its driver does not do. Each refusal names both:
 - An `agent.subagent` under a leader whose driver does not run subagents.
 - A `deny` on a `Read`, `Glob` or `Grep` path, on `codex` or `codex-app-server`:
   Codex has no read tool to gate, so the deny could not hold.
-- A driver that is not yet proven (`codex-app-server`, today).
+- A driver that is not yet proven (`codex-app-server`, today). For a gate run
+  only,
+  [`--allow-unproven <id>`](./drivers/gate-run.md#allowing-an-unproven-driver)
+  allows one.
 
 `ork validate` checks against `--driver` if you give it, else against the driver
 a run would take. `ork run` checks again with the real driver before any session
@@ -229,3 +232,4 @@ fine.
 - [Codex](./drivers/codex.md)
 - [Codex app-server](./drivers/codex-app-server.md)
 - [omp](./drivers/omp.md)
+- [Gate runs and driver debugging](./drivers/gate-run.md)

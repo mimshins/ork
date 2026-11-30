@@ -38,7 +38,9 @@ driver is refused until a real session has proven it, and `ork doctor` shows it
 as `skip` even when installed. `claude-code`, `open-code`, `command-code`,
 `codex` and `omp` are proven; `codex-app-server` is built and not yet proven, so
 name another driver, or no driver
-([Codex app-server](../drivers/codex-app-server.md)).
+([Codex app-server](../drivers/codex-app-server.md)). The one exception is a
+[gate run](../drivers/gate-run.md#allowing-an-unproven-driver), which allows the
+driver for that run with `--allow-unproven`.
 
 **`node … denies …, but driver codex has no read tool to gate`.** Codex can read
 outside the worktree, so a deny on a `Read`, `Glob` or `Grep` path could not

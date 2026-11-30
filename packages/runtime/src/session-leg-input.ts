@@ -1,17 +1,19 @@
 /**
- * @file What the session runner's legs run with: the session's wiring to Ork's
- *   endpoint, made once before the first leg, then each leg's input and the leg
- *   that fits it: the one-way pipe (`runLeg`), or the duplex leg
+ * @file What the session runner's legs run with: the runner's options (with a
+ *   duplex leg's frame log, masking Ork's endpoint token), the session's wiring
+ *   to Ork's endpoint, made once before the first leg, then each leg's input
+ *   and the leg that fits it: the one-way pipe (`runLeg`), or the duplex leg
  *   (`runDuplexLeg`) for a tool that speaks frames both ways (RFC-027), whose
  *   approval asks go to the run's human channel the way the `claude` CLI's
  *   permission prompt does (`tools/permission.ts`).
  */
 
-import type {
-  HumanChannel,
-  RuntimeEvent,
-  SessionSpec,
-  SessionUsage,
+import {
+  type HumanChannel,
+  MASK,
+  type RuntimeEvent,
+  type SessionSpec,
+  type SessionUsage,
 } from "@krapht/ork-core";
 
 import type {
@@ -22,6 +24,7 @@ import type {
   OrkEndpoint,
   Wired,
 } from "./adapter.ts";
+import type { FrameLogOptions } from "./frame-log.ts";
 import type { Leg } from "./leg-step.ts";
 import { runDuplexLeg } from "./session-duplex-leg.ts";
 import { type DuplexLegInput, type LegInput, runLeg } from "./session-leg.ts";
@@ -42,6 +45,21 @@ export type LegShared = Omit<
     stop: () => void;
     defer?: () => void;
   }) => void;
+  /** A duplex leg's frame log, when it is on; a one-way leg keeps none. */
+  frameLog?: FrameLogOptions | undefined;
+};
+
+/** How the session runner runs a driver's tool (`createSessionRuntime`). */
+export type RunnerOptions = {
+  /** The program to run; defaults to the adapter's, on the PATH. */
+  bin?: string;
+  env?: Readonly<Record<string, string | undefined>>;
+  /** How long a held call waits before it defers (tests shorten it). */
+  holdWindowMs?: number;
+  /** The project's runs folder: a `lease` wiring keeps its ledger there. */
+  runs?: string;
+  /** Logs each duplex leg's frames there, masked (`frame-log.ts`); off unset. */
+  frameLog?: FrameLogOptions;
 };
 
 /** One leg's input: a duplex one when the adapter speaks a protocol. */
@@ -51,7 +69,7 @@ export const legInputOf = (
   carried: SessionUsage | undefined,
   deferredFor?: DeferReason,
 ): LegInput | DuplexLegInput => {
-  const { wiredArgs, human, nodeId, ...rest } = shared;
+  const { wiredArgs, human, nodeId, frameLog, ...rest } = shared;
   const leg =
     deferredFor === undefined ? shared.leg : { ...shared.leg, deferredFor };
   const { protocol, legDecoder } = shared.adapter;
@@ -71,6 +89,16 @@ export const legInputOf = (
     codec: protocol(legSpec),
     spec: legSpec,
     leg,
+    ...(frameLog === undefined
+      ? {}
+      : {
+          frameLog: {
+            dir: frameLog.dir,
+            // Ork's own endpoint token never reaches a log (48 hex, never "").
+            scrub: text =>
+              frameLog.scrub(text).replaceAll(shared.leg.endpoint.token, MASK),
+          },
+        }),
     // The same ask as the `permission` tool's; the leg denies if it throws.
     permit: (ask, signal) =>
       human
@@ -88,11 +116,7 @@ export const wireSaying = async function* (
   spec: SessionSpec,
   endpoint: OrkEndpoint,
   signal: AbortSignal,
-  options: {
-    bin?: string;
-    env?: Readonly<Record<string, string | undefined>>;
-    runs?: string;
-  },
+  options: RunnerOptions,
 ): AsyncGenerator<RuntimeEvent, Wired> {
   const waits: string[] = [];
   let woke: (() => void) | undefined;

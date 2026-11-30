@@ -9,6 +9,7 @@
  */
 
 import {
+  allowUnproven,
   type DriverNeeds,
   budgetWarnings,
   driverRefusals,
@@ -43,15 +44,30 @@ export const checksHere: DriverChecks = only =>
       );
 
 /**
+ * `only`'s check as if it were proven, for `--allow-unproven`: an unproven
+ * driver's own check is never `ok`, though its tool is found and signed in.
+ */
+const provenCheck: DriverChecks = only =>
+  Promise.all(
+    AGENT_DRIVERS.filter(({ id }) => id === only).map(async driver => ({
+      id: driver.id,
+      result: await (driver.asProven?.() ?? driver).doctor(exec, process.env),
+    })),
+  );
+
+/**
  * What stops a run on `--driver <id>`: its own doctor check isn't `ok`, so its
  * tool isn't found or isn't signed in. Empty when it is ready. Drivers named on
  * nodes aren't looked at here; they can sit on a branch that never runs.
+ * `allowed` (`--allow-unproven`) checks that driver as if it were proven.
  */
 export const overrideRefusal = async (
   id: Driver,
   checks: DriverChecks | undefined,
+  allowed?: Driver,
 ): Promise<string[]> => {
-  const found = (await (checks ?? checksHere)(id)).find(c => c.id === id);
+  const real = allowed === id ? provenCheck : checksHere;
+  const found = (await (checks ?? real)(id)).find(c => c.id === id);
   if (found === undefined || found.result.status === "ok") return [];
   const { detail, hint } = found.result;
   return [
@@ -121,10 +137,16 @@ export const runReadyDriver = async (
     override?: Driver | undefined;
     recorded?: Driver | undefined;
     checks?: DriverChecks | undefined;
+    /** `--allow-unproven`: only `--driver`'s check takes it as proven. */
+    allowed?: Driver | undefined;
   },
 ): Promise<ReadyChoice> => {
   if (options.override !== undefined) {
-    const lines = await overrideRefusal(options.override, options.checks);
+    const lines = await overrideRefusal(
+      options.override,
+      options.checks,
+      options.allowed,
+    );
     return lines.length === 0 ? { ok: true } : { ok: false, lines };
   }
   const names = namingNoDriver(workflow);
@@ -140,6 +162,62 @@ export const runReadyDriver = async (
     names.length === sessions,
     await (options.checks ?? checksHere)(),
   );
+};
+
+/**
+ * `--allow-unproven`'s driver while it is still unproven in `drivers` (a
+ * recorded allowance does nothing once its driver is proven), and the
+ * descriptors every check then reads, with it as proven. The ready-driver
+ * searches keep the plain checks, so it is never taken for a node naming none.
+ */
+export const allowance = (
+  id: Driver | undefined,
+  drivers: readonly DriverNeeds[] | undefined,
+): { allowed?: Driver; drivers?: readonly DriverNeeds[] } => {
+  const all = drivers ?? AGENT_DRIVERS;
+  if (id === undefined || !all.some(d => d.id === id && !d.proven)) {
+    return drivers === undefined ? {} : { drivers };
+  }
+  return { allowed: id, drivers: allowUnproven(all, id) };
+};
+
+/**
+ * The driver `ork run --node` takes: `named` (what `--driver`, the node or its
+ * model names; `--driver`'s tool checked ready, `allowed` as if proven), else
+ * the one ready here, said in a line.
+ */
+export const nodeDriver = async (
+  nodeId: string,
+  named: Driver | undefined,
+  options: {
+    driver?: Driver | undefined;
+    driverChecks?: DriverChecks | undefined;
+    err: (line: string) => void;
+  },
+  allowed: Driver | undefined,
+): Promise<{ ok: true; driver: Driver } | { ok: false; lines: string[] }> => {
+  if (options.driver !== undefined && named === options.driver) {
+    const refusal = await overrideRefusal(
+      options.driver,
+      options.driverChecks,
+      allowed,
+    );
+    if (refusal.length > 0) return { ok: false, lines: refusal };
+  }
+  const ready =
+    named === undefined
+      ? chooseReadyDriver(
+          [nodeId],
+          true,
+          await (options.driverChecks ?? checksHere)(),
+        )
+      : null;
+  if (ready?.ok === false) return { ok: false, lines: ready.lines };
+  if (ready?.line !== undefined) options.err(ready.line);
+  const driver = named ?? ready?.driver;
+  return driver === undefined
+    ? { ok: false, lines: ["No agent driver is ready here."] }
+    : { ok: true, driver };
 };
 
 /**

@@ -25,6 +25,11 @@ frame and every guard call to a file, and an overlay with no entry for the
 tool, so a shipped run never reaches the approval path
 ([L478](../gaps/omp-limits.md))).
 
+A later gate run needs no such copy: `--allow-unproven <driver>`
+([which driver](./which-driver.md#the-ready-driver)), `ORK_FRAME_LOG`
+([the frame log](./duplex-client.md#the-frame-log); it does not log the guard's
+calls) and [`ORK_OMP_ASK`](./omp-wiring.md) are built in.
+
 - **A steer during a running tool**: `steer` was written about 3 seconds into a
   90-second `bash` call and answered at once (`response`, `command: "steer"`,
   `success: true`, then a `queue_update` with the message under `steering`). The

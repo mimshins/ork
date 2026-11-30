@@ -25,6 +25,7 @@ import type {
   LegContext,
   LegDecoder,
 } from "./adapter.ts";
+import type { FrameLogOptions } from "./frame-log.ts";
 import { spawnLeg } from "./leg-spawn.ts";
 import {
   type Leg,
@@ -82,6 +83,8 @@ export type DuplexLegInput = Omit<
    */
   permit: (ask: Ask, signal: AbortSignal) => Promise<Decision>;
   attach: (io?: DuplexIo) => void;
+  /** Where this leg logs its frames, when the frame log is on. */
+  frameLog?: FrameLogOptions;
   /** Override `READY_MS` and `SETTLE_MS` (tests shorten them). */
   readyMs?: number;
   settleMs?: number;

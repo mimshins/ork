@@ -17,6 +17,12 @@ page says what the driver is built to do. The Codex protocol it speaks is marked
 experimental by OpenAI, and every shape Ork reads comes from the schema Codex
 generates, not from a run.
 
+To do that run yourself,
+[`--allow-unproven codex-app-server`](./gate-run.md#allowing-an-unproven-driver)
+allows the driver for one run, and
+[`ORK_FRAME_LOG`](./gate-run.md#logging-the-frames) records the frames Codex
+really sends. Read the warnings there first.
+
 ## Setting it up
 
 - Install Codex and sign in with `codex login`, as for `codex`: Ork runs

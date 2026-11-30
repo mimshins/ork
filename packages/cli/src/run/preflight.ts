@@ -5,6 +5,7 @@
  *   in. Each stops a run before it spends anything.
  */
 
+// oxlint-disable import/max-dependencies -- one module per check before a run
 import type { ProjectPlace, ProjectRecord, RunLimits } from "@krapht/ork-core";
 import {
   envProblems,
@@ -16,6 +17,7 @@ import type { Driver, Workflow } from "@krapht/ork-schema";
 
 import { prepareCheckout } from "./checkout.ts";
 import { limitsRefusal, runLimits } from "./limits.ts";
+import { debugChecks } from "./load-runtime.ts";
 import { localLockNotes } from "./lock-notes.ts";
 import { modelRefusals } from "./model-check.ts";
 import { noteLines } from "./node-notes.ts";
@@ -72,10 +74,13 @@ export const preflight = async (
   const limits = runLimits(options.store, place, options.home);
   const refused = limitsRefusal(limits, workflow, options.resume?.history);
   if (refused.length > 0) return { ok: false, lines: refused };
+  const debug = debugChecks(place.root, options.err);
+  if (debug.length > 0) return { ok: false, lines: debug };
   const driver = await runReadyDriver(given.effective, {
     override: options.driver,
     recorded: options.resume?.settings.readyDriver,
     checks: options.driverChecks,
+    allowed: options.allowUnproven,
   });
   if (!driver.ok) return { ok: false, lines: driver.lines };
   if (driver.line !== undefined) options.err(driver.line);

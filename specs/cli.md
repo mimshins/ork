@@ -80,12 +80,12 @@ ork migrate [--agents] [--dry-run] [--yes]  # attached → .ork/; --agents: agen
 ork migrate --from-agents a,b [--reviewer r] [--name n]  # draft a gated workflow from the project's agents
 ork link [tools…] [--check]      # point tools' agents and skills folders (.claude/agents, …) at .ork/
 ork doctor                       # node, git (and a first commit), every agent driver and integration (its own login check), links, a CLAUDE.md or AGENTS.md under .ork/ (a warning)
-ork validate [<wf>…] [--paths] [--json] [--driver <id>]   # schema, graph, project rules, agents and skill/context references, with yaml line numbers, then a walk of every way through; `--paths` lists each ending (the walk line points to it); with no file, the project's triggers too; each session node is checked against its driver (`--driver`, else the one a run would take; [driver fit](./graph-compiler.md#driver-fit))
+ork validate [<wf>…] [--paths] [--json] [--driver <id>] [--allow-unproven <id>]   # schema, graph, project rules, agents and skill/context references, with yaml line numbers, then a walk of every way through; `--paths` lists each ending (the walk line points to it); with no file, the project's triggers too; each session node is checked against its driver (`--driver`, else the one a run would take; [driver fit](./graph-compiler.md#driver-fit))
 ork agents list [--source builtin|user|project] [--limit n] [--ids] [--json] | show <name> [--json]   # the agents nodes can take, and where each comes from
 ork agents add <name> [--description d] [--model m] [--from <agent>] [--user] | rm <name> [--user]
-ork run <wf> [--input k=v] [--driver <id>] [--in-place] [--allow-dirty] [--json] [--detach] [--verbose]  # <wf>: a file, a name in .ork/workflows/, or ork:<name>
+ork run <wf> [--input k=v] [--driver <id>] [--in-place] [--allow-dirty] [--json] [--detach] [--verbose] [--allow-unproven <id>]  # <wf>: a file, a name in .ork/workflows/, or ork:<name>
 ork run <wf> --follow-ups <ids|due>  # take open agent follow-ups (ids, or `due` for every due one) as the run's `brief` input; done when it publishes
-ork run <wf> --node <id> [--input k=v] [--driver <id>] [--in-place] [--json] [--verbose]
+ork run <wf> --node <id> [--input k=v] [--driver <id>] [--in-place] [--json] [--verbose] [--allow-unproven <id>]
 ork ps [--status s] [--workflow w] [--project p|all] [--since 7d] [--until day] [--limit n] [--ids] [--json]  # this project's runs, newest first; 20 by default
 ork logs [<run>] [--node n] [--since t] [--until day] [--limit n] [--follow] [--calls | --no-calls] [--json] [--verbose]   # a run's transcript, replayed or live, with the runs it called inline
 ork logs -f --all [--project p|all] [--workflow w] [--until-idle] [--node n] [--since t] [--until day] [--limit n] [--json] [--verbose]   # every live run of the project, interleaved, each line prefixed with its run id and workflow
@@ -127,7 +127,7 @@ ork completion zsh|bash|fish     # print a tab-completion script; the script run
   - [Running one node](./cli/running-and-runs.md#running-one-node)
     - [Questions and permissions on the terminal](./cli/running-and-runs.md#questions-and-permissions-on-the-terminal)
   - [Runs](./cli/running-and-runs.md#runs)
-  - [Resuming a run](./cli/running-and-runs.md#resuming-a-run)
+- [Resuming a run](./cli/resuming-a-run.md)
 - [Built-in workflows](./cli/built-in-workflows.md)
   - [Ork's own workflows](./cli/built-in-workflows.md#orks-own-workflows)
   - [Bundles](./cli/built-in-workflows.md#bundles)

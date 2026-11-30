@@ -24,6 +24,10 @@ your checkout. Any error stops it there.
 | `--machine-claude` | sessions load your MCP servers and Claude's memory (see below)  |
 | `--json`           | prints every run event as a JSON line instead of the transcript |
 
+`--allow-unproven <id>` is only for proving a driver: it lets a run use one that
+is not yet proven, with a warning
+([gate runs](../drivers/gate-run.md#allowing-an-unproven-driver)).
+
 ### What a session loads
 
 Each agent's Claude session loads your repository's setup: `CLAUDE.md`,

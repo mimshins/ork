@@ -19,8 +19,9 @@
  *   next request; `wait-message` ends with `got: <it>`), `abort` (an aborted
  *   message and `turn_end` mid-turn, then the session settles, so a held call
  *   never runs) and `extension_ui_response`; each request gets a `response`
- *   by id. A script call with `ask: true` stands for a tool with no approval
- *   entry: after its `tool_execution_start` it sends a `setWidget` and a
+ *   by id. A call of a tool with no approval entry (under `approvalMode:
+ *   always-ask`), or a script call with `ask: true`, passes the handlers,
+ *   then after its `tool_execution_start` it sends a `setWidget` and a
  *   `select` (`Approve`, `Approve <tool> for this session`, `Deny`) and runs
  *   only on `Approve`. A session ends with `prompt_result` then
  *   `session_settled`, and stdin's end exits 0 once a `tool_call` handler still
@@ -29,8 +30,7 @@
  *   `turn_start`, `message_start`/`message_update`/`message_end`,
  *   `tool_execution_start`/`_end`, `turn_end`, `agent_end`, and a resumed leg
  *   prints only its own messages. Each call passes `--tools` and the
- *   overlay's `tools.approval` (per name; with `approvalMode: always-ask` a
- *   name with no entry fails), then every `tool_call` handler the extensions
+ *   overlay's `tools.approval` (per name: `deny` fails the call), then every `tool_call` handler the extensions
  *   registered, awaited one call at a time, each cut after
  *   `extensionHandlers.toolCallTimeoutMs`. Nothing is printed while a handler
  *   waits; the assistant `message_end` comes after the last answer, then the
@@ -372,11 +372,12 @@ const policyRefusal = name => {
   if (!host && offered !== undefined && !offered.includes(name)) return `Tool "${name}" is not available in this session`;
   const policy = setting("tools", "approval")?.[name];
   if (policy === "deny") return `Tool "${name}" is blocked by user policy. To allow: remove tools.approval.${name}`;
-  if (policy !== "allow" && setting("tools", "approvalMode") === "always-ask") {
-    return `Tool "${name}" requires approval but no interactive UI available`;
-  }
   return undefined;
 };
+
+/** Whether `omp` asks the host before `name` runs: no approval entry under `always-ask` (rpc, measured: L478). */
+const asksFor = name =>
+  setting("tools", "approval")?.[name] === undefined && setting("tools", "approvalMode") === "always-ask";
 
 const shell = command =>
   new Promise(resolve => {
@@ -488,7 +489,7 @@ const turn = async ({ say, calls = [], stopReason }) => {
   // Each call starts; one with no approval entry asks the host before it runs.
   for (const call of asked) {
     out({ type: "tool_execution_start", toolCallId: call.id, toolName: call.name, args: call.input, intent: "intent" });
-    if (call.ask && call.refused === undefined) {
+    if ((call.ask || asksFor(call.name)) && call.refused === undefined) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- one approval at a time
       const value = await approve(call.name);
       record({ kind: "approval", toolCallId: call.id, tool: call.name, value });

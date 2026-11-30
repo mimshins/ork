@@ -26,6 +26,20 @@ export type DriverNeeds = Pick<
 
 export type DriverRefusal = { node: string; message: string };
 
+/**
+ * The descriptors a run with `--allow-unproven <id>` checks against: `id`'s
+ * reads as proven, so only its proven refusal is lifted; every other refusal
+ * still applies. Its doctor check is left as it is, so a search for the ready
+ * driver never takes it. With no `id`, the descriptors as they are.
+ */
+export const allowUnproven = <T extends DriverNeeds>(
+  drivers: readonly T[],
+  id?: Driver,
+): T[] =>
+  drivers.map(driver =>
+    driver.id === id && !driver.proven ? { ...driver, proven: true } : driver,
+  );
+
 const SESSION_TYPES: ReadonlySet<Node["type"]> = new Set([
   "agent.leader",
   "agent.worker",

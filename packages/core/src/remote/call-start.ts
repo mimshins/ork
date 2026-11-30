@@ -8,6 +8,8 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+import type { Driver } from "@krapht/ork-schema";
+
 import { placeFiles, type ProjectPlace, runDirOf } from "../project/place.ts";
 import { loadProject } from "../project/rules.ts";
 import type { CallRequest } from "../run/calls.ts";
@@ -35,6 +37,8 @@ export type StartOptions = {
   machineClaude?: boolean | undefined;
   /** The caller runs with `--yolo`, so its calls do, with no second question. */
   yolo?: boolean | undefined;
+  /** The caller may use this unproven driver (a gate run), so its calls may. */
+  allowUnproven?: Driver | undefined;
 };
 
 export type Started =
@@ -99,6 +103,7 @@ const argsOf = (
   request: CallRequest,
   machineClaude: boolean,
   yolo: boolean,
+  allowUnproven: Driver | undefined,
 ): string[] => [
   "run",
   file,
@@ -116,6 +121,7 @@ const argsOf = (
   ...(request.ref === undefined ? [] : ["--base-ref", request.ref]),
   ...(machineClaude ? ["--machine-claude"] : []),
   ...(yolo ? ["--yolo", "--yes"] : []),
+  ...(allowUnproven === undefined ? [] : ["--allow-unproven", allowUnproven]),
 ];
 
 /** Why the target's `calls.accept` shuts this project out, or `null`. */
@@ -194,6 +200,7 @@ export const startCall = async (
       request,
       options.machineClaude === true,
       options.yolo === true,
+      options.allowUnproven,
     ),
     cwd: target.root,
     runDir: runDirOf(target, id),

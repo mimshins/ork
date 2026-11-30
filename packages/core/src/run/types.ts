@@ -211,6 +211,11 @@ export type RunSettings = {
   machineClaude?: boolean;
   /** `--yolo`: no permission prompts (a resume needs it again; calls inherit). */
   yolo?: boolean;
+  /**
+   * `--allow-unproven`: the one unproven driver this run may use, for a gate
+   * run (a resume keeps it; calls inherit).
+   */
+  allowUnproven?: Driver;
   /** The rules turned links off: this run's nodes cannot be linked. */
   links?: "off";
   /** A caller capped this run's budget to what it had left (RFC-004). */

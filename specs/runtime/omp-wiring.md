@@ -58,6 +58,22 @@ crash:
   now that Ork's plugin is gone). A key `omp` does not know, or a value of the
   wrong type, is silently ignored (measured), so tests read effective values
   back.
+- **`ORK_OMP_ASK=<tool,...>`** is a gate run's debug switch, so approvals can be
+  measured. It is read from the runner's environment only; a workflow cannot set
+  it. Names are split at commas and trimmed, empty ones ignored. Each is a
+  case-sensitive `tools.approval` key: a built-in (`bash`) or `ork_<tool>`. A
+  named tool's `allow` entry is left out, so `omp` asks before it
+  ([approvals](./omp-rules.md#approvals-over-rpc)). A `deny` entry stays (`eval`
+  and `task` are accepted and stay denied), so the switch never loosens a rule.
+  Any other name fails the node before `omp` starts
+  (``ORK_OMP_ASK names `x`, not a tool in omp's approvals: …``). The CLI warns
+  when it is set:
+  `Warning: ORK_OMP_ASK=<value> is set: omp asks for approval of these tools where the rules would allow them; a rule or --yolo may still answer.`
+  `ork chat` on `omp` reads it too (the named `allow` entries are left out there
+  as well), with no CLI warning. Detached runs and sessions' programs inherit it
+  ([L572](../gaps/gate-run-tools-limits.md);
+  [omp-config.ts](../../packages/runtime/src/adapters/omp-config.ts),
+  [tests](../../packages/runtime/test/omp-config.test.ts)).
 - **Fail closed:** a missing overlay, and a guard that does not exist or throws
   at load (including a `hold.json` it expects and cannot read), each end the leg
   before any model line, exit 1, with the decisive `error:` line on stderr

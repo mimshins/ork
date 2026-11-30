@@ -112,6 +112,13 @@ with the built-in node types
   yolo too; `ork ps` (`yolo` in `--json`), `ork tree`, the run's first line and
   `ork ui` say so while it is live. `ork ui`, `ork mcp`'s `start_run` and
   triggers can't start one.
+- **A gate run:** `--allow-unproven <driver>` lifts one unproven driver's
+  refusal for this run, its resumes and its called runs. It warns on stderr, and
+  the run's first line ends ` · unproven: <driver>`
+  ([the rules](../runtime/which-driver.md#the-ready-driver)). Two debug
+  variables are read from Ork's environment, each with a warning on stderr:
+  [`ORK_FRAME_LOG`](../runtime/duplex-client.md#the-frame-log), checked before
+  any session starts, and [`ORK_OMP_ASK`](../runtime/omp-wiring.md).
 - Every event is recorded in the [event store](../event-store.md) before it is
   printed; `ork ps`, `ork logs` and `ork tree` read it back.
 - Tool nodes run as declared (their `allow` list is checked first); gates and
@@ -156,6 +163,8 @@ with the built-in node types
   ([which driver](../runtime.md#which-driver-a-session-uses),
   [the `--driver` check](../runtime/which-driver.md)). The drivers load only
   when a run starts.
+- `--allow-unproven`, `ORK_FRAME_LOG` and `ORK_OMP_ASK` work as for a whole run
+  ([above](#running-a-workflow)).
 - stdout gets the transcript (session start, assistant text, one line per tool
   call, failed tool results) and then the report: status, summary, branch,
   artifacts, the `output.schema` fields, and usage (cost, tokens, turns, time).
@@ -253,28 +262,3 @@ With `--node`, a run without that node prints nothing for it, not an error.
 view's Details button names this command). The same filter serves
 `GET /api/runs/<id>/events?node=` in `ork ui`, and `GET /api/runs/<id>/tree` is
 this same nested tree.
-
-## Resuming a run
-
-`ork resume [<run>]` ([control.ts](../../packages/cli/src/commands/control.ts),
-[tests](../../packages/cli/test/resume.test.ts)) continues a run that is not
-running and did not succeed (stopped, failed, out of budget, or crashed), under
-the same id and in its own project, from wherever it is called:
-
-- Nodes that finished keep their results; the rest run again, with what they
-  feed ([scheduler](../scheduler/resuming-and-events.md#resuming-a-run)). The
-  transcript starts with `▸ resumed: … keep their results`, and the summary
-  counts those as `kept`, apart from what ran again (`1 ran, 1 kept`).
-- A `workflow.call` takes back the runs it started rather than starting them
-  again ([calling workflows](../scheduler/calls.md)).
-- It starts with the run's inputs and flags; `--input`, `--driver` and
-  `--in-place` change them. `--machine-claude` is kept as the run recorded it,
-  with no flag to change it. `--yolo` is not kept: a resume is yolo only with
-  `--yolo` again, agreed to as `ork run` asks. The project checks of `ork run`
-  apply (`--allow-dirty`).
-- A running run, a succeeded one, and a run of one node (`ork run --node`) are
-  refused with the reason.
-- `--detach` resumes it in the background, as `ork run --detach` does
-  ([detach.ts](../../packages/core/src/remote/detach.ts)): it returns once the
-  background process has the run, its output goes to the run's `output.log`, and
-  its questions wait for `ork decide`.

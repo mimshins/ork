@@ -61,6 +61,11 @@ removed when the session ends; an `omp` session's settings, guard and hold file
 Ork never prunes `omp/sessions/` or `omp/spent/` (`ork prune` leaves them):
 delete them yourself once you no longer resume those sessions.
 
+With `ORK_FRAME_LOG` set (a debug switch, off by default), Ork also writes frame
+logs to the folder you name, outside your project. They hold a session's
+prompts, replies and tool output, masked only as far as Ork can, and Ork never
+deletes them ([gate runs](./drivers/gate-run.md#logging-the-frames)).
+
 The browser keeps its own few things for `ork ui`: your layout, theme, what
 you've read, and a banner you dismissed.
 

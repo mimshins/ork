@@ -62,7 +62,7 @@ import {
   recorderOf,
   replayOf,
 } from "./run-setup.ts";
-import type { RunWorkflowOptions } from "./workflow-options.ts";
+import { type RunWorkflowOptions, withAllowance } from "./workflow-options.ts";
 
 export type { RunWorkflowOptions };
 
@@ -87,7 +87,7 @@ export const runWorkflowFile = async (
     return { exitCode: 1, result: null };
   }
   try {
-    return await runIn(options, runId, opened.root);
+    return await runIn(withAllowance(options), runId, opened.root);
   } finally {
     // A second close is no error: the end of a started run closed it first.
     await closeRunRoot(opened.root, options.err);

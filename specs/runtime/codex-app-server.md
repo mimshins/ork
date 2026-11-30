@@ -16,7 +16,10 @@ No model was called while it was built: every name comes from
 every shape is unmeasured ([limits](../gaps/codex-app-server-limits.md)). Until
 a capped gate run passes, `ork validate` and `ork run` refuse the driver by name
 and `ork doctor` shows it `skip`, as it did for `omp` before its gate run
-([drivers](./which-driver.md#the-ready-driver)).
+([drivers](./which-driver.md#the-ready-driver)). That gate run needs no patched
+Ork: `ork run --allow-unproven codex-app-server` allows the driver for one run,
+and `ORK_FRAME_LOG=<folder>` records the real frames
+([the frame log](./duplex-client.md#the-frame-log)).
 
 Why: [ADR-115](../../decisions/ADR-115-codex-app-server-driver.md) (this
 driver), [RFC-027](../../rfcs/archived/RFC-027-long-lived-protocol-drivers.md)

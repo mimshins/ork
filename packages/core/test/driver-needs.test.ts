@@ -11,6 +11,7 @@ import { parseWorkflow, type Workflow } from "@krapht/ork-schema";
 import { describe, expect, it } from "vitest";
 
 import {
+  allowUnproven,
   budgetWarnings,
   type DriverNeeds,
   driverRefusals,
@@ -302,5 +303,42 @@ describe("what a node needs of its driver", () => {
     const w = workflowOf(`${BARE}    maxTurns: 5\n`);
     expect(driverRefusals(w, [none], { ready: "open-code" })).toHaveLength(1);
     expect(driverRefusals(w, [none], {})).toEqual([]);
+  });
+});
+
+describe("allowing one unproven driver (--allow-unproven)", () => {
+  const unproven = fake("codex-app-server", { turnLimit: false }, false);
+  const other = fake("omp", {}, false);
+
+  it("lifts only the allowed driver's proven refusal", () => {
+    const w = workflowOf(BARE);
+    const allowed = allowUnproven([unproven, other], "codex-app-server");
+    expect(
+      driverRefusals(w, allowed, { override: "codex-app-server" }),
+    ).toEqual([]);
+    expect(
+      driverRefusals(w, allowed, { override: "omp" }).map(r => r.message),
+    ).toEqual([
+      "node `build` runs on driver `omp`, which is not yet proven on a real session",
+    ]);
+  });
+
+  it("keeps every capability refusal of the allowed driver", () => {
+    const w = workflowOf(`${BARE}    maxTurns: 5\n`);
+    const allowed = allowUnproven([unproven], "codex-app-server");
+    expect(
+      driverRefusals(w, allowed, { override: "codex-app-server" }).map(
+        r => r.message,
+      ),
+    ).toEqual([
+      "node `build` sets maxTurns, but driver `codex-app-server` has no turn limit",
+    ]);
+  });
+
+  it("changes nothing with no id, or a proven one", () => {
+    const drivers = [unproven, fake("codex")];
+    expect(allowUnproven(drivers)).toEqual(drivers);
+    expect(allowUnproven(drivers, "codex")).toEqual(drivers);
+    expect(unproven.proven).toBe(false);
   });
 });

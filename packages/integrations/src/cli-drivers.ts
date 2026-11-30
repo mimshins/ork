@@ -1,13 +1,13 @@
 /**
  * @file The drivers Ork finds by `<program> --version` (`open-code`,
  *   `command-code`, `codex`, `codex-app-server`, `omp`): one shared doctor
- *   check, the version comparison it uses, and each driver's descriptor.
+ *   check, each driver's descriptor, and its proven copy for a gate run.
  *   `drivers.ts` registers them. Ork never handles the user's login (ADR-004).
  */
 
 import type { AgentDriver, DriverId } from "./drivers.ts";
 import type { Exec } from "./integration.ts";
-import { firstLine } from "./json.ts";
+import { firstLine, olderThan } from "./json.ts";
 import { ompModels, ompSelectors } from "./omp-models.ts";
 
 /**
@@ -25,20 +25,6 @@ export const MIN_CODEX_VERSION = "0.169.0";
  */
 export const MIN_OMP_VERSION = "18.22.2";
 
-/** Whether `claude --version` output names a version below `min`. */
-export const olderThan = (text: string, min: string): boolean => {
-  const found = /(\d+)\.(\d+)\.(\d+)/u.exec(text);
-  if (found === null) return false;
-  const have = found.slice(1).map(Number);
-  const want = min.split(".").map(Number);
-  for (let i = 0; i < 3; i += 1) {
-    const a = have[i] ?? 0;
-    const b = want[i] ?? 0;
-    if (a !== b) return a < b;
-  }
-  return false;
-};
-
 /**
  * A driver whose tool Ork finds by `<program> --version`. While `proven` is
  * false its check is `skip`, never `ok`, so `readyDriver` never takes it and
@@ -50,12 +36,7 @@ const installedCli = (
   id: DriverId,
   program: string,
   login: string,
-  {
-    min,
-    loginStatus,
-    loginOutput,
-    ...rest
-  }: Pick<
+  spec: Pick<
     AgentDriver,
     "label" | "capabilities" | "proven" | "onePerCheckout" | "models"
   > & {
@@ -74,55 +55,70 @@ const installedCli = (
      */
     loginOutput?: { args: string[]; read: (stdout: string) => string | null };
   },
-): AgentDriver => ({
-  id,
-  ...rest,
-  doctor: async exec => {
-    const name = `${program} (${id} driver)`;
-    const version = await exec(program, ["--version"]);
-    const unproven = rest.proven
-      ? ""
-      : ", unproven: not yet proven on a real session";
-    // Another driver is optional: a missing tool is a skip, not a warning.
-    if (!version.ok) {
+): AgentDriver => {
+  const { min, loginStatus, loginOutput, ...rest } = spec;
+  return {
+    id,
+    ...rest,
+    // The doctor reads `proven` here, so a gate run takes a new descriptor.
+    ...(rest.proven
+      ? {}
+      : {
+          asProven: () =>
+            installedCli(id, program, login, { ...spec, proven: true }),
+        }),
+    doctor: async exec => {
+      const name = `${program} (${id} driver)`;
+      const version = await exec(program, ["--version"]);
+      const unproven = rest.proven
+        ? ""
+        : ", unproven: not yet proven on a real session";
+      // Another driver is optional: a missing tool is a skip, not a warning.
+      if (!version.ok) {
+        return {
+          name,
+          status: "skip",
+          detail: `${program} CLI not found${unproven}`,
+          // No hint while unproven: it would show under "no driver is ready".
+          ...(rest.proven
+            ? { hint: `Install ${program} to use the ${id} driver.` }
+            : {}),
+        };
+      }
+      if (min !== undefined && olderThan(version.stdout, min.version)) {
+        return {
+          name,
+          status: "warn",
+          detail: `${firstLine(version.stdout)}, older than ${min.version}`,
+          hint: min.why,
+        };
+      }
+      const signedIn = await loginWords(
+        exec,
+        program,
+        loginStatus,
+        loginOutput,
+      );
+      if (signedIn === null) {
+        return {
+          name,
+          status: rest.proven ? "warn" : "skip",
+          detail: `${firstLine(version.stdout)}, not logged in${unproven}; sign in with \`${login}\``,
+          // No hint while unproven, as for a missing tool.
+          ...(rest.proven ? { hint: `Sign in with \`${login}\`.` } : {}),
+        };
+      }
       return {
         name,
-        status: "skip",
-        detail: `${program} CLI not found${unproven}`,
-        // No hint while unproven: it would show under "no driver is ready".
-        ...(rest.proven
-          ? { hint: `Install ${program} to use the ${id} driver.` }
-          : {}),
+        status: rest.proven ? "ok" : "skip",
+        detail:
+          signedIn === undefined
+            ? `${firstLine(version.stdout)}${unproven}; sign in with \`${login}\` if a session asks`
+            : `${firstLine(version.stdout)}, ${signedIn}${unproven}`,
       };
-    }
-    if (min !== undefined && olderThan(version.stdout, min.version)) {
-      return {
-        name,
-        status: "warn",
-        detail: `${firstLine(version.stdout)}, older than ${min.version}`,
-        hint: min.why,
-      };
-    }
-    const signedIn = await loginWords(exec, program, loginStatus, loginOutput);
-    if (signedIn === null) {
-      return {
-        name,
-        status: rest.proven ? "warn" : "skip",
-        detail: `${firstLine(version.stdout)}, not logged in${unproven}; sign in with \`${login}\``,
-        // No hint while unproven, as for a missing tool.
-        ...(rest.proven ? { hint: `Sign in with \`${login}\`.` } : {}),
-      };
-    }
-    return {
-      name,
-      status: rest.proven ? "ok" : "skip",
-      detail:
-        signedIn === undefined
-          ? `${firstLine(version.stdout)}${unproven}; sign in with \`${login}\` if a session asks`
-          : `${firstLine(version.stdout)}, ${signedIn}${unproven}`,
-    };
-  },
-});
+    },
+  };
+};
 
 /**
  * What a driver's login check says: the detail's words, `null` for not signed

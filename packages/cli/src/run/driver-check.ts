@@ -1,10 +1,13 @@
 /**
  * @file `ork validate`'s driver check: each session node against what its
  *   driver declares (core's `driver-needs.ts`), for `--driver` if given, else
- *   the driver a run would take, the one ready here (`ready-driver.ts`).
+ *   the driver a run would take, the one ready here (`ready-driver.ts`). Also
+ *   the `--driver` and `--allow-unproven` values `ork run` and `validate`
+ *   take.
  */
 
 import {
+  allowUnproven,
   budgetWarnings,
   type DriverNeeds,
   driverQueues,
@@ -25,6 +28,7 @@ import {
   type Workflow,
 } from "@krapht/ork-schema";
 
+import { badDriver, isDriver } from "./drivers.ts";
 import { checksHere, type DriverChecks } from "./ready-driver.ts";
 
 export const driverDiagnostics = async (
@@ -34,6 +38,8 @@ export const driverDiagnostics = async (
     checks?: DriverChecks | undefined;
     drivers?: readonly DriverNeeds[] | undefined;
     locate?: Locate | undefined;
+    /** `--allow-unproven`: this driver's proven refusal is lifted. */
+    allowUnproven?: Driver | undefined;
   },
 ): Promise<Diagnostic[]> => {
   // A look at the machine's tools only when a node leaves the driver open: a
@@ -45,7 +51,11 @@ export const driverDiagnostics = async (
   const ready = looks
     ? readyDriver(await (options.checks ?? checksHere)())
     : undefined;
-  const drivers = options.drivers ?? AGENT_DRIVERS;
+  // The ready search above keeps the plain checks: an allowed driver is never taken.
+  const drivers = allowUnproven(
+    options.drivers ?? AGENT_DRIVERS,
+    options.allowUnproven,
+  );
   const choice = {
     override: options.override,
     ready: ready?.ok === true ? ready.driver : undefined,
@@ -82,6 +92,64 @@ export const driverDiagnostics = async (
           .map(node => at(node, "warning", "driver.queues", message)),
       ),
   ];
+};
+
+/** `--allow-unproven`, as `ork run` and `ork validate` take it. */
+export const ALLOW_UNPROVEN_ARG = {
+  type: "string",
+  description:
+    "Allow this one unproven driver, for a gate run: a run's resumes and called runs keep it (warns)",
+} as const;
+
+/** What a run with an allowance says on stderr each time it starts. */
+export const unprovenWarning = (id: Driver): string =>
+  `Warning: --allow-unproven ${id}: Ork has not proven this driver on a real session. Its tool rules, pauses, budgets and output reading may not hold. Use it only for a gate run.`;
+
+/**
+ * `--allow-unproven`'s driver, with its warning said; a proven one gets a note
+ * and changes nothing. `null` once an unknown one is said.
+ */
+export const unprovenFlag = (
+  value: string | undefined,
+  err: (line: string) => void,
+): Driver | undefined | null => {
+  if (value === undefined) return undefined;
+  const found = AGENT_DRIVERS.find(d => d.id === value);
+  if (found === undefined) {
+    err(
+      `--allow-unproven must be one of ${DRIVER_IDS.join(", ")}, got \`${value}\``,
+    );
+    return null;
+  }
+  if (found.proven) {
+    err(
+      `Note: --allow-unproven ${value}: ${value} is proven, so the flag changes nothing.`,
+    );
+    return undefined;
+  }
+  err(unprovenWarning(found.id));
+  return found.id;
+};
+
+/**
+ * `ork run`'s `--driver` and `--allow-unproven` as typed, or `null` once a bad
+ * value is said. The warning goes out at every start: here, before `--yolo`'s
+ * y/N and before a detached copy, which says it again in its log.
+ */
+export const runDriverFlags = (
+  args: { driver?: string | undefined; "allow-unproven"?: string | undefined },
+  err: (line: string) => void,
+): { driver?: Driver; allowed?: Driver } | null => {
+  if (args.driver !== undefined && !isDriver(args.driver)) {
+    err(badDriver(args.driver));
+    return null;
+  }
+  const allowed = unprovenFlag(args["allow-unproven"], err);
+  if (allowed === null) return null;
+  return {
+    ...(args.driver === undefined ? {} : { driver: args.driver }),
+    ...(allowed === undefined ? {} : { allowed }),
+  };
 };
 
 /** The `--driver` value, or why it is not a driver. */

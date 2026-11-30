@@ -122,11 +122,13 @@ declared `capabilities`, `proven` and `onePerCheckout`
 words that name both the node and the driver: `maxTurns` without `turnLimit`;
 `mcp` servers without `mcpServers`; a sub-agent on a driver without `subagents`;
 a leader that delegates to the nodes it owns without `questions`; any node on a
-driver that is not `proven`; an owner and a node it owns in one checkout on a
-`onePerCheckout` driver (below). Not refused, because Ork has a fallback: the
-report, permission rules, a message at the next leg, and a dollar budget it
-can't see ([`driver.budget`](../usage/tokens.md#budget-warnings), a warning). A
-node with no driver to check (none ready) is left to the run's own refusal.
+driver that is not `proven` (unless `--allow-unproven` names it,
+[for a gate run](../runtime/which-driver.md#the-ready-driver)); an owner and a
+node it owns in one checkout on a `onePerCheckout` driver (below). Not refused,
+because Ork has a fallback: the report, permission rules, a message at the next
+leg, and a dollar budget it can't see
+([`driver.budget`](../usage/tokens.md#budget-warnings), a warning). A node with
+no driver to check (none ready) is left to the run's own refusal.
 
 A `onePerCheckout` driver (Command Code: its MCP entry is per folder, so a
 checkout holds one session at a time) gets a warning, `driver.queues`, from

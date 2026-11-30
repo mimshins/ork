@@ -107,19 +107,55 @@ tool gets the model without it. A plain model (`deepseek/x`) names no driver.
   a doctor check of `skip`, never `ok`, whatever is installed; with
   `--driver <id>` the run stops as above, and a node or model prefix naming it
   is refused by `ork validate` and `ork run` ("not yet proven on a real
-  session"). `codex-app-server` is the driver not yet proven (its gate run is
-  pending, [`codex-app-server`](./codex-app-server.md)), so the doctor skips it
-  and a run refuses it by name, whatever is installed. The others are proven;
-  `codex` was, on its gate run (2026-11-18,
-  [the page](./codex.md#measured-on-the-gate-run)), and `omp` on its own
-  (2026-11-21, [the page](./omp-gate.md)). `codex` comes after the first three
-  in registry order, so a signed-in `codex` is taken only when no other proven
-  driver is ready; `codex-app-server` and then `omp` come last, so `omp` is
-  taken only when none of the ones before it is ready. Registry order is
-  unchanged by the proof: `omp` stays last and is never preferred, so a machine
-  with a ready `claude-code`, `open-code`, `command-code` or `codex` still runs
-  its unnamed nodes there, and a machine with only a signed-in `omp` runs them
-  on it, as for any other proven driver.
+  session"), unless the run allows it (below). `codex-app-server` is the driver
+  not yet proven (its gate run is pending,
+  [`codex-app-server`](./codex-app-server.md)), so the doctor skips it and a run
+  refuses it by name, whatever is installed. The others are proven; `codex` was,
+  on its gate run (2026-11-18, [the page](./codex.md#measured-on-the-gate-run)),
+  and `omp` on its own (2026-11-21, [the page](./omp-gate.md)). `codex` comes
+  after the first three in registry order, so a signed-in `codex` is taken only
+  when no other proven driver is ready; `codex-app-server` and then `omp` come
+  last, so `omp` is taken only when none of the ones before it is ready.
+  Registry order is unchanged by the proof: `omp` stays last and is never
+  preferred, so a machine with a ready `claude-code`, `open-code`,
+  `command-code` or `codex` still runs its unnamed nodes there, and a machine
+  with only a signed-in `omp` runs them on it, as for any other proven driver.
+- **A gate run can allow one unproven driver.** `--allow-unproven <id>` on
+  `ork run` (with `--node` and `--detach` too) and `ork validate` lifts only the
+  proven refusal, for that one driver:
+  - **The checks.** Core's `allowUnproven(drivers, id)`
+    ([driver-needs.ts](../../packages/core/src/run/driver-needs.ts)) gives
+    descriptors where only `id` reads as proven. Driver fit, budget warnings and
+    each `forEach` item's rendered model read them. `--driver <id>` runs the
+    check of the descriptor's `asProven()`
+    ([cli-drivers.ts](../../packages/integrations/src/cli-drivers.ts), set only
+    on an unproven one), because the doctor reads `proven` when the descriptor
+    is made. A missing, old or signed-out tool still stops the run, and every
+    capability refusal still applies.
+  - **Never the ready driver.** The descriptor keeps its plain doctor check, so
+    the searches for the ready driver skip it, and `ork doctor` and the refusal
+    words are unchanged.
+  - **Recorded with the run** as `settings.allowUnproven`. A resume
+    (`ork resume` or `ork continue`, detached too) keeps it, and each called
+    run, in another project too, gets the flag. A new run never inherits it. A
+    run that started without it cannot gain it later. No file, workflow field or
+    experiment sets it, and `ork ui`, `ork mcp`, triggers, `ork feedback apply`
+    and `ork onboard` cannot turn it on
+    ([L570](../gaps/gate-run-tools-limits.md)).
+  - **Loud.** Each start and resume with an allowance, `ork validate` and
+    `--node` included, and `--yolo` or not, prints on stderr
+    `Warning: --allow-unproven <id>: Ork has not proven this driver on a real session. Its tool rules, pauses, budgets and output reading may not hold. Use it only for a gate run.`
+    (`ork continue --detach` prints it only in the background process's log).
+    The run's first line ends ` · unproven: <id>`. There is no question to
+    answer.
+  - **Other values.** An unknown id stops with
+    ``--allow-unproven must be one of claude-code, open-code, command-code, codex, codex-app-server, omp, got `<value>` ``,
+    exit 1. A proven one prints
+    `Note: --allow-unproven <id>: <id> is proven, so the flag changes nothing.`
+    and records nothing. A recorded allowance does nothing, with no warning,
+    once its driver is proven
+    ([tests](../../packages/cli/test/allow-unproven.test.ts),
+    [flag tests](../../packages/cli/test/allow-unproven-flag.test.ts)).
 - **`ork run` looks once, before anything starts**, and only when a session node
   names no driver and `--driver` isn't given
   ([ready-driver.ts](../../packages/cli/src/run/ready-driver.ts)). It says so in

@@ -16,6 +16,7 @@ import {
   placeFiles,
   type ProjectPlace,
   type Recorder,
+  runScrubber,
   storePath,
 } from "@krapht/ork-core";
 import {
@@ -106,11 +107,21 @@ export const executorsOf = (
   const maskedNames = maskedNamesOfRun(run.workflow, run.place, run.projects);
   const script = process.argv[1];
   const given: ExecutorOptions = {
-    runtimeFor: driver => options.runtime(driver, placeFiles(run.place).runs),
+    // The run's scrubber: a frame log (`ORK_FRAME_LOG`) masks with it.
+    runtimeFor: driver =>
+      options.runtime(
+        driver,
+        placeFiles(run.place).runs,
+        runScrubber(maskedNames, process.env),
+      ),
     inPlace: options.inPlace,
     maskedNames,
     store: storePath(options.home),
     ...(options.yolo === true ? { yolo: true } : {}),
+    // With `--allow-unproven`, a `forEach` item's model is checked as preflight's.
+    ...(options.allowUnproven === undefined || options.drivers === undefined
+      ? {}
+      : { drivers: options.drivers }),
     ...(options.driver === undefined ? {} : { driver: options.driver }),
     ...(run.readyDriver === undefined ? {} : { readyDriver: run.readyDriver }),
     ...(options.tools === undefined ? {} : { tools: options.tools }),

@@ -87,7 +87,7 @@ fence it. A `deny` on a `Read`, `Glob` or `Grep` path is **accepted**, unlike on
 [`extract`](../../../specs/runtime/extract-tool.md), which applies the path
 patterns in Ork's process. Under [`reading: extract`](../project-rules.md) a
 shell line that starts by reading files is refused with the `extract` call to
-make.
+make. To debug approvals or frames, see [gate runs](./gate-run.md).
 
 ## Pausing and stopping
 

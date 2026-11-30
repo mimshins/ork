@@ -451,7 +451,7 @@ export const MILESTONES = [
         commits: ["bf1ab4f"],
         date: "2026-10-30",
         docs: [
-          "specs/cli/running-and-runs.md#resuming-a-run",
+          "specs/cli/resuming-a-run.md",
           "decisions/ADR-026-resume-by-replay.md",
         ],
       },

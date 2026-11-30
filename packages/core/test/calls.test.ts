@@ -287,6 +287,26 @@ describe("calling a workflow", () => {
     expect(seen[1]?.args).not.toContain("--yolo");
   });
 
+  it("lets the called run use the unproven driver the caller may", async () => {
+    const port = portFor(
+      id => {
+        store.append(id, finishedWith(id));
+      },
+      placeAt("own"),
+      { allowUnproven: "codex-app-server" },
+    );
+    await port.invoke(request(), signal());
+    expect(seen[0]?.args.slice(-2)).toEqual([
+      "--allow-unproven",
+      "codex-app-server",
+    ]);
+    const plain = portFor(id => {
+      store.append(id, finishedWith(id));
+    });
+    await plain.invoke(request(), signal());
+    expect(seen[1]?.args).not.toContain("--allow-unproven");
+  });
+
   it("counts what the called run spent, once", async () => {
     const port = portFor(id => {
       store.append(id, {

@@ -33,6 +33,7 @@ import {
   requestTable,
   watched,
 } from "./frame-lines.ts";
+import { messageOf, openFrameLog } from "./frame-log.ts";
 import { hostCalls } from "./host-calls.ts";
 import { spawnLeg } from "./leg-spawn.ts";
 import { type Leg, legStep, tokenCapEnd } from "./leg-step.ts";
@@ -46,9 +47,6 @@ export const READY_MS = 45_000;
 export const SETTLE_MS = 10_000;
 
 const ignore = () => null;
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 /**
  * Runs one duplex process of a session, yielding its events; returns how it
@@ -73,9 +71,10 @@ export const runDuplexLeg = async function* (
   const opened = Promise.withResolvers<void>();
   // A message waiting for `ready` must not reject unseen if the leg ends first.
   opened.promise.catch(ignore);
+  const log = openFrameLog(input.frameLog, input.adapter.driver);
 
   const write = (frame: Frame) => {
-    if (child.stdin.writable) child.stdin.write(`${JSON.stringify(frame)}\n`);
+    if (child.stdin.writable) child.stdin.write(`${log.sent(frame)}\n`);
   };
   const send = (request: FrameRequest): Promise<void> => {
     const reply = requests.wait(request.id);
@@ -280,6 +279,7 @@ export const runDuplexLeg = async function* (
         if (leg !== undefined) return leg;
         continue;
       }
+      log.read(item.text);
       // Nothing a tool writes after its session ended is the session's; a
       // blank line is no frame.
       if (outcome !== undefined || item.text.trim() === "") continue;
@@ -295,5 +295,6 @@ export const runDuplexLeg = async function* (
     opened.reject(new Error(`${name}'s session has ended`));
     child.stdin.end();
     if (child.exitCode === null) child.kill();
+    log.close();
   }
 };

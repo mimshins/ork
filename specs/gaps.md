@@ -14,7 +14,7 @@ where it applies; this register is the list to decide from.
 - A **chore** is upkeep on the repository rather than on Ork.
 
 Add an entry in the change that finds it, and remove it in the change that
-closes it. Ids are never reused: the next limit is L567, and the next chore is
+closes it. Ids are never reused: the next limit is L573, and the next chore is
 C19 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
 can each take the next one; `tools/decisions/renumber.ts` moves the ids a change
 adds that a fetched ref already has before the change is rebased). At a review,
@@ -71,6 +71,7 @@ id: [running, resuming and stopping](./scheduler/limits.md),
 - [Limits found tying the Builder's problems to its controls](./gaps/builder-problems-limits.md)
 - [Limits found building the `codex-app-server` driver](./gaps/codex-app-server-limits.md)
 - [Rediscovery: the measurement behind proposed lessons](./gaps/rediscovery.md)
+- [Limits found building the gate-run tools](./gaps/gate-run-tools-limits.md)
 
 ## Gaps
 

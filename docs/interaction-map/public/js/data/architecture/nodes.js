@@ -1302,7 +1302,7 @@ export const NODES = [
     pkg: "runtime",
     src: "packages/runtime/src/adapters/codex-app-server.ts",
     summary:
-      "Built, not yet proven on a real session (RFC-027): until its gate run passes, `ork validate` and `ork run` refuse a node on it and `ork doctor` shows it `skip`. Runs a node through your `codex` as `codex app-server`, one process per leg over the two-way session client, so a message reaches the model before the turn ends and Ork answers Codex's approvals.",
+      "Built, not yet proven on a real session (RFC-027): until its gate run passes, `ork validate` and `ork run` refuse a node on it (unless `--allow-unproven` names it, for that gate run) and `ork doctor` shows it `skip`. Runs a node through your `codex` as `codex app-server`, one process per leg over the two-way session client, so a message reaches the model before the turn ends and Ork answers Codex's approvals.",
     facts: [
       "Each leg is `codex app-server` (plugins and apps off) talked to in JSON-RPC 2.0 over stdio: `initialize`, then `thread/start`, `thread/resume` by id or `thread/fork`, then `turn/start` with the brief. The session id Ork keeps is the thread id.",
       "A message is a `turn/steer` on the running turn, held until the turn has begun, so it arrives before the turn ends, not at once (a running command may finish first); a stop is a `turn/interrupt` and the session ends `interrupted` at the turn's completion.",

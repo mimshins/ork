@@ -124,7 +124,9 @@ too. What was left simpler, or could not be checked:
   through the human channel, so a tool added to Ork later asks a person on `omp`
   until the overlay lists it by its `ork_<tool>` host tool name. It still fails
   closed (a person, or a deny, never an allow), but no longer fails loudly. The
-  shipped overlay lists every Ork tool, so no shipped run reaches this path.
+  shipped overlay lists every Ork tool, so a run reaches this path only with the
+  debug switch [`ORK_OMP_ASK`](../runtime/omp-wiring.md), which leaves out
+  chosen `allow` entries.
 - **L479 · The overlay's values are not checked by `omp`.** An unknown key or a
   wrong-type value gave no error and no stderr: a typo does nothing. The tests
   read effective values back with `omp config get`, not the fact that a leg ran.
@@ -188,8 +190,11 @@ too. What was left simpler, or could not be checked:
   asking one before either ends, a person is shown the wrong tool or arguments.
   It cannot allow a tool the overlay lists as denied; a `select` with no call to
   pair is cancelled, and one that offers no `Approve` and `Deny` is cancelled
-  without taking a call. The gate run asked two calls in turn, never two at
-  once, and the pairing held.
+  without taking a call. Seen on the fake `omp` while building `ORK_OMP_ASK`: a
+  call the guard refused earlier in the same message is still unended, so the
+  next `select` shows that call's arguments to the approver (the guard had
+  already refused it). A gate run measuring approvals may see this. The gate run
+  asked two calls in turn, never two at once, and the pairing held.
 - **L534 · A host tool call has no timeout of Ork's own.** The runner waits for
   an Ork tool as long as it runs (`delegate` and `ask_user` can wait for hours),
   and writes its `host_tool_result` when it ends. On the gate run `omp` held an

@@ -19,3 +19,17 @@ export const field = (value: unknown, key: string): unknown =>
 
 export const firstLine = (text: string): string =>
   text.trim().split("\n")[0] ?? "";
+
+/** Whether `claude --version` output names a version below `min`. */
+export const olderThan = (text: string, min: string): boolean => {
+  const found = /(\d+)\.(\d+)\.(\d+)/u.exec(text);
+  if (found === null) return false;
+  const have = found.slice(1).map(Number);
+  const want = min.split(".").map(Number);
+  for (let i = 0; i < 3; i += 1) {
+    const a = have[i] ?? 0;
+    const b = want[i] ?? 0;
+    if (a !== b) return a < b;
+  }
+  return false;
+};

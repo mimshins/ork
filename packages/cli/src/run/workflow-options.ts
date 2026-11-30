@@ -1,7 +1,9 @@
-/** @file What `ork run` for a whole workflow takes (and `ork resume`). */
+/**
+ * @file What `ork run` for a whole workflow takes (and `ork resume`), and the
+ *   unproven driver it may use.
+ */
 
 import type {
-  AgentRuntime,
   DriverNeeds,
   EventStore,
   GhRunner,
@@ -14,8 +16,10 @@ import type { ToolRunner } from "@krapht/ork-nodes";
 import type { Driver } from "@krapht/ork-schema";
 
 import type { TerminalHuman } from "../human.ts";
+import { unprovenWarning } from "./driver-check.ts";
+import type { RuntimeLoader } from "./load-runtime.ts";
 import type { ModelList } from "./model-check.ts";
-import type { DriverChecks } from "./ready-driver.ts";
+import { allowance, type DriverChecks } from "./ready-driver.ts";
 
 export type RunWorkflowOptions = {
   file: string;
@@ -32,13 +36,19 @@ export type RunWorkflowOptions = {
   machineClaude?: boolean;
   /** `--yolo`, agreed to: no permission prompts (never taken from a resume). */
   yolo?: boolean;
+  /**
+   * `--allow-unproven`: the one unproven driver a gate run may use. A resume
+   * keeps the one the run recorded; called runs inherit it.
+   */
+  allowUnproven?: Driver;
   /** Run even when agent files have uncommitted changes (ADR-020). */
   allowDirty?: boolean;
   /** Print the run's events as JSON lines instead of a transcript. */
   json: boolean;
   /** A failed node's hint and scrubbed detail in the transcript. */
   verbose?: boolean;
-  runtime: (driver: Driver, runs?: string) => Promise<AgentRuntime>;
+  /** Given the run's masking, `loadRuntime` turns `ORK_FRAME_LOG` on. */
+  runtime: RuntimeLoader;
   /**
    * The drivers' checks, for nodes that name no driver (default: the real ones,
    * as `ork doctor` runs them).
@@ -105,4 +115,27 @@ export type RunWorkflowOptions = {
   /** The person's `gh`, for follow-ups kept in GitHub (default: the real one). */
   gh?: GhRunner;
   onRun?: (handle: RunHandle) => void;
+};
+
+/**
+ * The options with the run's `--allow-unproven`, or the one a resumed run
+ * recorded, kept only while its driver is unproven, and the descriptors every
+ * check reads with it as proven. A new run never takes one from a stored run. A
+ * resume says the warning again; `ork run` said it at the start.
+ */
+export const withAllowance = (
+  options: RunWorkflowOptions,
+): RunWorkflowOptions => {
+  const { allowUnproven: given, ...rest } = options;
+  const { allowed, drivers } = allowance(
+    given ?? options.resume?.settings.allowUnproven,
+    options.drivers,
+  );
+  if (allowed === undefined) return rest;
+  if (options.resume !== undefined) options.err(unprovenWarning(allowed));
+  return {
+    ...rest,
+    allowUnproven: allowed,
+    ...(drivers === undefined ? {} : { drivers }),
+  };
 };

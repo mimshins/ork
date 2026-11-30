@@ -18,6 +18,7 @@ import { codexAdapter } from "./adapters/codex.ts";
 import { commandCodeAdapter } from "./adapters/command-code.ts";
 import { ompAdapter } from "./adapters/omp.ts";
 import { openCodeAdapter } from "./adapters/open-code.ts";
+import type { FrameLogOptions } from "./frame-log.ts";
 import { driverFailure } from "./session-end.ts";
 import { createSessionRuntime } from "./session-runner.ts";
 
@@ -51,13 +52,15 @@ export const ADAPTERS: Record<DriverId, CliAdapter | null> = {
 };
 
 /**
- * The runtime for a driver id, with the user's environment and the project's
- * runs folder (where a Command Code lease is recorded).
+ * The runtime for a driver id, with the user's environment, the project's runs
+ * folder (where a Command Code lease is recorded) and, when it is on, where a
+ * duplex driver logs its frames.
  */
 export const createRuntime = (
   driver: DriverId,
   env: Env,
   runs?: string,
+  frameLog?: FrameLogOptions,
 ): AgentRuntime => {
   const adapter = ADAPTERS[driver];
   return adapter === null
@@ -65,5 +68,6 @@ export const createRuntime = (
     : createSessionRuntime(adapter, {
         env,
         ...(runs === undefined ? {} : { runs }),
+        ...(frameLog === undefined ? {} : { frameLog }),
       });
 };

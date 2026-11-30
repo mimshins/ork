@@ -13,7 +13,9 @@ quality gates, a human in the loop, and full observability.
 CLI through a driver: `claude-code`, `open-code` (OpenCode), `command-code`
 (Command Code), `codex` (Codex) and `omp` (oh-my-pi) are proven on real
 sessions; `codex-app-server` is built and not yet proven, so a node on it is
-refused until a gate run passes ([Runtime](./runtime.md)).
+refused until a gate run passes, except in a run started with
+[`--allow-unproven`](../docs/guides/drivers/gate-run.md#allowing-an-unproven-driver)
+([Runtime](./runtime.md)).
 
 **Credentials.** Ork never stores, proxies, or asks for credentials: every
 integration uses the user's own login, an API key or a cloud provider

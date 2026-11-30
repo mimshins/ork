@@ -30,7 +30,12 @@ import type { SessionSpec, ToolRules } from "@krapht/ork-core";
 import type { Codec, CliAdapter, HoldHook, McpWiring } from "../adapter.ts";
 import { toolRuleSet } from "../tools/tool-rules-source.ts";
 import { HOLD_WINDOW_MS } from "./claude-code.ts";
-import { writeOmpSession, ompTools } from "./omp-config.ts";
+import {
+  askedTools,
+  OMP_ASK_ENV,
+  ompTools,
+  writeOmpSession,
+} from "./omp-config.ts";
 import { ompDecoder, ompUsage } from "./omp-events.ts";
 import { guardSource, HELD, OMP_STOPPED_FILE } from "./omp-guard.ts";
 import { addSpend, sessionSpend } from "./omp-ledger.ts";
@@ -153,8 +158,9 @@ const wiring = (
   wire: (spec, endpoint, hooks) => {
     const { sessions, spent } = ompFolders(homeOf(fixedHome, hooks.env));
     mkdirSync(sessions, { recursive: true, mode: 0o700 });
-    LEDGERS.set(spec.tools, spent);
     const files = writeOmpSession(spec, endpoint, {
+      // The runner's environment only: a workflow cannot set it.
+      ask: askedTools(hooks.env?.[OMP_ASK_ENV]),
       guard: dir =>
         guardSource(toolRuleSet(spec), {
           dir,
@@ -163,6 +169,7 @@ const wiring = (
       holdWindowMs,
       ...(root === undefined ? {} : { root }),
     });
+    LEDGERS.set(spec.tools, spent);
     // On a stop, at once: before the hold's answer goes out, so a held call
     // does not run whatever the answer is.
     const stop = (): void => {

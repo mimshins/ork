@@ -8,9 +8,10 @@
  *   is denied. `omp` asks before any tool with no approval entry (in rpc mode
  *   it asks Ork, which a human then answers), so each Ork host tool
  *   (`ork_<tool>`) is allowed by its own name (a wildcard key does not work)
- *   and never needs asking. Everything is written in a private folder outside
- *   the checkout (0700, files 0600, `secret-file.ts`), removed when the session
- *   ends or a write fails.
+ *   and never needs asking, unless `ORK_OMP_ASK` (a gate run's debug switch)
+ *   drops its `allow` entry; it never drops a `deny`. Everything is written in
+ *   a private folder outside the checkout (0700, files 0600, `secret-file.ts`),
+ *   removed when the session ends or a write fails.
  */
 
 import type { SessionSpec } from "@krapht/ork-core";
@@ -126,6 +127,20 @@ const orkDenied = (spec: SessionSpec, name: string): boolean =>
     [toolId(name), toolId("*"), `mcp__${ORK_SERVER}`].includes(rule.trim()),
   );
 
+/**
+ * The debug switch for a gate run: a comma-separated list of overlay keys
+ * (`bash`, `ork_<tool>`) whose `allow` entry is left out, so `omp` asks Ork
+ * before each call of them. Read from the runner's environment only.
+ */
+export const OMP_ASK_ENV = "ORK_OMP_ASK";
+
+/** The names in `ORK_OMP_ASK`'s value: split on commas, trimmed, no empties. */
+export const askedTools = (value: string | undefined): string[] =>
+  (value ?? "")
+    .split(",")
+    .map(name => name.trim())
+    .filter(name => name !== "");
+
 /** `tools.approval`: allow what is offered and Ork's tools, deny the rest. */
 const approvals = (spec: SessionSpec): Record<string, "allow" | "deny"> => {
   const tools = offered(spec);
@@ -144,15 +159,42 @@ const approvals = (spec: SessionSpec): Record<string, "allow" | "deny"> => {
 };
 
 /**
+ * `approval` without the `allow` entries of the `ask` names, which `omp` then
+ * asks Ork about; a `deny` stays. A name that is no key of it throws.
+ */
+const askingFor = (
+  approval: Record<string, "allow" | "deny">,
+  ask: readonly string[],
+): Record<string, "allow" | "deny"> => {
+  const unknown = ask.filter(name => !Object.hasOwn(approval, name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `${OMP_ASK_ENV} names ${unknown.map(name => `\`${name}\``).join(", ")}, not a tool in omp's approvals: use ${Object.keys(approval).join(", ")}`,
+    );
+  }
+  return Object.fromEntries(
+    Object.entries(approval).filter(
+      ([tool, value]) => !(value === "allow" && ask.includes(tool)),
+    ),
+  );
+};
+
+/**
  * The settings overlay for a leg. With a hold window, the guard's handler may
  * wait one window for a pause and one more for a `heavy` slot, so `omp`'s cut
- * is past both and only backs up an Ork that never answers.
+ * is past both and only backs up an Ork that never answers. `ask` are the
+ * {@link OMP_ASK_ENV} names.
  */
 export const overlayOf = (
   spec: SessionSpec,
   holdWindowMs?: number,
+  ask: readonly string[] = [],
 ): Record<string, unknown> => ({
-  tools: { xdev: false, approvalMode: "always-ask", approval: approvals(spec) },
+  tools: {
+    xdev: false,
+    approvalMode: "always-ask",
+    approval: askingFor(approvals(spec), ask),
+  },
   ...(holdWindowMs === undefined
     ? {}
     : { extensionHandlers: { toolCallTimeoutMs: 2 * holdWindowMs + 60_000 } }),
@@ -208,6 +250,8 @@ export type OmpSessionOptions = {
   holdWindowMs: number;
   /** Where the private folder goes (tests); the system's temporary folder. */
   root?: string;
+  /** The {@link OMP_ASK_ENV} names; none by default. */
+  ask?: readonly string[];
 };
 
 /**
@@ -233,7 +277,10 @@ export const writeOmpSession = (
       endpoint.holdUrl === undefined ? undefined : options.holdWindowMs;
     return {
       dir: folder.dir,
-      overlay: folder.write("overlay.yml", yamlOf(overlayOf(spec, window))),
+      overlay: folder.write(
+        "overlay.yml",
+        yamlOf(overlayOf(spec, window, options.ask)),
+      ),
       guard: folder.write(
         "guard.mjs",
         typeof options.guard === "string"

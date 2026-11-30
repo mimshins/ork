@@ -93,7 +93,8 @@ Runs the same `codex` as the `codex` driver, as `codex app-server`, with the
 same login: `codex login`, and Ork reads only the exit status of
 `codex login status` and never Codex's own login files. It is **built and not
 yet proven**: `ork validate` and `ork run` refuse a node on it until a real
-session has proven it ([Codex app-server](./drivers/codex-app-server.md)).
+session has proven it, except on a [gate run](./drivers/gate-run.md)
+([Codex app-server](./drivers/codex-app-server.md)).
 
 ### The omp driver (`driver: omp`)
 

@@ -23,6 +23,7 @@ import { z } from "zod";
 
 import type { OrkEndpoint } from "../src/adapter.ts";
 import {
+  askedTools,
   ompTools,
   overlayOf,
   writeOmpSession,
@@ -199,6 +200,63 @@ describe("overlayOf", () => {
     expect(overlayOf(specOf(), 1000)).toMatchObject({
       extensionHandlers: { toolCallTimeoutMs: 62_000 },
     });
+  });
+});
+
+/** The approvals of `spec`'s overlay with `ask` asked about. */
+const asking = (
+  spec: SessionSpec,
+  ask: readonly string[],
+): Record<string, string> =>
+  ApprovalSchema.parse(overlayOf(spec, undefined, ask)).tools.approval;
+
+describe("ORK_OMP_ASK", () => {
+  it("splits on commas, trims each name and drops empty ones", () => {
+    expect(askedTools(" bash, ,ork_feedback ,")).toEqual([
+      "bash",
+      "ork_feedback",
+    ]);
+    expect(askedTools("")).toEqual([]);
+  });
+
+  it("leaves out only the allow entries it names", () => {
+    const spec = specOf(rules(["Bash"]));
+    const before = approval(spec);
+    const after = asking(spec, ["bash", "ork_feedback"]);
+    expect(after).not.toHaveProperty("bash");
+    expect(after).not.toHaveProperty("ork_feedback");
+    const { bash: _bash, ork_feedback: _feedback, ...rest } = before;
+    expect(after).toEqual(rest);
+  });
+
+  it("keeps a deny entry", () => {
+    const spec = specOf(rules([], ["mcp__ork__feedback"]));
+    expect(asking(spec, ["edit", "eval", "ork_feedback"])).toMatchObject({
+      edit: "deny",
+      eval: "deny",
+      ork_feedback: "deny",
+    });
+  });
+
+  it("throws on a name that is not an overlay key, naming it", () => {
+    expect(() =>
+      overlayOf(specOf(), undefined, ["bash", "Bash", "nope"]),
+    ).toThrow(
+      /ORK_OMP_ASK names `Bash`, `nope`, not a tool in omp's approvals: use read, .*ork_report/u,
+    );
+  });
+
+  it("writes no folder when a name is unknown", () => {
+    const root = temp("ork-omp-root-");
+    expect(() =>
+      writeOmpSession(specOf(), HELD, {
+        guard: "",
+        holdWindowMs: 1000,
+        root,
+        ask: ["nope"],
+      }),
+    ).toThrow("`nope`");
+    expect(readdirSync(root)).toEqual([]);
   });
 });
 

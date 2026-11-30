@@ -294,7 +294,11 @@ describe("the codex driver", () => {
 });
 
 /** `codex-app-server`'s check with a `codex` that answers as given. */
-const appServerCheck = (version: string | null, loggedIn: boolean) => {
+const appServerCheck = (
+  version: string | null,
+  loggedIn: boolean,
+  driver: AgentDriver = AGENT_DRIVERS[4],
+) => {
   const exec: Exec = (program, args) => {
     const call = [program, ...args].join(" ");
     if (call === "codex --version") {
@@ -309,7 +313,14 @@ const appServerCheck = (version: string | null, loggedIn: boolean) => {
       stdout: "",
     });
   };
-  return AGENT_DRIVERS[4].doctor(exec, {});
+  return driver.doctor(exec, {});
+};
+
+/** `codex-app-server` as `ork run --allow-unproven codex-app-server` sees it. */
+const allowedAppServer = (): AgentDriver => {
+  const allowed = AGENT_DRIVERS[4].asProven?.();
+  if (allowed === undefined) throw new Error("no proven copy");
+  return allowed;
 };
 
 describe("the codex-app-server driver", () => {
@@ -357,6 +368,31 @@ describe("the codex-app-server driver", () => {
     const found = await appServerCheck("codex-cli 0.169.0\n", false);
     expect(found.status).toBe("skip");
     expect(found.detail).toContain("sign in with `codex login`");
+  });
+
+  it("checks as a proven driver once allowed, as for a gate run", async () => {
+    const allowed = allowedAppServer();
+    expect([allowed.id, allowed.proven]).toEqual(["codex-app-server", true]);
+    expect(allowed.asProven).toBeUndefined();
+    expect(allowed.capabilities).toEqual(AGENT_DRIVERS[4].capabilities);
+    expect(
+      await appServerCheck("codex-cli 0.169.0\n", true, allowed),
+    ).toMatchObject({ status: "ok", detail: "codex-cli 0.169.0, logged in" });
+    expect(
+      await appServerCheck("codex-cli 0.169.0\n", false, allowed),
+    ).toMatchObject({ status: "warn", hint: "Sign in with `codex login`." });
+    expect(
+      await appServerCheck("codex-cli 0.168.9\n", true, allowed),
+    ).toMatchObject({ status: "warn" });
+    expect(await appServerCheck(null, true, allowed)).toMatchObject({
+      status: "skip",
+      hint: "Install codex to use the codex-app-server driver.",
+    });
+  });
+
+  it("offers no proven copy of a proven driver", () => {
+    const proven = AGENT_DRIVERS.filter(d => d.proven);
+    expect(proven.filter(d => d.asProven !== undefined)).toEqual([]);
   });
 });
 

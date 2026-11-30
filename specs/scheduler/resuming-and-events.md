@@ -4,7 +4,7 @@ _Part of [Scheduler: running a workflow](../scheduler.md)._
 
 ## Resuming a run
 
-`ork resume` ([CLI](../cli/running-and-runs.md#resuming-a-run),
+`ork resume` ([CLI](../cli/resuming-a-run.md),
 [ADR-026](../../decisions/ADR-026-resume-by-replay.md)) runs the workflow again
 under the same run id, with a `Replay` built from the run's events:
 

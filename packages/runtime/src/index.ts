@@ -23,6 +23,7 @@ export * from "./adapters/omp-names.ts";
 export * from "./adapters/open-code.ts";
 export * from "./adapters/open-code-config.ts";
 export * from "./secret-file.ts";
+export type { FrameLogOptions } from "./frame-log.ts";
 export * from "./heavy-hook.ts";
 export * from "./hold.ts";
 export * from "./lease.ts";

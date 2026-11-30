@@ -58,6 +58,8 @@ export type CallPortsOptions = Pick<
   machineClaude?: boolean | undefined;
   /** `--yolo` for this start only: never read back from a resumed run. */
   yolo?: boolean | undefined;
+  /** `--allow-unproven`, already merged with a resumed run's (`workflow.ts`). */
+  allowUnproven?: Driver | undefined;
   resume?: ResumeState | undefined;
   detach?: StartOptions["detach"];
 };
@@ -82,6 +84,7 @@ export type CallPorts = {
     | "untrusted"
     | "machineClaude"
     | "yolo"
+    | "allowUnproven"
   >;
 };
 
@@ -123,6 +126,7 @@ export const callPorts = (options: CallPortsOptions): CallPorts => {
       newId: () => newRunId(store),
       machineClaude,
       yolo: options.yolo === true,
+      allowUnproven: options.allowUnproven,
       detach: options.detach,
       env: maskedEnv(
         maskedNamesOfRun(graph.workflow, options.place, store.projects()),
@@ -167,6 +171,9 @@ export const callPorts = (options: CallPortsOptions): CallPorts => {
       ...(untrusted === undefined ? {} : { untrusted }),
       ...(machineClaude ? { machineClaude } : {}),
       ...(options.yolo === true ? { yolo: true } : {}),
+      ...(options.allowUnproven === undefined
+        ? {}
+        : { allowUnproven: options.allowUnproven }),
     },
   };
 };

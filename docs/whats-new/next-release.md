@@ -46,3 +46,15 @@ What lands on `main` is listed here until it ships.
   subscription login are notional; `omp` has no turn limit, so `maxTurns` is
   still refused ([omp](../guides/drivers/omp.md)). Upgrade: a machine with only
   `omp` signed in now runs nodes that name no driver on it.
+
+- **Tools for a driver's gate run.** You can now do one on a shipped Ork, with
+  no patched source. `ork run` and `ork validate` take
+  `--allow-unproven <driver>`, which lifts the "not yet proven" refusal for that
+  one driver, with a warning that its rules and budgets may not hold; the run's
+  resumes and called runs keep it. `ORK_FRAME_LOG=<folder outside the project>`
+  writes the frames of `omp` and `codex-app-server` node sessions to files only
+  you can read. They hold prompts, replies and tool output, masked only as far
+  as Ork can, and Ork never deletes them, so read one before you share it.
+  `ORK_OMP_ASK=<tool,...>` makes `omp` ask for approval of tools it would
+  otherwise allow ([gate runs](../guides/drivers/gate-run.md)). Upgrade: none
+  required; all three are off unless you set them.

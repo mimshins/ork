@@ -10,7 +10,13 @@
  *   of a session.
  */
 
-import { readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 
 import {
@@ -18,15 +24,18 @@ import {
   type RuntimeEvent,
   type SessionOutcome,
 } from "@krapht/ork-core";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ompFolders, sessionSpend } from "../src/index.ts";
 import { collect, collectActing, outcomeOf } from "./contract/harness.ts";
 import {
+  adapterIn,
   flagOf,
+  ompSpec,
   played,
   type Recorded,
   tampered,
+  temp,
   unfenced,
   valueOf,
 } from "./fixtures/omp-session.ts";
@@ -227,6 +236,105 @@ describe("an omp approval", () => {
       expect(calls("ran")).toHaveLength(ran);
     },
   );
+});
+
+/** `bash` calls with no `ask` of their own: only the overlay decides. */
+const bashCalls = (...commands: string[]) => [
+  { calls: commands.map(command => ({ tool: "bash", input: { command } })) },
+];
+
+/** A session with `ORK_OMP_ASK` set to `ask`, approving what is asked. */
+const playedAsking = (
+  ask: string | undefined,
+  allow: string[],
+  commands = ["git status", "echo hi"],
+) => {
+  const asked: unknown[] = [];
+  const run = played({
+    script: bashCalls(...commands),
+    over: { tools: { allow, deny: [] } },
+    ...(ask === undefined ? {} : { env: { ORK_OMP_ASK: ask } }),
+    permit: request => {
+      asked.push({ tool: request.toolName, input: request.input });
+      return Promise.resolve({ allow: true });
+    },
+  });
+  return { ...run, asked };
+};
+
+describe("ORK_OMP_ASK on an omp session", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("makes omp ask Ork about a tool the overlay would allow, through the permission path", async () => {
+    const { session, calls, asked } = playedAsking(" bash ,", ["Bash"]);
+    await collect(session);
+    expect(asked).toEqual([
+      { tool: "Bash", input: { command: "git status" } },
+      { tool: "Bash", input: { command: "echo hi" } },
+    ]);
+    expect(calls("approval").map(each => each.value)).toEqual([
+      "Approve",
+      "Approve",
+    ]);
+    expect(calls("ran")).toHaveLength(2);
+  });
+
+  it("asks nothing without it", async () => {
+    const { session, calls, asked } = playedAsking(undefined, ["Bash"]);
+    await collect(session);
+    expect(asked).toEqual([]);
+    expect(calls("approval")).toEqual([]);
+    expect(calls("ran")).toHaveLength(2);
+  });
+
+  // The refused call comes second: a `select` is paired by order with the
+  // calls that started and have not ended (L502).
+  it("keeps the guard's rules: a call they refuse is never asked about", async () => {
+    const { session, calls, asked } = playedAsking(
+      "bash",
+      ["Bash(echo *)"],
+      ["echo hi", "git status"],
+    );
+    await collect(session);
+    expect(calls("refused").map(each => each.input)).toEqual([
+      { command: "git status" },
+    ]);
+    expect(asked).toEqual([{ tool: "Bash", input: { command: "echo hi" } }]);
+    expect(calls("ran").map(each => each.input)).toEqual([
+      { command: "echo hi" },
+    ]);
+  });
+
+  it("fails the node before omp starts on a name that is not an overlay key", async () => {
+    const { session, legs } = playedAsking("bash,nope", ["Bash"]);
+    const events = await collect(session);
+    expect(typesOf(events)).toEqual(["session.finished"]);
+    expect(outcomeOf(events).subtype).not.toBe("success");
+    expect(said(outcomeOf(events))).toContain("ORK_OMP_ASK names `nope`");
+    expect(legs()).toEqual([]);
+  });
+
+  it("is read from the runner's environment only, not Ork's own", async () => {
+    vi.stubEnv("ORK_OMP_ASK", "nope");
+    const { adapter } = adapterIn();
+    const wired = await adapter.mcp.wire(
+      { ...ompSpec, tools: { allow: ["Bash"], deny: [] } },
+      { url: "http://127.0.0.1:1/mcp", token: "t" },
+      {
+        waiting: () => {
+          // Not under test.
+        },
+        signal: new AbortController().signal,
+        env: { HOME: temp("ork-omp-home-") },
+      },
+    );
+    expect(readFileSync(flagOf(wired.args, "--config"), "utf8")).toContain(
+      '    bash: "allow"\n',
+    );
+    await wired.release();
+  });
 });
 
 describe("an omp session's end", () => {

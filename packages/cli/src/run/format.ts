@@ -117,7 +117,8 @@ export const formatRunEvent = (
     lines.map((line, i) => `${i === 0 ? tag(id) : blank(id)} ${line}`);
   if (event.type === "run.started") {
     const starts = `starts at ${event.entries.join(", ")}`;
-    const yolo = event.settings?.yolo === true ? " · yolo" : "";
+    const unproven = event.settings?.allowUnproven;
+    const yolo = `${event.settings?.yolo === true ? " · yolo" : ""}${unproven === undefined ? "" : ` · unproven: ${unproven}`}`;
     return [
       term.rich
         ? `${chip(term, CHIP_LABELS.run, "accent")} run ${style("bold", event.runId)} of ${event.workflow} ${style("dim", starts)}${style("yellow", yolo)}`

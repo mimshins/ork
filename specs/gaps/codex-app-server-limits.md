@@ -20,7 +20,9 @@ here as unmeasured. What was left simpler, or could not be checked:
   cannot catch a misreading of it; only a run on the real binary can. A shape
   that differs, or an experimental change in a later Codex, ends a leg failed or
   ignores a frame. The driver is refused by name until a capped gate run passes,
-  which records the measured shapes against the limits below.
+  which records the measured shapes against the limits below. That run uses
+  `--allow-unproven codex-app-server` and `ORK_FRAME_LOG`
+  ([the gate-run tools](./gate-run-tools-limits.md)) with no patched Ork.
 - **L549 · The user's `config.toml` and execpolicy rules still load.**
   `codex app-server` has none of `codex exec`'s `--ignore-user-config` or
   `--ignore-rules`, so the user's MCP servers, profile and `.rules` apply to the

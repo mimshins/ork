@@ -148,6 +148,38 @@ codec chains the rest of its handshake through `decode`'s `write` (a reply to
   id is `leg.sessionId`, and `legSpec.resume` is only the fallback when none was
   named; never take it as a fork's own id for a later resume.
 
+## The frame log
+
+A debug aid for a gate run, off unless `ORK_FRAME_LOG=<folder>` is set (empty is
+unset). [frame-log.ts](../../packages/runtime/src/frame-log.ts) writes it
+([tests](../../packages/runtime/test/frame-log.test.ts)).
+
+- **Who turns it on.** `createRuntime(driver, env, runs?, frameLog?)` passes
+  `RunnerOptions.frameLog` (`dir`, `scrub`); the runtime reads no variable for
+  it. The CLI ([load-runtime.ts](../../packages/cli/src/run/load-runtime.ts))
+  reads Ork's own environment, never a workflow's `env`, and passes it only with
+  a run's scrubber, so only node runs log, never `ork chat`
+  ([tests](../../packages/cli/test/load-runtime.test.ts),
+  [switch tests](../../packages/cli/test/frame-log-switch.test.ts)).
+- **The folder.** Before any session, a relative path, a folder Ork cannot
+  create, or one inside the project, a git checkout of its repository or a
+  `<checkout>-worktrees` folder (symlinks resolved) stops the start. A missing
+  folder is created `0700`, even if a later start check fails; an existing one
+  keeps its mode.
+- **A file per leg**, `<driver>-<ISO time, : as ->-<8 hex>.jsonl`, opened new,
+  `0600`. Each line is `{at, dir: "to-tool" | "from-tool", frame}`, with `text`
+  for `frame` when a line is not JSON. The tool's lines (blank ones too) are
+  logged before decoding, so a frame the codec rejects is kept.
+- **Masking:** known secret formats in each string, then the run's scrubber for
+  masked env values (JSON-escaped forms too) on the serialized line, then the
+  endpoint token. It is best effort ([L567](../gaps/gate-run-tools-limits.md));
+  what is left out or changed is
+  [L568 and L569](../gaps/gate-run-tools-limits.md).
+- **A failed open or write** warns once, and the session goes on. Ork never
+  deletes a log. The CLI warns that logs hold the session's text; detached runs,
+  nested `ork` commands and called runs inherit the variable
+  ([L571 and L572](../gaps/gate-run-tools-limits.md)).
+
 ## Limits
 
 [L497, L499, L500, L502, L534, L535 and L537](../gaps/omp-limits.md), as the

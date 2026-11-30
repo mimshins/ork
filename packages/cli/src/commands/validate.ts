@@ -26,7 +26,12 @@ import { defineCommand } from "citty";
 
 import { write, writeErr } from "../output.ts";
 import { projectAt, registeredProjects } from "../project/place.ts";
-import { driverArg, driverDiagnostics } from "../run/driver-check.ts";
+import {
+  ALLOW_UNPROVEN_ARG,
+  driverArg,
+  driverDiagnostics,
+  unprovenFlag,
+} from "../run/driver-check.ts";
 import {
   findWorkflowFiles,
   missingWorkflowText,
@@ -189,11 +194,17 @@ export const validate = defineCommand({
       description:
         "Check the nodes against this driver (default: the one a run would take, the one ready here)",
     },
+    "allow-unproven": ALLOW_UNPROVEN_ARG,
   },
   run: async ({ args }) => {
     const driver = driverArg(args.driver);
     if (!driver.ok) {
       writeErr(driver.error);
+      process.exitCode = 1;
+      return;
+    }
+    const allowed = unprovenFlag(args["allow-unproven"], writeErr);
+    if (allowed === null) {
       process.exitCode = 1;
       return;
     }
@@ -226,6 +237,7 @@ export const validate = defineCommand({
           ...(await driverDiagnostics(loaded.workflow, {
             override: driver.driver,
             locate: loaded.locate,
+            allowUnproven: allowed,
           })),
         );
       }

@@ -38,6 +38,9 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
 - In a shell tool result, the first line of an error can be `Exit code N`.
   Matching failures on that line makes unrelated failures of one program look
   the same, so skip it and Ork's marker lines.
+- An ADR or gap id you take can also be taken upstream while an Ork run is in
+  flight. Don't renumber by hand: `build` runs `tools/decisions/renumber.ts`
+  before the rebase ([gaps register](../../specs/gaps.md)).
 - A zod field that core types as optional (such as `description` against core's
   `Described`) uses `.exactOptional()`, not `.optional()`: `.optional()` does
   not compile under `exactOptionalPropertyTypes`. The JSON Schema still lists it

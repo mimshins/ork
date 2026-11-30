@@ -4,10 +4,10 @@
  *   node.
  */
 
+// oxlint-disable import/max-dependencies -- one module per part of a node run
 import path from "node:path";
 
 import {
-  type AgentRuntime,
   createRecorder,
   type DriverNeeds,
   endHeartbeat,
@@ -38,6 +38,7 @@ import {
 } from "../commands/validate.ts";
 import { createView, formatEvent, formatRunEvent } from "./format.ts";
 import { limitsRefusal, runLimits } from "./limits.ts";
+import { debugChecks, type RuntimeLoader, scrubOf } from "./load-runtime.ts";
 import {
   endedFields,
   noteLines,
@@ -46,10 +47,9 @@ import {
 } from "./node-notes.ts";
 import { alwaysOptions, nodeReports, signalsOf } from "./origin.ts";
 import {
-  checksHere,
-  chooseReadyDriver,
+  allowance,
   type DriverChecks,
-  overrideRefusal,
+  nodeDriver,
   budgetWarningLines,
   unfitLines,
 } from "./ready-driver.ts";
@@ -67,11 +67,13 @@ export type RunNodeOptions = {
   machineClaude?: boolean;
   /** `--yolo`, agreed to: no permission prompts. */
   yolo?: boolean;
+  /** `--allow-unproven`: the one unproven driver this run may use. */
+  allowUnproven?: Driver;
   /** Print the runtime events as JSON lines instead of a transcript. */
   json: boolean;
   /** A failed node's hint and scrubbed detail in the transcript. */
   verbose?: boolean;
-  runtime: (driver: Driver, runs?: string) => Promise<AgentRuntime>;
+  runtime: RuntimeLoader;
   /** The drivers' checks, when the node names none (default: the real ones). */
   driverChecks?: DriverChecks;
   /** The driver descriptors it is checked against (default: the real ones). */
@@ -129,6 +131,8 @@ export const runNode = async (
   const limits = runLimits(options.store, place, options.home);
   const refused = limitsRefusal(limits, workflow);
   if (refused.length > 0) return failed(refused);
+  const debug = debugChecks(place.root, options.err);
+  if (debug.length > 0) return failed(debug);
   const left = limits.now().leftUsd;
 
   const projectRoot = place.root;
@@ -157,27 +161,18 @@ export const runNode = async (
     named: plan.driver,
     pinned: plan.pinned,
   });
-  if (options.driver !== undefined && named === options.driver) {
-    const refusal = await overrideRefusal(options.driver, options.driverChecks);
-    if (refusal.length > 0) return failed(refusal);
-  }
-  const ready =
-    named === undefined
-      ? chooseReadyDriver(
-          [options.nodeId],
-          true,
-          await (options.driverChecks ?? checksHere)(),
-        )
-      : null;
-  if (ready?.ok === false) return failed(ready.lines);
-  if (ready?.line !== undefined) options.err(ready.line);
-  const driver = named ?? ready?.driver;
-  if (driver === undefined) return failed(["No agent driver is ready here."]);
+  const { allowed, drivers } = allowance(
+    options.allowUnproven,
+    options.drivers,
+  );
+  const chosen = await nodeDriver(options.nodeId, named, options, allowed);
+  if (!chosen.ok) return failed(chosen.lines);
+  const { driver } = chosen;
   const only = { override: driver, only: options.nodeId };
-  const unfit = unfitLines(workflow, options.drivers, only);
+  const unfit = unfitLines(workflow, drivers, only);
   unfit.push(...pinClashes(options.nodeId, driver, plan.subagentPins));
   if (unfit.length > 0) return failed([...new Set(unfit)]);
-  const budget = budgetWarningLines(workflow, options.drivers, only);
+  const budget = budgetWarningLines(workflow, drivers, only);
   const warnings = [...budget, ...notes.warnings, ...plan.warnings];
   for (const line of noteLines(warnings)) options.err(line);
   const id = options.nodeId;
@@ -244,11 +239,16 @@ export const runNode = async (
     settings: {
       ...(options.machineClaude === true ? { machineClaude: true } : {}),
       ...(options.yolo === true ? { yolo: true } : {}),
+      ...(allowed === undefined ? {} : { allowUnproven: allowed }),
     },
   });
   record({ type: "node.started", id, nodeType, round: 1 });
 
-  const runtime = await options.runtime(driver, placeFiles(place).runs);
+  const runtime = await options.runtime(
+    driver,
+    placeFiles(place).runs,
+    scrubOf(workflow, place, options.store.projects()),
+  );
   if (options.machineClaude === true) plan.spec.machineClaude = true;
   if (options.yolo === true) plan.spec.yolo = true;
   const session = runtime.start(

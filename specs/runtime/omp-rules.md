@@ -71,7 +71,12 @@ The node is deny by default ([ADR-094](../../decisions/ADR-094-yolo-runs.md) for
 The overlay allows every tool the node's rules offer and Ork's tools, and denies
 the rest, so a call the node may make never asks. Without `--no-ui`, `omp` asks,
 through an `extension_ui_request` of method `select`, only for a tool the
-overlay names no entry for. The `omp-rpc` codec reads such a request:
+overlay names no entry for. The one exception to "never asks" is the debug
+switch [`ORK_OMP_ASK`](./omp-wiring.md), which leaves out chosen `allow`
+entries. The guard still refuses first. A call it allows then raises a `select`,
+which the same path answers: a rule, `--yolo` or a person, so a person is not
+always asked. The fake `omp` in the tests asks the same way for a tool with no
+entry under `always-ask`. The `omp-rpc` codec reads such a request:
 
 - With `Approve` and `Deny` among its options, it goes to `ports.human.permit`
   (the call `permission.ts` makes for `claude-code`) with the tool and arguments

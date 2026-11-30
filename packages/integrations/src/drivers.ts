@@ -11,12 +11,11 @@ import {
   codex,
   codexAppServer,
   commandCode,
-  olderThan,
   omp,
   openCode,
 } from "./cli-drivers.ts";
 import type { CheckResult, Env, Exec } from "./integration.ts";
-import { field, firstLine, parseJson } from "./json.ts";
+import { field, firstLine, olderThan, parseJson } from "./json.ts";
 
 /**
  * What a driver does by itself. `false` means Ork supplies a fallback (a
@@ -61,6 +60,11 @@ export type AgentDriver = {
    * run takes it and `ork validate` refuses a node that names it.
    */
   proven: boolean;
+  /**
+   * This driver as if proven, its doctor check included (`ork run
+   * --allow-unproven`, for a gate run). Set only while `proven` is false.
+   */
+  asProven?: () => AgentDriver;
   /**
    * The tool holds one session per checkout at a time (Command Code's
    * per-folder MCP entry): a second session in the same checkout waits, and
