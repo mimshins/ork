@@ -129,6 +129,30 @@ describe("the Worktrees panel's list", () => {
     });
   });
 
+  it.each([
+    ["a row of a node", BUILD, "Open run 4f2a1c at build"],
+    ["a reserved row that selects no node", READONLY, "Open run 4f2a1c"],
+  ])(
+    "moves the focus to the run's heading after Open run from %s",
+    async (_what, worktree, name) => {
+      const opened = await openWorktrees({
+        projects: [project("app", [worktree])],
+      });
+      const heading = document.createElement("h2");
+      document.body.append(heading);
+      heading.dataset["runHeading"] = "4f2a1c";
+      heading.tabIndex = -1;
+      await userEvent.click(
+        within(rowOf(worktree.key)).getByRole("button", { name }),
+      );
+      expect(opened.goTo).toHaveBeenCalledWith("monitor");
+      await vi.waitFor(() => {
+        expect(document.activeElement).toBe(heading);
+      });
+      heading.remove();
+    },
+  );
+
   it("keeps Open run disabled for such a row of a run Ork has no records of", async () => {
     await openWorktrees({
       projects: [

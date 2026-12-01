@@ -106,7 +106,7 @@ export const hookOutput = (answer: HoldAnswer): Record<string, unknown> =>
           hookEventName: "PreToolUse",
           permissionDecision: "defer",
           permissionDecisionReason:
-            "Ork paused this node; it goes on from this call when it continues.",
+            "Ork held this call, because the node is paused or no slot for heavy commands came free; it goes on from this call when the node continues or the slot is taken.",
         },
       };
 

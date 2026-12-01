@@ -60,7 +60,10 @@ export const loadRuntime: RuntimeLoader = async (driver, runs, scrub) => {
     driver,
     sessionEnv(process.env),
     runs,
-    dir === undefined || scrub === undefined ? undefined : { dir, scrub },
+    // The resolved folder, so a symlink swapped after the start check is not followed.
+    dir === undefined || scrub === undefined
+      ? undefined
+      : { dir: realPathOf(dir), scrub },
   );
 };
 

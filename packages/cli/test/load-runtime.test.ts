@@ -5,6 +5,10 @@
  *   runtime package is a stand-in that records what it was given.
  */
 
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { loadRuntime } from "../src/run/load-runtime.ts";
@@ -45,5 +49,17 @@ describe("loadRuntime's frame log", () => {
     vi.stubEnv("ORK_FRAME_LOG", "/logs");
     await loadRuntime("omp", "/runs", scrub);
     expect(frameLogGiven()).toEqual({ dir: "/logs", scrub });
+  });
+
+  it("is given the folder with its symlinks resolved", async () => {
+    const base = mkdtempSync(path.join(tmpdir(), "ork-frame-log-"));
+    mkdirSync(path.join(base, "real"));
+    symlinkSync(path.join(base, "real"), path.join(base, "link"));
+    vi.stubEnv("ORK_FRAME_LOG", path.join(base, "link"));
+    await loadRuntime("omp", "/runs", scrub);
+    expect(frameLogGiven()).toEqual({
+      dir: path.join(realpathSync(base), "real"),
+      scrub,
+    });
   });
 });
