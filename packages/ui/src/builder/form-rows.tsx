@@ -24,6 +24,23 @@ import styles from "./builder.module.css";
 /** A change that takes the key out of the file. */
 const takenOut = (): undefined => {};
 
+/**
+ * A row's button is about to go with its row, and a group with no value left
+ * closes, so the focus goes to the outermost group's summary: the one that
+ * stays.
+ */
+const keepFocus = (button: HTMLElement): void => {
+  let outer: HTMLDetailsElement | null = null;
+  for (
+    let at = button.closest("details");
+    at !== null;
+    at = at.parentElement?.closest("details") ?? null
+  ) {
+    outer = at;
+  }
+  outer?.querySelector("summary")?.focus();
+};
+
 type Draws = { draw: (field: FieldProps) => ReactNode };
 
 const listOf = (current: unknown): readonly unknown[] =>
@@ -72,7 +89,8 @@ export const ListField = ({
           })}
           {fixed === undefined && rows.length > minRows ? (
             <Button
-              onClick={() => {
+              onClick={event => {
+                keepFocus(event.currentTarget);
                 context.change(path, current => {
                   const left = listOf(current).filter((_, at) => at !== index);
                   return left.length === 0 ? undefined : left;
@@ -135,7 +153,8 @@ export const RecordField = ({
             value: row,
           })}
           <Button
-            onClick={() => {
+            onClick={event => {
+              keepFocus(event.currentTarget);
               context.change([...path, key], takenOut);
             }}
           >

@@ -251,3 +251,27 @@ describe("a generated field with no problem", () => {
     },
   );
 });
+
+const strayProblems = (path: FormPath): readonly string[] =>
+  path.join(".") === "x.bogus" ? ["unknown key: bogus"] : [];
+
+describe("a group's key that no field draws", () => {
+  it("shows that key's problem inside the group, and nowhere else", () => {
+    render(
+      <main>
+        <Field
+          context={{ problems: strayProblems, change: () => {} }}
+          name="output"
+          path={["x"]}
+          required={false}
+          schema={{
+            type: "object",
+            properties: { status: { type: "string" } },
+          }}
+          value={{ bogus: 1 }}
+        />
+      </main>,
+    );
+    expect(screen.getAllByText("unknown key: bogus")).toHaveLength(1);
+  });
+});

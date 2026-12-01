@@ -73,12 +73,16 @@ empty `from` shows `forEach.from-path` until a list is chosen.
   tied to its `summary`, which takes focus: the `summary` gets an
   `aria-describedby` pointing at the problem's lines. Neither it nor its
   `details` gets `aria-invalid`, `details` gets no new attribute, and the
-  problem is not repeated on a group or control inside. The lines are drawn
-  after the group, so they show while it's closed. A variant field draws a
-  nested field for the same path, and only that one draws the problem's lines,
-  once, tied to what the variant draws: a single control, or a group's
-  `summary`. Its "… as" select is not tied. Where a custom control takes the
-  variant's path, that field draws the lines itself. A new problem is also
+  problem is not repeated on a group or control inside. A key in an object that
+  no field draws (`output: {bogus: 1}`) has its problem drawn as lines after the
+  group's fields, where the Fix list names it too. Removing a row of a list or
+  of named values moves the focus to the outermost open group's summary, which
+  stays when an emptied group closes. The lines are drawn after the group, so
+  they show while it's closed. A variant field draws a nested field for the same
+  path, and only that one draws the problem's lines, once, tied to what the
+  variant draws: a single control, or a group's `summary`. Its "… as" select is
+  not tied. Where a custom control takes the variant's path, that field draws
+  the lines itself. A new problem is also
   [announced](./panels-builder-logs-and-decisions.md#builder) after the person's
   own change; no field is a live region. A bad "Most items" or "Most at once"
   count is the Builder's own check, and only its `role="alert"` region says it:

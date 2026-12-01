@@ -4,6 +4,13 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **The Builder shows a problem with a key it has no field for, and keeps the
+  focus when you remove a row.** A node with `output: {bogus: 1}` listed the
+  problem only under "Fix these before saving"; it now also shows in the node's
+  Output group. Removing a row from a list or from named values left the
+  keyboard focus on the page; it now goes to the group's heading
+  ([accessibility](../guides/browser-view/keys-and-accessibility.md#accessibility)).
+
 - **On `omp`, a message sent in a turn that a pause or `heavy` slot then ended
   is no longer lost.** `omp` drops a message it had not taken into the
   conversation when the turn is aborted, while it answers the send with success.

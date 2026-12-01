@@ -47,6 +47,11 @@ const ObjectFields = ({
   context: FormContext;
 }) => {
   const own = isRecord(value) ? value : {};
+  const known = new Set(fields.map(field => field.key));
+  // A key no field draws (`output: {bogus: 1}`) has its problem here, or nowhere.
+  const strays = Object.keys(own).flatMap(key =>
+    known.has(key) ? [] : context.problems([...path, key]),
+  );
   return (
     <>
       {fields.map(({ key, schema, required }) => (
@@ -60,6 +65,7 @@ const ObjectFields = ({
           value={own[key]}
         />
       ))}
+      <Problems lines={strays} />
     </>
   );
 };
