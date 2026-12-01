@@ -4,6 +4,12 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **Scrolling over a text box in `ork ui` no longer gets stuck.** A drafted
+  message, a program's output or another boxed block that scrolls on its own
+  swallowed the mouse wheel when it reached its end, so the panel around it
+  stopped moving while the pointer was on it. The wheel now carries on to the
+  panel at the box's end.
+
 - **The `codex-app-server` driver is proven.** A short capped run on a real
   `codex` 0.169.0 (commands, an approval, the `report` tool) passed, so
   `ork validate` and `ork run` accept a node on it and `ork doctor` shows it
