@@ -66,7 +66,7 @@ const usageOf = (tokens: number): SessionUsage => ({
 type Seen = { pid: number; answered: string[] };
 
 /** The codec's optional parts a test turns on. */
-type Parts = Pick<Codec, "readyAtSpawn" | "waitsForTurn">;
+type Parts = Pick<Codec, "readyAtSpawn" | "waitsForTurn" | "echoesMessages">;
 
 /** The fake tool's frames as Ork's events; `seen` keeps what it saw. */
 const fakeCodec = (seen: Seen, parts: Parts): Codec => {
@@ -104,6 +104,7 @@ const fakeCodec = (seen: Seen, parts: Parts): Codec => {
     usage: frame => ({ events: [], usage: usageOf(Number(frame["tokens"])) }),
     said: frame => ({
       events: [{ type: "assistant.text", text: String(frame["text"]) }],
+      took: String(frame["text"]),
     }),
     settled: frame => ({
       events: [
@@ -540,6 +541,28 @@ describe("runDuplexLeg's messages", () => {
     expect(run.pending).toEqual(["late", "later"]);
     // Only the prompt and the interrupt were written.
     expect(waited.map(({ id }) => id)).toEqual(["r1", "r2"]);
+  });
+
+  it.each([
+    ["resends a message its tool never took", "deaf", true, ["hi"]],
+    ["resends nothing for a message its tool took", "wait", true, []],
+    [
+      "resends nothing for a tool that does not say what it took",
+      "deaf",
+      false,
+      [],
+    ],
+  ] as const)("on a deferral, %s", async (_what, mode, echoes, resent) => {
+    const run = start(mode, undefined, 5000, [], { echoesMessages: echoes });
+    await yielded(run, "session.started");
+    const sent = run
+      .io()
+      .message("hi")
+      .catch(() => null);
+    run.io().defer();
+    await sent;
+    await expect(run.finish).resolves.toMatchObject({ kind: "deferred" });
+    expect(run.pending).toEqual(resent);
   });
 
   it("drops a message sent after a stop", async () => {

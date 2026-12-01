@@ -278,6 +278,35 @@ describe("the omp rpc codec", () => {
     expect(prompt?.frame).toMatchObject({ type: "prompt", message: "Why?" });
   });
 
+  it.each([
+    [
+      "a steer omp took",
+      {
+        role: "user",
+        steering: true,
+        content: [{ type: "text", text: "also b" }],
+      },
+      "also b",
+    ],
+    [
+      "a user message that is no steer",
+      { role: "user", content: [{ type: "text", text: "the brief" }] },
+      undefined,
+    ],
+    [
+      "an assistant message",
+      {
+        role: "assistant",
+        steering: true,
+        content: [{ type: "text", text: "x" }],
+      },
+      undefined,
+    ],
+  ])("reads %s from message_start", (_what, message, took) => {
+    const codec = ompRpcCodec(specOf());
+    expect(codec.decode({ type: "message_start", message }).took).toBe(took);
+  });
+
   it("steers a message and reads its response by id", () => {
     const codec = opened();
     const steer = codec.message("also check b.txt");

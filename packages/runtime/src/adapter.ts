@@ -61,18 +61,11 @@ export type Command = {
 
 /** What one output line says. */
 export type Decoded = {
-  /**
-   * Its events: a `session.finished` carries the session id, the outcome and
-   * the final report.
-   */
+  /** Its events; a `session.finished` carries the id, outcome and report. */
   events: RuntimeEvent[];
   /** The line ends a turn whose tool call the hold hook deferred. */
   deferred?: boolean;
-  /**
-   * What the leg has used so far, when the line reports a model request's
-   * usage: the runner stops the session once its counted tokens reach
-   * `budgetTokens` (RFC-015).
-   */
+  /** The leg's usage so far; the runner stops at `budgetTokens` (RFC-015). */
   usage?: SessionUsage;
   /**
    * With the session's end among the line's events: the end comes while the
@@ -212,6 +205,8 @@ export type DecodedFrame = Decoded & {
    * `waitsForTurn`, whose held messages the client then sends.
    */
   turn?: boolean;
+  /** The text of a message Ork sent that the tool took (`echoesMessages`). */
+  took?: string;
   /** The response to a request Ork wrote, with the tool's error if it failed. */
   reply?: { id: string; error?: string };
   /** A question for Ork; the client answers it with `answer`. */
@@ -273,6 +268,11 @@ export type Codec = {
    * a frame the codec decodes with `turn`, not only until `open` is written.
    */
   waitsForTurn?: boolean;
+  /**
+   * The tool says when it takes a message (`took`): a deferral resends the
+   * rest.
+   */
+  echoesMessages?: boolean;
 };
 
 /** One agent CLI, as its strategies. */

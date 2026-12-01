@@ -2,7 +2,8 @@
  * @file Watching a protocol driver's process for the duplex leg (RFC-027): its
  *   stdout as lines with a byte bound, parsed as JSON frames and decoded by the
  *   codec without trusting it to hold; its stderr's tail; its exit; the
- *   requests waiting for responses; and the queue the leg awaits all of it on.
+ *   requests waiting for responses; the messages a tool never took; and the
+ *   queue the leg awaits all of it on.
  */
 
 import type { ChildProcessByStdio } from "node:child_process";
@@ -195,3 +196,29 @@ export const decodeSafely = (codec: Codec, frame: Frame): DecodedFrame => {
     return { events: [], fail: `could not read a frame: ${why}` };
   }
 };
+
+/**
+ * The messages a leg sent that its tool has not said it took into the
+ * conversation, for a codec that `echoesMessages`. A deferral aborts the turn
+ * and the tool drops what it had not taken (`omp` 19.4.0 answers a `steer` with
+ * success, then the abort discards it), so `resend` puts them first in
+ * `pending`, for the resumed leg. A codec that does not echo keeps nothing: the
+ * tool may have acted on a message, and a second one would repeat it.
+ */
+export const untakenMessages = (echoes: boolean, pending: string[]) => {
+  const waiting: string[] = [];
+  return {
+    sent: (text: string): void => {
+      if (echoes) waiting.push(text);
+    },
+    took: (text: string): void => {
+      const at = waiting.indexOf(text);
+      if (at !== -1) waiting.splice(at, 1);
+    },
+    resend: (): void => {
+      pending.unshift(...waiting.splice(0));
+    },
+  };
+};
+
+export type Untaken = ReturnType<typeof untakenMessages>;

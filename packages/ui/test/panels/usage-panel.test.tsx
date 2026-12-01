@@ -100,10 +100,14 @@ const setSince = async (text: string): Promise<void> => {
 
 beforeEach(() => {
   stubWindow();
+  // The fixtures' days must stay inside the default 30-day window.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 10, 4, 15));
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 

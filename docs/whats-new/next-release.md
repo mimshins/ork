@@ -4,6 +4,13 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **On `omp`, a message sent in a turn that a pause or `heavy` slot then ended
+  is no longer lost.** `omp` drops a message it had not taken into the
+  conversation when the turn is aborted, while it answers the send with success.
+  Ork now sends such a message again once the node continues. A message sent
+  after a session has already finished still goes nowhere, and `codex` messages
+  are not sent again ([omp](../guides/drivers/omp.md)).
+
 - **Resumed and forked `codex` sessions no longer count earlier tokens again.**
   Codex reports a session's running total, and Ork added it up as each stretch's
   own, so usage read high and `budgetTokens` stopped sessions early. Ork now

@@ -6,9 +6,10 @@
 
 import type { SessionUsage } from "@krapht/ork-core";
 
+import type { Untaken } from "./frame-lines.ts";
 import { type Leg, type StepInput, withCarried } from "./leg-step.ts";
 import { classifyProviderError } from "./provider-errors.ts";
-import { driverFailure, NOTHING_SPENT } from "./session-end.ts";
+import { driverFailure, failureReason, NOTHING_SPENT } from "./session-end.ts";
 
 /** A failed leg, its end read from the reason. */
 export const failedLeg = (reason: string): Leg => ({
@@ -33,12 +34,20 @@ export const interruptedLeg = (
   };
 };
 
+/** A failure of the tool's, explained with its stderr's last words. */
+export const failedWith = (name: string, stderr: string, why: string): Leg =>
+  failedLeg(
+    stderr.trim() === "" ? why : `${why}: ${failureReason(name, stderr, null)}`,
+  );
+
 /** The deferred leg, when its session never says it settled. */
 export const deferredLeg = (
   input: StepInput,
   used: SessionUsage | undefined,
   sessionId: string,
+  untaken: Untaken,
 ): Leg => {
+  untaken.resend();
   const spent = withCarried(input, used) ?? NOTHING_SPENT.usage;
   const last = driverFailure("interrupted", "interrupted", input.scope, {
     usage: spent,

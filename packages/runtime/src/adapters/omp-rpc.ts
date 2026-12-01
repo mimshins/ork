@@ -223,6 +223,17 @@ export const ompRpcCodec = (
           },
         };
       }
+      case "message_start": {
+        // The echo of a steer once omp has taken it into the conversation.
+        const sent = get(frame, "message");
+        const content = get(sent, "content");
+        const out = events.frame(frame);
+        return get(sent, "role") === "user" &&
+          get(sent, "steering") === true &&
+          Array.isArray(content)
+          ? { ...out, took: str(get(content[0], "text")) }
+          : out;
+      }
       case "prompt_result": {
         result = frame;
         return { events: [] };
@@ -265,6 +276,7 @@ export const ompRpcCodec = (
       return [state, ...tools, request({ type: "prompt", message })];
     },
     decode,
+    echoesMessages: true,
     message: text => request({ type: "steer", message: text }),
     interrupt: () => request({ type: "abort" }),
     answer: (ask, decision) => ({

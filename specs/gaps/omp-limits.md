@@ -249,12 +249,17 @@ too. What was left simpler, or could not be checked:
   worktree bug that `fbd8b8fc` fixed was one cause), the question goes to a
   person with nothing in the run's log saying a fork was tried or why it was not
   made. An event or a log line naming the plan's failure would close it.
-- **L563 · A message sent as a two-way session ends is lost with no sign.**
-  Found by reading the code, not reproduced; not specific to `omp` (the client
-  serves `codex-app-server` too). After the session's end frame the leg closes
-  stdin but keeps its input attached until the process exits (up to 10 s). A
-  message sent then (`Session.send`, through the input's `write`) goes to
-  `message()`, `write()` skips it as stdin is no longer writable, and its
-  rejection at the leg's end is ignored. Likewise a message written just before
-  a deferral's `abort` and not yet answered is rejected, not queued for the
-  resumed leg; whether `omp` acts on it before aborting is not measured.
+- **L563 · A message sent as a two-way session ends is lost with no sign.** Not
+  specific to `omp` (the client serves `codex-app-server` too). After the
+  session's end frame the leg closes stdin but keeps its input attached until
+  the process exits (up to 10 s). A message sent then (`Session.send`, through
+  the input's `write`) goes to `message()`, `write()` skips it as stdin is no
+  longer writable, and its rejection at the leg's end is ignored. The session is
+  over, so there is no turn to give it to: left as it is, and not reproduced. A
+  message written just before a deferral's `abort` was measured on `omp` 19.4.0
+  (2026-12-01): `steer` answers success, the `abort` ends the turn, and the
+  steer never reaches the conversation. `omp` says when it takes one (a
+  `message_start` with `steering: true`), so a deferral now sends again the ones
+  it never took. `codex-app-server` does not say it, and what it does with a
+  message written just before an `abort` is not measured, so nothing is sent
+  again for it: a second one might repeat what it already did.

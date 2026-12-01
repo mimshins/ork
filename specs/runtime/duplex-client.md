@@ -93,9 +93,12 @@ codec chains the rest of its handshake through `decode`'s `write` (a reply to
   running finishes first. A message sent while a deferral ends the turn, or
   while no leg runs between a deferral and its resume, stays in the queue and is
   sent once, by the resumed leg after its `open`; it is never written to the
-  turn being deferred. A message sent after a stop is dropped, and never starts
-  a leg. Before the session takes messages there is no turn to interrupt: a stop
-  or a deferral then closes stdin instead.
+  turn being deferred. A codec that `echoesMessages` (`omp`: a `message_start`
+  with `steering: true`) says when the tool took one; a message written in the
+  deferred turn and never taken is queued again for the resumed leg, because
+  `omp` drops it at the `abort`. A message sent after a stop is dropped, and
+  never starts a leg. Before the session takes messages there is no turn to
+  interrupt: a stop or a deferral then closes stdin instead.
 - **Asks.** An `ask` goes to `ports.human.permit` with the node, the tool and
   its arguments, the same call Ork's `permission` tool makes, under a signal the
   leg's end aborts. An allow and a deny are answered; a failed or withdrawn
@@ -190,5 +193,5 @@ tools leave unmeasured (cancel, `loadMode`, what `omp` reads from a failed
 result). For `codex app-server`,
 [L548 to L559](../gaps/codex-app-server-limits.md): shapes read from the schema,
 not a run, and the rest of its list. For both, [L563](../gaps/omp-limits.md): a
-message sent after the session's end frame, or just before a deferral's `abort`
-and not yet answered, is lost with no sign.
+message sent after the session's end frame is lost with no sign, and one written
+just before a deferral's `abort` is not sent again for `codex-app-server`.

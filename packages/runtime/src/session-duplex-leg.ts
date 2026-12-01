@@ -7,8 +7,8 @@
  *   the resumed leg), matches responses to requests by id, answers approval
  *   asks with the runner's `permit` and host tool calls with `hostCalls`, and
  *   ends at the codec's settled end. A stop or deferral writes the interrupt
- *   and waits a bounded time to settle before it kills the process. It spawns
- *   and settles events as `runLeg` does (`leg-spawn.ts`, `legStep`).
+ *   and waits a bounded time to settle before it kills the process; a deferral
+ *   resends the messages the tool never took.
  */
 
 import {
@@ -24,13 +24,19 @@ import {
   type FrameRequest,
   MAX_FRAME_LINE_BYTES,
 } from "./adapter.ts";
-import { deferredLeg, failedLeg, interruptedLeg } from "./duplex-ends.ts";
+import {
+  deferredLeg,
+  failedLeg,
+  failedWith,
+  interruptedLeg,
+} from "./duplex-ends.ts";
 import {
   decodeSafely,
   inbox,
   type Item,
   parsed,
   requestTable,
+  untakenMessages,
   watched,
 } from "./frame-lines.ts";
 import { messageOf, openFrameLog } from "./frame-log.ts";
@@ -72,7 +78,6 @@ export const runDuplexLeg = async function* (
   // A message waiting for `ready` must not reject unseen if the leg ends first.
   opened.promise.catch(ignore);
   const log = openFrameLog(input.frameLog, input.adapter.driver);
-
   const write = (frame: Frame) => {
     if (child.stdin.writable) child.stdin.write(`${log.sent(frame)}\n`);
   };
@@ -88,6 +93,7 @@ export const runDuplexLeg = async function* (
   let started = false;
   let stopped = false;
   let deferring = false;
+  const untaken = untakenMessages(codec.echoesMessages === true, input.pending);
   const message = async (text: string): Promise<void> => {
     // Sent at once when it can be, so a stop right after comes after it.
     if (!steerable) await opened.promise;
@@ -97,6 +103,7 @@ export const runDuplexLeg = async function* (
       input.pending.push(text);
       return;
     }
+    untaken.sent(text);
     await send(codec.message(text));
   };
   /** The session takes messages now: the ones that waited go first. */
@@ -107,7 +114,6 @@ export const runDuplexLeg = async function* (
   };
   /** Writes the interrupt, and gives the session a bounded time to settle. */
   const interrupt = () => {
-    // A leg that has returned has nothing to stop, and no timer to start.
     if (done.signal.aborted) return;
     if (steerable) send(codec.interrupt()).catch(ignore);
     // Before `ready` (or the turn) there is no turn to stop: the process ends.
@@ -115,9 +121,7 @@ export const runDuplexLeg = async function* (
     later(settleMs, { kind: "settle-late" });
   };
   input.attach({
-    // Held in the shared queue until the session takes messages, and while a
-    // deferral ends the turn (the resumed leg's `open` sends it); a stopped
-    // session drops it.
+    // Held until the session takes messages or a deferral ends the turn.
     write: text => {
       if (stopped) return;
       if (steerable && !deferring) message(text).catch(ignore);
@@ -136,13 +140,7 @@ export const runDuplexLeg = async function* (
     },
   });
 
-  /** A failure of the tool's, explained with its stderr's last words. */
-  const failed = (why: string): Leg =>
-    failedLeg(
-      stderr().trim() === ""
-        ? why
-        : `${why}: ${failureReason(name, stderr(), null)}`,
-    );
+  const failed = (why: string): Leg => failedWith(name, stderr(), why);
   const decide = async (ask: Ask) => {
     const decision = await input
       .permit(ask, done.signal)
@@ -190,6 +188,7 @@ export const runDuplexLeg = async function* (
     if (decoded.fail !== undefined)
       return { events: [], leg: failed(decoded.fail) };
     if (decoded.reply !== undefined) requests.answered(decoded.reply);
+    if (decoded.took !== undefined) untaken.took(decoded.took);
     for (const back of decoded.write ?? []) write(back);
     if (decoded.ask !== undefined) void decide(decoded.ask);
     if (decoded.call !== undefined) serve(decoded.call);
@@ -225,7 +224,7 @@ export const runDuplexLeg = async function* (
   };
 
   const interrupted = () => interruptedLeg(input, used, sessionId);
-  const deferred = () => deferredLeg(input, used, sessionId);
+  const deferred = () => deferredLeg(input, used, sessionId, untaken);
 
   /** How the process's exit ends the leg. */
   const onExit = (code: number | null, signal: NodeJS.Signals | null): Leg => {
