@@ -29,7 +29,10 @@ export const gitError = (code: unknown, stderr: string): StepError => {
   if (pattern !== undefined) {
     return badStep(`invalid regular expression: ${pattern} (${why})`);
   }
-  const first = stderr.trim().split("\n")[0] ?? "";
+  // The first line that is no warning: git warns before it says what failed.
+  const lines = stderr.trim().split("\n");
+  const first =
+    lines.find(line => !line.startsWith("warning:")) ?? lines[0] ?? "";
   return new StepError(`git failed: ${first || "no message"}`);
 };
 

@@ -346,6 +346,13 @@ describe("search takes what models send", () => {
     expect(await search(cwd, "x")).toBe(
       "error: git failed: fatal: something broke",
     );
+    // A real git said both for an unreadable .gitignore; the failure is the error.
+    shimGit(
+      "warning: unable to access .gitignore: Permission denied\nerror: failed to stat .gitignore: Permission denied",
+    );
+    expect(await search(cwd, "x")).toBe(
+      "error: git failed: error: failed to stat .gitignore: Permission denied",
+    );
   });
 });
 

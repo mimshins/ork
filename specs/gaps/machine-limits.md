@@ -157,3 +157,14 @@ measure and record first, since ending a called run changes what resume adopts:
   suite each, which is why the full suite moved out of the lock. Closing it
   means a list of the tests that spawn the CLI per source folder, run when that
   folder changed, or a second full suite on `main` after the push.
+- **L577 · A fetch's ssh passphrase prompt is stopped only by the 60 s
+  timeout.** `git.fetch: auto` sets `GIT_TERMINAL_PROMPT=0`, which stops git's
+  own credential prompt. `ssh` asks for a passphrase on its own terminal, which
+  that variable does not cover; this is git's documented behaviour, not measured
+  here against a prompting `ssh`. A remote that accepts the connection and never
+  answers was run on 2026-12-01 (`git://`, a socket that never replied): the
+  fetch failed after 60 s with `timed out after 60 s`, as meant.
+  `ssh -o BatchMode=yes` through `GIT_SSH_COMMAND` would end the prompt at once,
+  but it would also replace the user's own `GIT_SSH_COMMAND` or
+  `core.sshCommand`, so it is left out. A run with an encrypted key and no agent
+  waits up to 60 s, then fails.

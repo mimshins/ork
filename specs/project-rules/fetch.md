@@ -36,6 +36,8 @@ git:
   push, never a checked-out branch.
 - **It never waits on a person.** `GIT_TERMINAL_PROMPT=0`, a 60 second timeout,
   and the user's own credentials (ssh agent, credential helper); Ork keeps none.
+  A remote that never answers fails the run after the 60 seconds; an ssh
+  passphrase prompt waits for them too ([L577](../gaps/machine-limits.md)).
 - **A failure stops the run** before any node, exit 1:
   `git fetch origin main failed: <git's line> (git.base is origin/main; set git.fetch: never to skip the fetch)`.
   A `user:token@` in a URL of that message is removed. The line is git's first

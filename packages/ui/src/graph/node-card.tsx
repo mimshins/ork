@@ -58,6 +58,8 @@ export const NodeCard = memo(
   }: NodeCardProps) => {
     const { id, type, x, y, width, height } = node;
     const description = facts.description ?? "";
+    // Spaces between its parts: the visible text then reads "a 1 error", which the
+    // label contains (WCAG 2.5.3; axe's label-content-name-mismatch).
     const card = (
       <button
         {...cliDescription(facts.cli, connections)}
@@ -113,9 +115,11 @@ export const NodeCard = memo(
               {formatCost(facts.costUsd)}
             </span>
           ) : null}
-        </span>
+        </span>{" "}
         {description === "" ? null : (
-          <span className={styles["cardLabel"]}>{description}</span>
+          <>
+            <span className={styles["cardLabel"]}>{description}</span>{" "}
+          </>
         )}
         <StatusBadge
           status={facts.status}

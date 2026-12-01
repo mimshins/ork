@@ -87,8 +87,12 @@ choice. Those the gaps review carried are open work in the
 - **L70 · The UI has not met a real screen reader or touch screen.** Names,
   roles and live regions are checked in the browser's accessibility tree, with
   axe, and by watching the region's text; touch and pinch are tested as events;
-  forced colors only under Chrome's emulation; a desktop notification firing and
-  being clicked has not been seen. ([panels](./panels.md))
+  forced colors only under Chrome's emulation (which flips the media query, not
+  the colors); a desktop notification firing and being clicked has not been
+  seen. axe ran in Chromium on 2026-12-01 over the Builder with a refused field
+  and over the Usage panel's stale plan-limit line, in both colour schemes, with
+  no violation once the node card's name contained its visible text.
+  ([panels](./panels.md))
 - **L165 · The inline-command check reads only literal words.** It fails on a
   backticked command in the UI's strings and templates and on one opening a
   `<code>` element, but a run whose command is all interpolated

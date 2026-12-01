@@ -4,6 +4,11 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **A node card's accessible name now contains the text it shows.** axe, run in
+  Chromium over the Builder, flagged the card (`a, 1 error, worker` against the
+  visible "a" and "1 error") as a WCAG 2.5.3 mismatch for speech-input users;
+  the card now has a space between its parts, which closes it.
+
 - **The Builder shows a problem with a key it has no field for, and keeps the
   focus when you remove a row.** A node with `output: {bogus: 1}` listed the
   problem only under "Fix these before saving"; it now also shows in the node's
