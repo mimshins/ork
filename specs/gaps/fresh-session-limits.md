@@ -60,3 +60,18 @@ checked:
   with a `parent_tool_use_id` and no assistant line of the sub-agent at all. One
   tiny sub-agent each; a longer one that calls tools, or a Claude Code build
   that streams a sub-agent's turns, was not tried.
+- **L580 · The fresh-session A/B was stopped, and `never` stays the default.**
+  On 2026-12-01 the `follow-ups` task (the base's own `build` workflow, one run
+  per arm, a $50 cap) was started and stopped after one and a half runs. The
+  `never` run took 111 minutes and $33.83 and ended `failed` at `publish`: its
+  `decide` gate was answered "main" by a second `ork decide` session, and the
+  clone had no remote. Its builders' contexts passed 100,000 tokens in 22
+  sessions, so the rule had many would-fires. The `on` run fired at once (the
+  engine, `starts a fresh session: context 173925 tokens over 100000`, the form
+  [the guide](../../docs/guides/fresh-builder-sessions.md) shows) and was
+  stopped at 38 minutes and $16.18, so the two arms were never compared at an
+  end. The task is a 137-file change that costs about two hours however it is
+  run, which is too long and too dear for a measure that needs several pairs.
+  The runs' summaries are in `ork-benchmarks/fresh-followups-*`, not published.
+  A smaller task that still has a builder take several tasks, or the A/B inside
+  real builds, would measure it.
