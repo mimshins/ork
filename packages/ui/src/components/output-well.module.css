@@ -1,7 +1,8 @@
 /**
  * @file A program's output in a sunken well: monospace, wrapped, scrolling
  *   inside a height that is a share of the window, so what is around it stays
- *   on screen. Its edge is the strong border, 3:1 on any surface, since the
+ *   on screen. At its end the wheel goes on to the panel around it
+ *   (`overscroll-behavior: auto`), which contains it. Its edge is the strong border, 3:1 on any surface, since the
  *   sunken fill alone barely differs from a light dialog's (WCAG 1.4.11).
  */
 
@@ -31,7 +32,7 @@
   max-height: var(--output-well-max-height);
   min-height: var(--output-well-min-height);
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   position: relative;
   overflow-wrap: anywhere;
   padding: var(--output-well-padding);

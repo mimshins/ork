@@ -14,7 +14,7 @@ where it applies; this register is the list to decide from.
 - A **chore** is upkeep on the repository rather than on Ork.
 
 Add an entry in the change that finds it, and remove it in the change that
-closes it. Ids are never reused: the next limit is L577, and the next chore is
+closes it. Ids are never reused: the next limit is L580, and the next chore is
 C19 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
 can each take the next one; `tools/decisions/renumber.ts` moves the ids a change
 adds that a fetched ref already has before the change is rebased). At a review,
@@ -293,19 +293,6 @@ them are L464 to L482, L497 to L502, L534 to L539 and L560 to L563, in
   `omp` among its drivers (as L454 for `codex`). Dropping the built-ins'
   `maxTurns` for the token caps, or not offering a driver the built-ins refuse,
   would close both.
-
-Found deciding on a memory unit (2026-11-20) and measured on 2026-11-30:
-
-- **G50 · Proposed lessons.** A node would propose a short project fact in its
-  report, with the files it rests on; the maintainer would accept it like a
-  follow-up; it would join the workflow's lessons, scoped to the role, and be
-  dropped when those files change. None of this is built: a lesson comes only
-  from an accepted feedback item, is scoped to a workflow with no role or file
-  link, and a workflow's lessons share a cap of 1,500 tokens. Looking up again
-  what an earlier run of the same role had found took 0.5% of measured cost
-  (upper bound 1.5%), under the bar fixed before measuring, so the
-  recommendation is **don't build**
-  ([the numbers, the bar and the method's limits](./gaps/rediscovery.md)).
 
 ## Limits
 

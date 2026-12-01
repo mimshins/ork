@@ -17,6 +17,16 @@ import { sourceFiles, SRC } from "./tokens.ts";
 
 const SCROLLS = /^(?:auto|scroll)$/u;
 
+/**
+ * Wells that sit inside a panel's or a dialog's scroll area: at their end the
+ * wheel must reach that area, not stop on the well, so they chain on and the
+ * area around them contains it.
+ */
+const NESTED = new Set([
+  "components/output-well.module.css .well",
+  "components/text-well.module.css .well",
+]);
+
 /** `overflow` or `overflow-y`, the properties that make a vertical scroll. */
 const OVERFLOW = /^overflow(?:-y)?$/u;
 
@@ -53,12 +63,14 @@ const scrollAreas = (): { area: string; lacks: string[] }[] =>
           const names = new Set(rule.declarations.map(([name]) => name));
           const contained = rule.declarations.some(
             ([name, value]) =>
-              name === "overscroll-behavior" && value === "contain",
+              name === "overscroll-behavior" &&
+              value ===
+                (NESTED.has(`${file} ${rule.selector}`) ? "auto" : "contain"),
           );
           return {
             area: `${file} ${rule.selector}`,
             lacks: [
-              ...(contained ? [] : ["overscroll-behavior: contain"]),
+              ...(contained ? [] : ["overscroll-behavior"]),
               ...(names.has("position") ? [] : ["position"]),
             ],
           };

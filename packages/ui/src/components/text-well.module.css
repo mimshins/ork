@@ -1,6 +1,7 @@
 /**
  * @file The text well's look: a sunken, wrapped block of monospace that
- *   scrolls past its height, with an edge where more contrast is asked for
+ *   scrolls past its height and hands the wheel on to the panel around it at its
+ *   end (`overscroll-behavior: auto`; the panel contains it), with an edge where more contrast is asked for
  *   and in forced colors.
  */
 
@@ -30,7 +31,7 @@
   min-height: var(--text-well-min-height);
   overflow-wrap: anywhere;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   position: relative;
   padding: var(--text-well-padding);
   white-space: pre-wrap;

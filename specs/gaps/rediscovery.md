@@ -5,7 +5,8 @@ _Part of [Known gaps and limits](../gaps.md)._
 The numbers behind "Proposed lessons" in [the register](../gaps.md#gaps).
 Rediscovery is a lookup that an earlier run of the same role had already made.
 On 2026-11-20 the maintainer decided to add no memory unit yet, and to measure
-first.
+first. On 2026-12-01 the maintainer decided, on the numbers below, not to build
+proposed lessons, and G50 was closed.
 
 ## Proposed lessons, and what exists today
 
