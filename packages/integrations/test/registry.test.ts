@@ -316,18 +316,11 @@ const appServerCheck = (
   return driver.doctor(exec, {});
 };
 
-/** `codex-app-server` as `ork run --allow-unproven codex-app-server` sees it. */
-const allowedAppServer = (): AgentDriver => {
-  const allowed = AGENT_DRIVERS[4].asProven?.();
-  if (allowed === undefined) throw new Error("no proven copy");
-  return allowed;
-};
-
 describe("the codex-app-server driver", () => {
-  it("is the fifth, not yet proven, and declares what it does itself", () => {
+  it("is the fifth, proven on its gate run, and declares what it does itself", () => {
     const driver = AGENT_DRIVERS[4];
     expect(driver.id).toBe("codex-app-server");
-    expect([driver.proven, driver.onePerCheckout]).toEqual([false, false]);
+    expect([driver.proven, driver.onePerCheckout]).toEqual([true, false]);
     expect(driver.capabilities).toEqual({
       questions: true,
       permissionPrompt: true,
@@ -341,14 +334,14 @@ describe("the codex-app-server driver", () => {
     });
   });
 
-  it("is skipped with no hint when codex is missing, while unproven", async () => {
+  it("is skipped, saying how to install it, when codex is missing", async () => {
     const found = await appServerCheck(null, true);
     expect(found).toMatchObject({
       name: "codex (codex-app-server driver)",
       status: "skip",
+      hint: "Install codex to use the codex-app-server driver.",
     });
     expect(found.detail).toContain("codex CLI not found");
-    expect(found.hint).toBeUndefined();
   });
 
   it("warns about a codex older than the minimum", async () => {
@@ -358,35 +351,17 @@ describe("the codex-app-server driver", () => {
     });
   });
 
-  it("is skipped, never ok, when logged in but unproven", async () => {
-    const found = await appServerCheck("codex-cli 0.169.0\n", true);
-    expect(found.status).toBe("skip");
-    expect(found.detail).toContain("codex-cli 0.169.0, logged in, unproven");
+  it("is ok when logged in", async () => {
+    expect(await appServerCheck("codex-cli 0.169.0\n", true)).toMatchObject({
+      status: "ok",
+      detail: "codex-cli 0.169.0, logged in",
+    });
   });
 
-  it("is skipped when logged out, saying how to sign in", async () => {
-    const found = await appServerCheck("codex-cli 0.169.0\n", false);
-    expect(found.status).toBe("skip");
-    expect(found.detail).toContain("sign in with `codex login`");
-  });
-
-  it("checks as a proven driver once allowed, as for a gate run", async () => {
-    const allowed = allowedAppServer();
-    expect([allowed.id, allowed.proven]).toEqual(["codex-app-server", true]);
-    expect(allowed.asProven).toBeUndefined();
-    expect(allowed.capabilities).toEqual(AGENT_DRIVERS[4].capabilities);
-    expect(
-      await appServerCheck("codex-cli 0.169.0\n", true, allowed),
-    ).toMatchObject({ status: "ok", detail: "codex-cli 0.169.0, logged in" });
-    expect(
-      await appServerCheck("codex-cli 0.169.0\n", false, allowed),
-    ).toMatchObject({ status: "warn", hint: "Sign in with `codex login`." });
-    expect(
-      await appServerCheck("codex-cli 0.168.9\n", true, allowed),
-    ).toMatchObject({ status: "warn" });
-    expect(await appServerCheck(null, true, allowed)).toMatchObject({
-      status: "skip",
-      hint: "Install codex to use the codex-app-server driver.",
+  it("warns, saying how to sign in, when logged out", async () => {
+    expect(await appServerCheck("codex-cli 0.169.0\n", false)).toMatchObject({
+      status: "warn",
+      hint: "Sign in with `codex login`.",
     });
   });
 

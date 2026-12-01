@@ -4,6 +4,16 @@ _Part of [What's new](../whats-new.md)._
 
 What lands on `main` is listed here until it ships.
 
+- **The `codex-app-server` driver is proven.** A short capped run on a real
+  `codex` 0.169.0 (commands, an approval, the `report` tool) passed, so
+  `ork validate` and `ork run` accept a node on it and `ork doctor` shows it
+  `ok` when `codex` is signed in; it is still never chosen over the other
+  drivers on its own. A refused call, a pause, a steer, an interrupt and a
+  resume were not seen in that run
+  ([Codex app-server](../guides/drivers/codex-app-server.md)). Upgrade:
+  `--allow-unproven codex-app-server` now only prints a note; no shipped driver
+  is unproven.
+
 - **A node card's accessible name now contains the text it shows.** axe, run in
   Chromium over the Builder, flagged the card (`a, 1 error, worker` against the
   visible "a" and "1 error") as a WCAG 2.5.3 mismatch for speech-input users;

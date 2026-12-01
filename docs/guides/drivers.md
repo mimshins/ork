@@ -11,7 +11,7 @@ names one by its id.
 | `open-code`        | your own `opencode`                   | Proven on a real session                    |
 | `command-code`     | your own `cmd`                        | Proven on a real session                    |
 | `codex`            | your own `codex`                      | Proven on a real session                    |
-| `codex-app-server` | your own `codex` (`codex app-server`) | Built, not yet proven: a run refuses it     |
+| `codex-app-server` | your own `codex` (`codex app-server`) | Proven on a real session                    |
 | `omp`              | your own `omp`                        | Proven on a real session                    |
 
 Each driver passes Ork's tests against a stand-in for its tool, and a proven one
@@ -101,8 +101,7 @@ A node asks for something its driver does not do. Each refusal names both:
 - An `agent.subagent` under a leader whose driver does not run subagents.
 - A `deny` on a `Read`, `Glob` or `Grep` path, on `codex` or `codex-app-server`:
   Codex has no read tool to gate, so the deny could not hold.
-- A driver that is not yet proven (`codex-app-server`, today). For a gate run
-  only,
+- A driver that is not yet proven (none today). For a gate run only,
   [`--allow-unproven <id>`](./drivers/gate-run.md#allowing-an-unproven-driver)
   allows one.
 

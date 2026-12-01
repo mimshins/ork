@@ -236,8 +236,8 @@ mid-turn, no approval through Ork) was closed by the
 still takes no message mid-turn and asks no approval, by design, since it runs
 `codex exec` per leg (`midTurnMessages: false`, no `permissionPrompt`), while
 `codex-app-server` takes a message before the turn ends and asks Ork about each
-command and file change. The new driver is unproven, so what it leaves is in
-[its limits](./gaps/codex-app-server-limits.md) (L548 to L559).
+command and file change. The driver is proven on one short gate run, so what it
+leaves is in [its limits](./gaps/codex-app-server-limits.md) (L548 to L559).
 
 - **G40 · Pause and `heavy` do not reach a Codex call, and stop lands late on
   `codex`.** Ork's hook decides locally and does not hold a call (holding from a

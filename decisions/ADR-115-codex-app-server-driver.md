@@ -6,6 +6,7 @@
 - **RFC:** [RFC-027](../rfcs/archived/RFC-027-long-lived-protocol-drivers.md)
   (Accepted, option A; closed by this build)
 - **Amends:** [ADR-108](./ADR-108-duplex-session-client.md)
+- **Amended by:** [ADR-117](./ADR-117-codex-app-server-proven.md) (proven)
 
 ## Context
 

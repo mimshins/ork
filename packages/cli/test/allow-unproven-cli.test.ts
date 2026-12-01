@@ -1,10 +1,10 @@
 /**
  * @file Tests for `--allow-unproven` through the `ork` command itself: `ork
- *   validate`, `ork run` and `ork run --node` on a node that names the unproven
- *   `codex-app-server` driver. The flag says its warning and lifts the proven
- *   refusal; without it the refusal stands. `codex` is a fake on `PATH` (signed
- *   in; its session ends at once), every other agent CLI is missing, and HOME
- *   is a new folder, so no real tool or account is reached.
+ *   validate` on a node that names the `codex-app-server` driver, proven since
+ *   its gate run: the flag only notes that it changes nothing. `codex` is a
+ *   fake on `PATH` (signed in; its session ends at once), every other agent CLI
+ *   is missing, and HOME is a new folder, so no real tool or account is
+ *   reached.
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
@@ -18,8 +18,6 @@ import { pathWithoutDrivers } from "./fixtures/drivers.ts";
 
 const BIN = path.resolve(import.meta.dirname, "../src/bin.ts");
 const GATE = "codex-app-server";
-const WARNING = `Warning: --allow-unproven ${GATE}: Ork has not proven this driver on a real session.`;
-const REFUSAL = `runs on driver \`${GATE}\`, which is not yet proven on a real session`;
 
 /** A `PATH` folder whose `codex` is signed in and ends any session at once. */
 const fakeCodex = (): string => {
@@ -81,48 +79,17 @@ const ork = (args: string[]) => {
 };
 
 describe("ork validate --allow-unproven", CASE, () => {
-  it("refuses the node without the flag", () => {
+  it("accepts the node without the flag, as every driver is proven", () => {
     const done = ork(["validate", "w.ork.yaml"]);
-    expect(done.all).toContain(REFUSAL);
-    expect(done.status).toBe(1);
-  });
-
-  it("warns, and lifts the refusal, with it", () => {
-    const done = ork(["validate", "w.ork.yaml", "--allow-unproven", GATE]);
-    expect(done.stderr).toContain(WARNING);
-    expect(done.all).not.toContain(REFUSAL);
+    expect(done.all).not.toContain("not yet proven");
     expect(done.status).toBe(0);
   });
-});
 
-describe("ork run --allow-unproven", CASE, () => {
-  it("refuses the node without the flag", () => {
-    expect(ork(["run", "w.ork.yaml"]).all).toContain(REFUSAL);
-  });
-
-  it("warns, starts the run, and names the driver on its first line", () => {
-    const done = ork(["run", "w.ork.yaml", "--allow-unproven", GATE]);
-    expect(done.stderr).toContain(WARNING);
-    expect(done.all).not.toContain(REFUSAL);
-    expect(done.stdout).toContain(`unproven: ${GATE}`);
-  });
-
-  it("does the same for one node with --node", () => {
-    const done = ork([
-      "run",
-      "w.ork.yaml",
-      "--node",
-      "build",
-      "--allow-unproven",
-      GATE,
-    ]);
-    expect(done.stderr).toContain(WARNING);
-    expect(done.all).not.toContain(REFUSAL);
-  });
-
-  it("refuses the node alone without the flag", () => {
-    expect(ork(["run", "w.ork.yaml", "--node", "build"]).all).toContain(
-      REFUSAL,
+  it("only notes that the flag changes nothing for a proven driver", () => {
+    const done = ork(["validate", "w.ork.yaml", "--allow-unproven", GATE]);
+    expect(done.stderr).toContain(
+      `Note: --allow-unproven ${GATE}: ${GATE} is proven, so the flag changes nothing.`,
     );
+    expect(done.status).toBe(0);
   });
 });

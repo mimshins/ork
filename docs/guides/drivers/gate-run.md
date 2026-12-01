@@ -14,18 +14,21 @@ it is on. You don't need them for ordinary work.
 
 ## Allowing an unproven driver
 
-Ork refuses a driver that is not yet proven. To use one for a single gate run:
+Ork refuses a driver that is not yet proven. Every driver Ork ships is proven
+today (`codex-app-server` was the last, on 2026-12-01), so this is for a driver
+added later; for a proven one the flag only notes that it changes nothing. To
+use an unproven one for a single gate run:
 
 ```sh
-ork validate review --allow-unproven codex-app-server
-ork run review --driver codex-app-server --allow-unproven codex-app-server
+ork validate review --allow-unproven <driver>
+ork run review --driver <driver> --allow-unproven <driver>
 ```
 
 **Ork has not proven that driver on a real session. Its tool rules, pauses,
 budgets and output reading may not hold.** Use the flag only for a gate run, in
 a project where that risk is acceptable. Ork prints this warning every time the
-run starts or resumes, and the run's first line ends
-`· unproven: codex-app-server`. It does not ask you to confirm.
+run starts or resumes, and the run's first line ends `· unproven: <driver>`. It
+does not ask you to confirm.
 
 - The flag lifts only the "not yet proven" refusal, for one driver. A tool that
   is missing, too old or signed out still stops `--driver`, and everything else

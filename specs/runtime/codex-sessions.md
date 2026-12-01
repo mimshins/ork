@@ -7,7 +7,7 @@ _Part of [The `codex` driver](./codex.md)._
 One `codex exec --json` process per leg, in the node's worktree: the session
 runner sets the spawn's folder and `PWD`, and Codex works in its own folder. The
 brief is the message argument (with a leading space when it starts with `-`).
-Codex takes nothing mid-turn here (the unproven
+Codex takes nothing mid-turn here (the
 [`codex-app-server`](./codex-app-server.md) does), so a message sent during a
 leg waits for its end: the next leg is `exec resume <id> <message>`. A fork is
 `exec fork <id> <message>`, and the new `thread.started` line gives its id. A

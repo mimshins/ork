@@ -140,14 +140,12 @@ describe("ork validate on the omp driver", () => {
     expect(found).toEqual([]);
   });
 
-  it("refuses a codex-app-server node while that driver is not yet proven", async () => {
+  it("accepts a codex-app-server node on the real descriptor, proven on the gate run", async () => {
     const found = await driverDiagnostics(
       workflowOf(yamlOf("    model: codex-app-server.gpt-5.5-codex\n")),
       { drivers: AGENT_DRIVERS, checks: unasked },
     );
-    expect(found.map(d => d.message)).toEqual([
-      "node `build` runs on driver `codex-app-server`, which is not yet proven on a real session",
-    ]);
+    expect(found).toEqual([]);
   });
 
   it.each([

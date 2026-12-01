@@ -2,8 +2,9 @@
 
 _Part of [Runtime: the agent drivers](../runtime.md)._
 
-Status: **Built and unproven**: the `codex-app-server` descriptor
-(`proven: false`), the adapter
+Status: **Built, proven on one short gate run** (2026-12-01, codex-cli 0.169.0,
+[ADR-117](../../decisions/ADR-117-codex-app-server-proven.md)): the
+`codex-app-server` descriptor (`proven: true`), the adapter
 ([codex-app-server.ts](../../packages/runtime/src/adapters/codex-app-server.ts)),
 its codec ([codex-rpc.ts](../../packages/runtime/src/adapters/codex-rpc.ts)) and
 the approvals, hook fence and usage it reads
@@ -11,14 +12,12 @@ the approvals, hook fence and usage it reads
 are built and tested on a fake `codex app-server`
 ([tests](../../packages/runtime/test/fake-codex-app-server.test.ts)) and on
 recorded frames ([codec tests](../../packages/runtime/test/codex-rpc.test.ts)).
-No model was called while it was built: every name comes from
-`codex app-server generate-json-schema` of codex-cli 0.169.0, read as data, so
-every shape is unmeasured ([limits](../gaps/codex-app-server-limits.md)). Until
-a capped gate run passes, `ork validate` and `ork run` refuse the driver by name
-and `ork doctor` shows it `skip`, as it did for `omp` before its gate run
-([drivers](./which-driver.md#the-ready-driver)). That gate run needs no patched
-Ork: `ork run --allow-unproven codex-app-server` allows the driver for one run,
-and `ORK_FRAME_LOG=<folder>` records the real frames
+Every name came from `codex app-server generate-json-schema` of codex-cli
+0.169.0; the gate run measured the handshake, `thread/start`, `turn/start`,
+command and MCP-call items, the hook-then-approval order and the `report` tool,
+and most of the rest is still unmeasured
+([limits](../gaps/codex-app-server-limits.md), L578). `ork doctor` shows it like
+any proven driver, and `ORK_FRAME_LOG=<folder>` records the real frames
 ([the frame log](./duplex-client.md#the-frame-log)).
 
 Why: [ADR-115](../../decisions/ADR-115-codex-app-server-driver.md) (this

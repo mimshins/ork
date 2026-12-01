@@ -219,15 +219,14 @@ export const codex = installedCli("codex", "codex", "codex login", {
 });
 
 // RFC-027, option A: `codex app-server` (JSON-RPC over stdio) beside `codex
-// exec`, under its own id. Not yet proven: no run takes it until a capped gate
-// run passes.
+// exec`, under its own id. Proven by a capped gate run on 2026-12-01 (ADR-117).
 export const codexAppServer = installedCli(
   "codex-app-server",
   "codex",
   "codex login",
   {
     label: "the `codex app-server` of OpenAI's `codex` CLI",
-    proven: false,
+    proven: true,
     onePerCheckout: false,
     min: {
       version: MIN_CODEX_VERSION,

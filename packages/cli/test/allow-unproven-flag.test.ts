@@ -23,14 +23,6 @@ const said = () => {
 };
 
 describe("the --allow-unproven value", () => {
-  it("takes an unproven driver and says the warning", () => {
-    const err = said();
-    expect(unprovenFlag(GATE, err.say)).toBe(GATE);
-    expect(err.lines).toEqual([
-      `Warning: --allow-unproven ${GATE}: Ork has not proven this driver on a real session. Its tool rules, pauses, budgets and output reading may not hold. Use it only for a gate run.`,
-    ]);
-  });
-
   it("turns an unknown id away, listing the drivers", () => {
     const err = said();
     expect(unprovenFlag("nope", err.say)).toBeNull();
@@ -62,11 +54,11 @@ describe("the --allow-unproven value", () => {
     expect(err.lines[0]).toContain("use `claude-code`");
   });
 
-  it("gives both drivers to ork run", () => {
+  it("gives only --driver to ork run when the other is proven", () => {
     const err = said();
     expect(
       runDriverFlags({ driver: GATE, "allow-unproven": GATE }, err.say),
-    ).toEqual({ driver: GATE, allowed: GATE });
+    ).toEqual({ driver: GATE });
   });
 });
 

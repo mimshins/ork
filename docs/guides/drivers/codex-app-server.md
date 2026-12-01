@@ -7,21 +7,22 @@ The `codex-app-server` driver runs your own `codex`
 as `codex app-server`, headless: one long-lived process for each stretch of a
 session, in the node's folder, which Ork talks to in both directions over
 JSON-RPC. It is the second way Ork drives Codex: [`codex`](./codex.md) runs one
-`codex exec` for each stretch and is proven, this one is **built and not yet
-proven**. No real session has run through it, so `ork validate` and `ork run`
-**refuse** a node on it
-(`node … runs on driver codex-app-server, which is not yet proven on a real session`)
-and `ork doctor` shows it as `skip` even when `codex` is installed and signed
-in. A capped run on the maintainer's account will lift that; until then this
-page says what the driver is built to do. The Codex protocol it speaks is marked
-experimental by OpenAI, and every shape Ork reads comes from the schema Codex
-generates, not from a run.
+`codex exec` for each stretch, this one keeps one process. It is **proven on a
+short gate run** (2026-12-01, codex-cli 0.169.0, a ChatGPT account): the
+handshake, commands, approvals, the hook that runs before a call, and the
+`report` tool all worked on a real session. The run was small, so a refused
+call, a pause, a steer, an interrupt, a resume, a sub-agent run and a budget
+stop were not seen on it
+([limits](../../../specs/gaps/codex-app-server-limits.md)). The Codex protocol
+it speaks is marked experimental by OpenAI and can change between Codex
+versions.
 
-To do that run yourself,
-[`--allow-unproven codex-app-server`](./gate-run.md#allowing-an-unproven-driver)
-allows the driver for one run, and
-[`ORK_FRAME_LOG`](./gate-run.md#logging-the-frames) records the frames Codex
-really sends. Read the warnings there first.
+A brief that says only "report pass" may make the model print the report as text
+and end without handing it in; the node then fails with "ended without handing
+in a report". Ork's own workflows tell the model to call `report`.
+
+To record the frames Codex sends, set
+[`ORK_FRAME_LOG`](./gate-run.md#logging-the-frames).
 
 ## Setting it up
 

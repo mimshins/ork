@@ -187,10 +187,10 @@ describe("what a node needs of its driver", () => {
     ]);
   });
 
-  it("refuses a codex-app-server node while the real descriptor is unproven", () => {
-    expect(messages(workflowOf(BARE), realDriver("codex-app-server"))).toEqual([
-      "node `build` runs on driver `codex-app-server`, which is not yet proven on a real session",
-    ]);
+  it("accepts a plain codex-app-server node on the real descriptor, proven on the gate run", () => {
+    expect(messages(workflowOf(BARE), realDriver("codex-app-server"))).toEqual(
+      [],
+    );
   });
 
   it("accepts a plain omp node on the real descriptor, proven on the gate run", () => {

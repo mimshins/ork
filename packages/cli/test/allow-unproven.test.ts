@@ -111,11 +111,10 @@ describe("ork validate --allow-unproven", () => {
 });
 
 describe("--driver's readiness with --allow-unproven", () => {
-  it("passes a signed-in tool only with the allowance", async () => {
+  it("passes a signed-in tool with the allowance, and without it once proven", async () => {
     vi.stubEnv("PATH", fakeCodex(true));
     expect(await overrideRefusal(GATE, real.checks, GATE)).toEqual([]);
-    const refused = await overrideRefusal(GATE, real.checks);
-    expect(refused[0]).toContain(`--driver ${GATE}: ${GATE} isn't ready here`);
+    expect(await overrideRefusal(GATE, real.checks)).toEqual([]);
   });
 
   it("still stops on a signed-out or missing tool", async () => {
@@ -207,9 +206,9 @@ describe("ork run --allow-unproven", () => {
     ]);
   });
 
-  it("refuses that item without it", async () => {
+  it("starts that item without it once the real driver is proven", async () => {
     const done = await start(ITEM);
-    expect(done.started).toEqual([]);
+    expect(done.started).toEqual([GATE]);
     expect(settingsOf(done.store)?.allowUnproven).toBeUndefined();
   });
 

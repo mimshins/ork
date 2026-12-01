@@ -107,11 +107,10 @@ tool gets the model without it. A plain model (`deepseek/x`) names no driver.
   a doctor check of `skip`, never `ok`, whatever is installed; with
   `--driver <id>` the run stops as above, and a node or model prefix naming it
   is refused by `ork validate` and `ork run` ("not yet proven on a real
-  session"), unless the run allows it (below). `codex-app-server` is the driver
-  not yet proven (its gate run is pending,
-  [`codex-app-server`](./codex-app-server.md)), so the doctor skips it and a run
-  refuses it by name, whatever is installed. The others are proven; `codex` was,
-  on its gate run (2026-11-18,
+  session"), unless the run allows it (below). No shipped driver is unproven
+  now: `codex-app-server` was proven on 2026-12-01
+  ([`codex-app-server`](./codex-app-server.md)). The others are proven; `codex`
+  was, on its gate run (2026-11-18,
   [the page](./codex-measured.md#measured-on-the-gate-run)), and `omp` on its
   own (2026-11-21, [the page](./omp-gate.md)). `codex` comes after the first
   three in registry order, so a signed-in `codex` is taken only when no other

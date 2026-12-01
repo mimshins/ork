@@ -11,9 +11,9 @@ quality gates, a human in the loop, and full observability.
 
 **Agent drivers.** An agent node runs a session of the user's own coding-agent
 CLI through a driver: `claude-code`, `open-code` (OpenCode), `command-code`
-(Command Code), `codex` (Codex) and `omp` (oh-my-pi) are proven on real
-sessions; `codex-app-server` is built and not yet proven, so a node on it is
-refused until a gate run passes, except in a run started with
+(Command Code), `codex` (Codex), `codex-app-server` and `omp` (oh-my-pi) are
+proven on real sessions; a driver not yet proven is refused until a gate run
+passes, except in a run started with
 [`--allow-unproven`](../docs/guides/drivers/gate-run.md#allowing-an-unproven-driver)
 ([Runtime](./runtime.md)).
 

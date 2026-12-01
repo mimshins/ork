@@ -9,9 +9,11 @@ The gaps found with them are G39 (closed by this driver) and G40 in
 Found building [the `codex-app-server` driver](../runtime/codex-app-server.md)
 ([RFC-027](../../rfcs/archived/RFC-027-long-lived-protocol-drivers.md), the
 `codex app-server` codec on [the two-way client](../runtime/duplex-client.md)).
-The driver ships `proven: false`: no model was called while it was built, and
-the protocol is experimental, so what only a real session can measure is listed
-here as unmeasured. What was left simpler, or could not be checked:
+The driver shipped `proven: false`, with no model called while it was built; one
+short gate run on 2026-12-01 set it proven (L578,
+[ADR-117](../../decisions/ADR-117-codex-app-server-proven.md)). The protocol is
+experimental, so what only a real session can measure is listed here as
+unmeasured. What was left simpler, or could not be checked:
 
 - **L548 · The wire is read from the schema, not from a run.** Every method and
   field name comes from `codex app-server generate-json-schema` of codex-cli
