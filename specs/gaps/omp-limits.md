@@ -185,19 +185,24 @@ too. What was left simpler, or could not be checked:
   run sent 166 `message_update` frames, which Ork reads and drops;
   `set_event_filter` is not used. Neither is optimized.
 - **L502 · An approval is paired with its call by order.** The `select`'s title
-  names the tool (measured on the gate run) but not its arguments, so the codec
-  pairs it first in, first out: it keeps the calls that started and are not yet
-  paired, a `select` takes the oldest, and a `tool_execution_end` drops its
-  call. A call the approval map decides up front (no `select`) still sits ahead
-  of an asking call until its end frame, so if `omp` starts such a call and an
-  asking one before either ends, a person is shown the wrong tool or arguments.
-  It cannot allow a tool the overlay lists as denied; a `select` with no call to
-  pair is cancelled, and one that offers no `Approve` and `Deny` is cancelled
-  without taking a call. Seen on the fake `omp` while building `ORK_OMP_ASK`: a
-  call the guard refused earlier in the same message is still unended, so the
-  next `select` shows that call's arguments to the approver (the guard had
-  already refused it). A gate run measuring approvals may see this. The gate run
-  asked two calls in turn, never two at once, and the pairing held.
+  names the tool and, on omp 19.4.0 (2026-12-01), the call's `Command:` line for
+  `bash`, but Ork does not read it, so the codec pairs it first in, first out:
+  it keeps the calls that started and are not yet paired, a `select` takes the
+  oldest, and a `tool_execution_end` drops its call. A call the approval map
+  decides up front (no `select`) still sits ahead of an asking call until its
+  end frame, so if `omp` starts such a call and an asking one before either
+  ends, a person is shown the wrong tool or arguments. It cannot allow a tool
+  the overlay lists as denied; a `select` with no call to pair is cancelled, and
+  one that offers no `Approve` and `Deny` is cancelled without taking a call.
+  Seen on the fake `omp` while building `ORK_OMP_ASK`: a call the guard refused
+  earlier in the same message is still unended, so the next `select` shows that
+  call's arguments to the approver (the guard had already refused it). A gate
+  run measuring approvals may see this. The first gate run asked two calls in
+  turn, never two at once, and the pairing held. A second, on 2026-12-01 with
+  `ORK_OMP_ASK=bash`, made two `bash` calls in one message: both questions were
+  open together, each decision's context named its own command, and answering
+  Deny then Allow gave the model a denied first call and a printed second one. A
+  call the guard had refused before an asking one, the case above, was not seen.
 - **L534 · A host tool call has no timeout of Ork's own.** The runner waits for
   an Ork tool as long as it runs (`delegate` and `ask_user` can wait for hours),
   and writes its `host_tool_result` when it ends. On the gate run `omp` held an
@@ -266,3 +271,10 @@ too. What was left simpler, or could not be checked:
   it never took. `codex-app-server` does not say it, and what it does with a
   message written just before an `abort` is not measured, so nothing is sent
   again for it: a second one might repeat what it already did.
+- **L579 · The model does not read the pause text.** On omp 19.4.0 a run left
+  paused past the hold window (about nine minutes) had its turn aborted: the
+  call's result in the frame log was "Tool was not executed because the run was
+  aborted: Interrupted by user.", not `OMP_PAUSED`, and no model message
+  followed. `ork continue` then ran all three calls and reported. The neutral
+  text is read only if `omp` shows a guard's answer before the abort lands,
+  which was not seen.

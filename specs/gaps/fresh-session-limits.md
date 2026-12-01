@@ -48,8 +48,15 @@ checked:
   a would-fire and the other a fire
   ([fresh sessions in a benchmark](../../benchmarks/method.md#fresh-sessions)),
   judged by the bar in ADR-103's Consequences.
-- **L462 · A sub-agent's requests may make the figure read low.** `claude-code`
-  skips messages with a `parent_tool_use_id`, but whether `open-code`'s
-  `step_finish` and `command-code`'s `model_request_end` include a sub-agent's
-  own requests was not verified; if they do, the last one can be a small prompt
-  and the rule fires late.
+- **L462 · A sub-agent's requests do not reach the figure, as far as one run of
+  each showed.** On 2026-12-01 a real `opencode run --format json` (v2.3.2) and
+  a real `cmd -p --output-format json` (1.91.0) each started one sub-agent.
+  Neither stream held the sub-agent's own requests: OpenCode's had the parent's
+  three `step_finish` lines under one session id, Command Code's had the
+  parent's two `model_request_end` frames and a `subagent_stop` with a token
+  total. So neither needs a filter
+  (`packages/runtime/test/fixtures/opencode-subagent.jsonl` is the OpenCode
+  stream). For `claude-code`, `claude -p` showed the sub-agent's prompt line
+  with a `parent_tool_use_id` and no assistant line of the sub-agent at all. One
+  tiny sub-agent each; a longer one that calls tools, or a Claude Code build
+  that streams a sub-agent's turns, was not tried.

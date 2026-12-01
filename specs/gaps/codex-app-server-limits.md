@@ -85,3 +85,18 @@ here as unmeasured. What was left simpler, or could not be checked:
   counted. If Codex runs `PreToolUse` only after an approval, a node whose every
   call is declined is not checked by the canary (it fails closed: nothing ran).
   The hook-versus-approval order is unmeasured; the gate run confirms it.
+- **L578 · One gate run was made; the driver stays unproven.** On 2026-12-01,
+  with `--allow-unproven` and `ORK_FRAME_LOG`, three one-node runs on codex
+  0.169.0 (`ork/0.169.0`, ChatGPT plan) read the shapes the codec already
+  expects: the handshake, `thread/start`, `turn/start`, `item/started` and
+  `item/completed` for `commandExecution` and `mcpToolCall`, and the `report`
+  tool. In a run that wrote outside the folder, the order was `hook/started`,
+  `hook/completed`, `item/started`, `item/commandExecution/requestApproval`, the
+  answer `{"decision":"accept"}`, `item/completed`; the decision card read
+  "Allow Bash?" and the file was written. Two shell calls in one message ran
+  together without a question. Not seen: a refused call, a pause, a steer, an
+  interrupt, a resume, a delegate, a budget stop, a file-change ask, and a model
+  that ends without the `report` tool: a run whose brief said "report pass"
+  printed the JSON as text and failed "ended without handing in a report", while
+  the same run told to call the tool passed. So the shapes above are measured,
+  the rest of L548 to L559 is not.
