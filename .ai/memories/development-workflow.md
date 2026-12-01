@@ -29,6 +29,12 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
 
 ## Traps
 
+- A test file is not always named after the module it covers: `readEnv`
+  (`packages/core/src/project/environ.ts`) is tested in
+  `packages/core/test/scrub.test.ts`. Before calling a function untested, search
+  for its name across all of that package's test files.
+- In tests, `Object.create(null)` is typed `any`, so using it directly can trip
+  the `no-unsafe-assignment` and `no-unsafe-type-assertion` lint rules.
 - Stored sessions and usage rows can carry the retired driver ids `cli` and
   `sdk`, read as `claude-code` and never rewritten
   ([ADR-076](../../decisions/ADR-076-cli-drivers-only.md)). A loader of the
