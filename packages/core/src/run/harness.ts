@@ -21,11 +21,11 @@ export type HarnessOptions = {
 };
 
 const CLAIMS_LINE =
-  "- Other nodes may change this project at the same time. Before you edit a file or folder, `claim` it (a path from the project root); if someone holds it, work on something else or ask them. `release` what you are done with; Ork releases the rest when you finish.";
+  '- Other nodes may change this project at the same time. Before you edit a file or folder, `claim` it (a path from the project root); if someone holds it, work on something else or ask them. `release` what you are done with; Ork releases the rest when you finish. Example: `claim {"resource":"packages/core/src"}` (`resource` is required).';
 
 // The tool lives in the runtime package, which core must not import: named by string.
 const EXTRACT_LINE =
-  "- Read part of a file, search, or see a git diff, show or log through `extract` instead of `cat`, `sed`, `grep`, `rg`, `git` or a whole-file Read: only what you keep enters the conversation, and every later turn rereads it. For several files or searches, make several `extract` calls in one turn, not one chained shell command. Read a whole file only to edit it.";
+  '- Read part of a file, search, or see a git diff, show or log through `extract` instead of `cat`, `sed`, `grep`, `rg`, `git` or a whole-file Read: only what you keep enters the conversation, and every later turn rereads it. For several files or searches, make several `extract` calls in one turn, not one chained shell command. Read a whole file only to edit it. Example: `extract {"steps":[{"step":"search","pattern":"foo","path":"src"},{"step":"head","lines":20}]}`; `programs` holds at most 8 programs, and every path is inside your folder.';
 
 // Keeps a session to its step when the project runs its own agent process
 // (documenter, implementer, review...): Ork runs those steps as other nodes.
@@ -155,7 +155,7 @@ export const harnessInstructions = (
     "- Work on the brief in the first message. Your owner and the user see your final report, not this conversation.",
     ...STEP_LINES,
     `- End with the structured report: \`status\`, a short \`summary\`, and \`artifacts\` (name -> repository-relative path)${extra.length > 0 ? `, plus ${extra.map(f => `\`${f}\``).join(", ")}` : ""}.`,
-    "- Ask with `ask_user`: if you are blocked on a choice only the user can make, call it with a clear question, two to four options, and the one you recommend. Never ask about what you can decide or look up yourself.",
+    '- Ask with `ask_user`: if you are blocked on a choice only the user can make, call it with a clear question, two to four options, and the one you recommend. Never ask about what you can decide or look up yourself. Every option needs an `id`: `ask_user {"question":"Keep the old API?","options":[{"id":"keep","label":"Keep it"},{"id":"drop","label":"Drop it"}],"recommended":"keep"}`.',
     EXTRACT_LINE,
   ];
   if (checkout !== undefined) lines.push(checkoutInstructions(checkout));

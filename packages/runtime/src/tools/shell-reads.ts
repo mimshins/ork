@@ -181,4 +181,4 @@ export const textReadReason = (file: string): string | undefined =>
       file +
       '` here: this node does not edit, so it reads through the extract tool, which returns only the part it keeps: `{"steps":[{"step":"read","path":"' +
       file +
-      '","from":1,"to":80}]}`, or a match step after it. For several files, give extract several programs in one call.';
+      '","from":1,"to":80}]}`, or a match step after it. For several files, give extract several programs in one call. A file outside your folder is out of its reach: say so in your report rather than retrying.';

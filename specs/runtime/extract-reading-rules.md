@@ -63,7 +63,7 @@ image or a PDF (`extract` cannot read it) is still read. A node that edits keeps
   session folder (`secretRoot()`, the bearer-token configs). A path that starts
   with `:` (git's pathspec magic) is refused. The refusal names the path, never
   the folder, and says what to do:
-  `refused: <path> (outside the folder): extract reads only inside your folder; give a path relative to it`.
+  `refused: <path> (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it`.
 - **The deny list.** A file is refused by `read`, `search` and `git` when the
   path as asked, or as resolved (a symlink to a denied file), matches:
   - the built-in names, at any depth: `.env*`, `*.pem`, `*.key`, `id_rsa*`,

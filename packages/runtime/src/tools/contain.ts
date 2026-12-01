@@ -78,7 +78,7 @@ export const resolveInside = (cwd: string, requested: string): Inside => {
   const rel = within(root, real);
   if (asked === undefined || rel === undefined) {
     throw new Refused(
-      `refused: ${requested} (outside the folder): extract reads only inside your folder; give a path relative to it`,
+      `refused: ${requested} (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it`,
     );
   }
   if (within(realOf(secretRoot()), real) !== undefined) {

@@ -110,7 +110,7 @@ describe("read", () => {
       "error: no such file: nope.ts",
     );
     expect(await said(cwd, [{ step: "read", path: "link.txt" }])).toBe(
-      "error: refused: link.txt (outside the folder): extract reads only inside your folder; give a path relative to it",
+      "error: refused: link.txt (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it",
     );
     expect(await said(cwd, [{ step: "read", path: "sub" }])).toBe(
       "error: not a file: sub",
@@ -327,7 +327,7 @@ describe("search takes what models send", () => {
       {
         ok: false,
         error:
-          "refused: ../x (outside the folder): extract reads only inside your folder; give a path relative to it",
+          "refused: ../x (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it",
         byArguments: true,
       },
       {

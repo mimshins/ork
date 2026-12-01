@@ -11,8 +11,11 @@ line in `ORK_TOOLS`, and the five drivers serve it as they serve every Ork tool
 (`mcp__ork__extract`, OpenCode's `ork_extract`, `omp`'s `ork_extract` as a host
 tool). Every session's harness instructions carry the whole rule in one line:
 read, search and see git output through it, several calls in one turn rather
-than one chained shell command, and a whole-file Read only to edit. It ships
-with Ork, so a project's own context need not repeat it.
+than one chained shell command, and a whole-file Read only to edit, with one
+example call and the two mistakes models made most (more than 8 programs in a
+call, a path outside the folder). The `claim` and `ask_user` lines carry an
+example call too, for the arguments models left out (`resource`, an option's
+`id`). It ships with Ork, so a project's own context need not repeat it.
 
 **Loaded up front.** Claude Code defers MCP tools behind a tool search, and a
 session that has not searched for `extract` reads with Read and the shell

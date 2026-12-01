@@ -103,7 +103,7 @@ describe("extract refuses", () => {
     symlinkSync(path.join(outside, "x.txt"), path.join(cwd, "link.txt"));
     expect(await call(cwd, { steps: [read("link.txt")] })).toEqual({
       said: theirs(
-        "refused: link.txt (outside the folder): extract reads only inside your folder; give a path relative to it",
+        "refused: link.txt (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it",
       ),
       isError: true,
     });
@@ -403,7 +403,7 @@ describe("extract says what to do instead", () => {
     const result = await call(cwd, { steps: [read(outside)] });
     expect(result.said).toBe(
       theirs(
-        `refused: ${outside} (outside the folder): extract reads only inside your folder; give a path relative to it`,
+        `refused: ${outside} (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it`,
       ),
     );
     expect(result.said).not.toContain(cwd);
