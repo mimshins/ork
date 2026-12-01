@@ -21,11 +21,11 @@ events, usage and ledger below are unchanged; the codec reads the rest:
 - **Not events:** `extension_ui_request` of a method but `select` (`setWidget`,
   …) gets no event and no answer; a `select` is an
   [approval](./omp-rules.md#approvals-over-rpc).
-- **A frame in chunks** (over `maxFrameBytes`) ends the leg failed, naming the
-  limit; a line that is not JSON does too ([L497](../gaps/omp-limits.md)).
+- **A frame in chunks** (`type: "rpc_chunk"`, over `maxFrameBytes`) ends the leg
+  failed, naming the limit; a line that is not JSON does too
+  ([L497](../gaps/omp-limits.md)).
 - **The wire names** the spike did not measure (`prompt`'s `message`, the
-  `get_state` id, the cancel answer, how a chunk is marked) are
-  [listed](#not-measured).
+  `get_state` id, the cancel answer) are [listed](#not-measured).
 
 What the print-mode shapes give, as before:
 

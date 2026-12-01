@@ -154,15 +154,18 @@ too. What was left simpler, or could not be checked:
   tools); what an empty `--tools` does to Ork's host tools is not known, so a
   node with nothing to offer gets `read` alone, denied.
 - **L497 · A frame `omp` sends in chunks is not read.** `ready` reports
-  `maxFrameBytes: 1048576` and says frames above it come in chunks; no chunk was
-  captured, so its shape is unknown and cannot be reassembled blind. The codec
-  takes a frame as a chunk on any of three guessed markers (a `type` containing
-  `chunk`, a `chunk` field, or `chunked: true`) and ends the leg failed with one
-  line naming the limit. The breadth is deliberate until a real chunk is
-  captured (maintainer, 2026-11-30): it fails closed, so a harmless frame that
-  matches one marker would end the leg. Shortcut: no reassembly; upgrade once a
-  real chunked frame is captured. On the gate run a 2 MB single-line output did
-  not make one: `omp` cut it to 768 bytes itself
+  `maxFrameBytes: 1048576` and says frames above it come in chunks. No chunk
+  reached Ork, live: on `omp` 19.4.0 (2026-12-01) a 1.2 MB prompt came back in
+  its `message_start` cut to 256 KiB with
+  `…[937936 chars elided for RPC frame]`, and six such messages and a
+  `get_messages` stayed under 267 KB. The shape is read from `omp`'s own binary,
+  not captured: `{type: "rpc_chunk", chunkId, index, count, byteLength, data}`
+  with `data` base64. The codec ends the leg failed, with one line naming the
+  limit, at a frame whose `type` is `rpc_chunk`; the three guessed markers it
+  took before are gone. Shortcut: no reassembly, upgrade once a chunked frame
+  reaches Ork, and then check what makes `omp` chunk (it may need protocol
+  version 2, which Ork does not ask for, L499). On the gate run a 2 MB
+  single-line output did not make one: `omp` cut it to 768 bytes itself
   (`details.meta.limits.columnTruncated`, the rest kept as `artifact://0`), and
   the largest frame was 258,368 bytes, mostly the call's
   `details.trace.history`. How `omp` cuts a result that is large in lines, or a

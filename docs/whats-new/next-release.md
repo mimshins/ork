@@ -11,6 +11,11 @@ What lands on `main` is listed here until it ships.
   after a session has already finished still goes nowhere, and `codex` messages
   are not sent again ([omp](../guides/drivers/omp.md)).
 
+- **On `omp`, only a real chunk ends a stretch as "sent a frame in chunks".**
+  Ork now looks for `omp`'s own chunk frame (`type: "rpc_chunk"`) and no longer
+  ends a stretch at any frame that has a `chunk` field or a type containing
+  "chunk" ([omp](../guides/drivers/omp.md#if-a-node-stops-before-it-starts)).
+
 - **Resumed and forked `codex` sessions no longer count earlier tokens again.**
   Codex reports a session's running total, and Ork added it up as each stretch's
   own, so usage read high and `budgetTokens` stopped sessions early. Ork now

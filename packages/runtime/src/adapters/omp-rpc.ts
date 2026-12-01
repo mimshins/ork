@@ -71,12 +71,13 @@ export const OMP_PAUSE_MESSAGE =
 export const OMP_SLOT_MESSAGE =
   "Your last tool call did not run: it waited for a free slot for heavy commands (the project's `heavy` rule), and none came free in time. The slot is now taken for you: make the same call again now, then go on with the task.";
 
-/** Whether `frame` is one piece of a frame over the tool's limit. */
-// shortcut: no reassembly, upgrade once a real chunked frame is captured.
-const isChunk = (frame: Frame): boolean =>
-  str(frame["type"]).includes("chunk") ||
-  "chunk" in frame ||
-  frame["chunked"] === true;
+/**
+ * Whether `frame` is one piece of a frame over the tool's limit: `omp` 19.4.0's
+ * own shape, `{type: "rpc_chunk", chunkId, index, count, byteLength, data}`
+ * with `data` base64.
+ */
+// shortcut: no reassembly, upgrade once a real chunked frame reaches Ork.
+const isChunk = (frame: Frame): boolean => frame["type"] === "rpc_chunk";
 
 /** The answer that closes a request Ork cannot read: never an approval. */
 const cancel = (id: string): Frame => ({
