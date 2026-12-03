@@ -302,7 +302,9 @@ them are L464 to L482, L497 to L502, L534 to L539 and L560 to L563, in
   installed binary) and four `extract` refusals of a path outside the folder.
   Widening `extract` to named folders outside the worktree, or a per-node list
   of readable paths, would close it, but it loosens a security boundary, so it
-  needs an RFC first. Not decided.
+  has an RFC first:
+  [RFC-030](../rfcs/active/RFC-030-reads-outside-the-worktree.md), a draft. Not
+  decided.
 
 ## Limits
 

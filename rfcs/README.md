@@ -98,3 +98,4 @@ and carries an RFC through this lifecycle. `ork run rfc` drafts one with you and
 | [027](./archived/RFC-027-long-lived-protocol-drivers.md)       | A two-way client for `omp --mode rpc` and `codex app-server`       | Implemented |
 | [028](./archived/RFC-028-permissions-without-asking.md)        | Permissions without asking: parse, refuse, remember, suggest       | Implemented |
 | [029](./archived/RFC-029-model-from-an-earlier-output.md)      | A node's model from an earlier output or an input                  | Implemented |
+| [030](./active/RFC-030-reads-outside-the-worktree.md)          | Reading outside a node's worktree                                  | Draft       |
