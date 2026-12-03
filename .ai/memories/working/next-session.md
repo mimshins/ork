@@ -19,12 +19,11 @@ created: 2026-12-03
   as Claude Code), the walk's honest round labels (G20), the `reads:` list for
   `extract` (RFC-030, ADR-118, G51 closed), the `fix` workflow and `start`'s
   `fix` route (ADR-119, C13 closed), and the input-default type check (G12).
-- G12's commit is pushed; its changeset opens or updates the alpha.33 release
-  pull request. **The maintainer said to leave the release alone: do not open,
-  approve, watch, merge or rerun anything for it unless asked.**
-- `ork format` (G18 closed: `packages/cli/src/commands/format.ts`, tests, docs,
-  changeset `ork-format.md`) is committed locally and **not pushed**; ask before
-  pushing.
+- G12 and `ork format` (G18 closed: `packages/cli/src/commands/format.ts`,
+  tests, docs, changeset `ork-format.md`) are pushed to `main`; their changesets
+  open or update the alpha.33 release pull request. **The maintainer said to
+  leave the release alone: do not open, approve, watch, merge or rerun anything
+  for it unless asked.**
 - Feedback list is empty. No pull request is meant to be open besides the
   release one.
 
@@ -51,6 +50,5 @@ for `files`, `search` and git steps).
 
 ## To promote on resolution
 
-- Delete this file when its State no longer holds (after the alpha.33 decision
-  and the `ork format` push); the standing rules belong in
-  `development-workflow.md` if they outlive that.
+- Delete this file when its State no longer holds (after the alpha.33 decision);
+  the standing rules belong in `development-workflow.md` if they outlive that.
