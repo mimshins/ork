@@ -1,5 +1,16 @@
 # @krapht/ork
 
+## 1.0.0-alpha.33
+
+### Patch Changes
+
+- [`60bb166`](https://github.com/mimshins/ork/commit/60bb166f98d197a7c33f7b7de5fb7285f6ac3a0a) Thanks [@mimshins](https://github.com/mimshins)! - `ork format` rewrites workflow files in canonical form, and `--check` exits 1
+  when one would change.
+
+- [`780e242`](https://github.com/mimshins/ork/commit/780e242632fbe42f50f8c2bac44240236afc3762) Thanks [@mimshins](https://github.com/mimshins)! - An input's `default` must now be the type the input declares, and a default that
+  is a list or a map says what an input's default can be, instead of
+  `Invalid input`.
+
 ## 1.0.0-alpha.32
 
 ### Patch Changes
