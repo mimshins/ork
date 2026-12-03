@@ -209,6 +209,7 @@ worktree's source for `pnpm check`.
 pnpm add --global @krapht/ork                  # or: npm install --global @krapht/ork
 ork validate                                   # check them and walk every way through them
 ork run start --input brief="Let ork ps filter by workflow"
+ork run fix --input bug="ork ps shows a finished run as running"   # a bug: no plan gate
 ork run qa-pass --input scope="the quickstart and the worktrees guide"
 ```
 

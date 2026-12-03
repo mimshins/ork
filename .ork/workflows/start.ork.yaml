@@ -29,6 +29,7 @@ nodes:
       Recommend one route in `recommendation`:
       - build-plan: a saved plan in .ai/plans/ already covers this brief and still matches the code.
       - from-rfc: an Accepted RFC in rfcs/active/ already decides this, and it needs a plan.
+      - fix: a bug with a symptom to reproduce, whose fix touches no contract and needs no decision: reproduce it, write a failing test, fix it and review it, with no plan gate.
       - rfc: a design decision has real alternatives worth weighing in a durable document.
       - plan: anything else.
 
@@ -45,6 +46,7 @@ nodes:
           - plan
           - rfc
           - from-rfc
+          - fix
           - build-plan
         target: string
         name: string
@@ -59,6 +61,7 @@ nodes:
       - plan: go straight to a plan; its open decisions are asked one at a time.
       - rfc: weigh the options in a new RFC and publish it. Publishing to main goes on to the plan; a branch ends here, for its pull request.
       - from-rfc: plan from an Accepted RFC in rfcs/active/.
+      - fix: reproduce a bug and fix it, with no plan gate; it stops before any edit if the report is not a bug, can't be reproduced, or needs a plan.
       - build-plan: build a saved plan from .ai/plans/.
       - stop: end the run.
 
@@ -68,6 +71,7 @@ nodes:
       - plan
       - rfc
       - from-rfc
+      - fix
       - build-plan
       - stop
   load_rfc:
@@ -119,6 +123,12 @@ nodes:
     inputs:
       brief: "{{inputs.brief}}"
     timeout: 24h
+  fix:
+    type: workflow.call
+    workflow: fix
+    inputs:
+      bug: "{{inputs.brief}}"
+    timeout: 24h
   plan:
     type: workflow.call
     workflow: plan
@@ -149,6 +159,9 @@ edges:
   - from: route
     to: plan
     when: choice == 'plan'
+  - from: route
+    to: fix
+    when: choice == 'fix'
   - from: route
     to: rfc
     when: choice == 'rfc'

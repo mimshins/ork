@@ -610,8 +610,6 @@ Found closing the list QA follow-ups (list filters):
   it waits on the world.
   ([running a node once per item](./scheduler/for-each.md))
 
-- **C13 · No `fix` workflow.** A bug has to go through `plan`'s gate. A shorter
-  path would reproduce it, write a failing test, fix it and review it.
 - **C15 · The `ork:security-audit` workflow hasn't run on a real driver.** The
   first `quick` audit of Ork (`ork run ork:security-audit`, at most $29) is paid
   and left to the maintainer. Check that the read-only agents never stop to ask

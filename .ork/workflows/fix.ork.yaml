@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mimshins/ork/main/packages/schema/workflow.schema.json
+schemaVersion: 1
+name: fix
+description: From a bug report to a fix you keep or discard, with no plan gate. One node reproduces the bug and finds its cause, then writes a one-task plan whose first step is a failing test; the build workflow writes the test, fixes the cause and reviews it. It stops before any edit when the bug is not one, cannot be reproduced, or needs a plan.
+inputs:
+  bug:
+    type: string
+    required: true
+    description: "What is wrong, in your own words: what you did, what you saw, what you expected. Add the error text if there is one."
+layers:
+  context:
+    - ../context/read-only-bash.md
+  project:
+    instructions: inherit
+defaults:
+  model: claude-code.sonnet
+  effort: medium
+  budgetUsd: 2
+limits:
+  budgetUsd: 40
+  concurrency: 1
+  timeout: 24h
+nodes:
+  repro:
+    type: agent.worker
+    prompt: |-
+      Find the cause of this bug. Change nothing.
+
+      Read the code the report points to, the spec under specs/ that governs it, and the tests around it. Reproduce it by reading, or by running one narrow existing test with a plain `pnpm exec vitest run <file>` command. Work out the root cause: the one place where fixing it once fixes every caller.
+
+      Choose the `verdict`:
+      - bug: you found the cause, and a failing test can show it.
+      - not_a_bug: the code does what its spec says; say what the spec says.
+      - cannot_reproduce: you could not make it happen; say what you tried.
+      - needs_plan: fixing it changes a package boundary, the workflow file format, the runtime port or another contract, or has real alternatives; that goes through ork run start.
+
+      For `bug`, put in `plan` a short markdown plan for the build workflow, with these sections: Objective (the bug and its root cause, with files and symbols), Scope (what is in, and what is out), Acceptance criteria (the first one is a test, named and placed, that fails without the fix and passes with it; one for each edge case the report names), Tasks (1. write that test and run it to see it fail, 2. fix the root cause, 3. run it again and the tests of the callers). Name the specs, user docs and changeset the fix must update. Leave `plan` empty for any other verdict.
+
+      {{inputs.bug}}
+    effort: high
+    isolation: readonly
+    budgetUsd: 2
+    maxTurns: 40
+    output:
+      schema:
+        verdict:
+          - bug
+          - not_a_bug
+          - cannot_reproduce
+          - needs_plan
+        plan: string
+  build:
+    type: workflow.call
+    workflow: build
+    inputs:
+      plan: "{{nodes.repro.output.plan}}"
+    timeout: 24h
+edges:
+  - from: repro
+    to: build
+    when: verdict == 'bug'
