@@ -154,6 +154,10 @@ const ENDS = {
 };
 if (scenario.startsWith("end:")) {
   init();
+  // A resumed session says what it was asked, as stdin's first message.
+  if (args.includes("--resume")) {
+    out({ type: "assistant", message: { id: "e1", content: [{ type: "text", text: `Asked: ${await readBrief()}` }] } });
+  }
   out({
     type: "result",
     subtype: "success",

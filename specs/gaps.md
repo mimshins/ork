@@ -587,13 +587,15 @@ Found closing the list QA follow-ups (list filters):
 - **L387 · Graph zoom and pan buttons don't declare their keys.** Their tips
   show `+`, `-`, `0` and the arrows, but `IconButton` sets no
   `aria-keyshortcuts` from its `keys`, as the panel buttons do.
-- **L581 · The turn-limit report request is tested on stand-ins only.** A
+- **L581 · The turn-limit report request is measured on Claude Code only.** A
   session at its turn limit is resumed once with `SALVAGE_PROMPT` and asked for
-  its report (G30). Whether a real `claude`, `opencode` or `cmd` hands in a
-  usable report in that one resumed leg, and how many turns and tokens it costs,
-  is unmeasured: the resumed process re-reads the session and has `maxTurns`
-  again. A session that hands in nothing ends `turn_limit` as before. Measure it
-  on the first real run that hits a limit.
+  its report (G30). On a real `claude` (haiku, `maxTurns: 2`, 2026-12-03) the
+  resumed leg handed in a report and the node ended `reported_failure` with what
+  was done and what was not, for two more turns and about $0.001. It also showed
+  the first version never sent the prompt to a duplex tool's stdin, so the
+  resumed leg hung; a test now holds that. Whether `opencode` and `cmd` hand in
+  a report in that leg, and whether their turn counters reset on a resume, is
+  unmeasured. A session that hands in nothing ends `turn_limit` as before.
 
 ## Chores
 

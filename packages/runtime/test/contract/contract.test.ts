@@ -15,11 +15,12 @@
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { countedTokens } from "@krapht/ork-core";
+import { countedTokens, type RuntimeEvent } from "@krapht/ork-core";
 import type { DriverCapabilities, DriverId } from "@krapht/ork-integrations";
 import { describe, expect, it, vi } from "vitest";
 
 import { ADAPTERS, type CliAdapter } from "../../src/index.ts";
+import { SALVAGE_PROMPT } from "../../src/leg-step.ts";
 import { BAD_ARGUMENTS } from "../../src/tools/tool.ts";
 import { CONTRACT, TOOL_ENDS } from "./entries.ts";
 import {
@@ -40,6 +41,14 @@ const EVENT_TYPES = new Set([
   "plan.limit",
   "session.finished",
 ]);
+
+/** What the stand-in says a resumed session was asked, one entry per leg. */
+const askedOf = (events: readonly RuntimeEvent[]): string[] =>
+  events
+    .filter(event => event.type === "assistant.text")
+    .map(event => event.text)
+    .filter(text => text.startsWith("Asked: "))
+    .map(text => text.slice("Asked: ".length));
 
 /** The drivers with an adapter in the registry. */
 const registered = (): string[] =>
@@ -206,6 +215,17 @@ describe.each(CONTRACT)("the $driver adapter's ends", entry => {
         await collect(start(entry, "end:turn_limit").session),
       );
       expect(end?.message).toBe("reached its turn limit (5)");
+    },
+  );
+
+  // Only Claude Code's stand-in says what a resumed session was asked.
+  it.runIf(entry.driver === "claude-code")(
+    "sends a session at its turn limit back once, asking for its report on stdin",
+    async () => {
+      const events = await collect(start(entry, "end:turn_limit").session);
+
+      expect(askedOf(events)).toEqual([SALVAGE_PROMPT]);
+      expect(outcomeOf(events).end?.kind).toBe("turn_limit");
     },
   );
 

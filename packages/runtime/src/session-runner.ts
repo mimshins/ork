@@ -260,9 +260,9 @@ export const createSessionRuntime = (
           deferredFor =
             leg.kind === "deferred" ? (reason ?? "pause") : undefined;
           if (leg.kind === "continued" && leg.prompt !== undefined) {
-            // Asked only for its report: a queued message is dropped, as at a limit.
             salvaged = true;
             queued.length = 0;
+            if (input !== undefined) pending.push(input(leg.prompt, false));
           }
           legSpec =
             leg.kind === "continued"
