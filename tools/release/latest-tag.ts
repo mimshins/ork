@@ -6,7 +6,7 @@
  *   own npm login (`NODE_AUTH_TOKEN`). It never moves `latest` to a canary or a
  *   plain release (Changesets tags that one itself), never to a version npm
  *   doesn't have, and does nothing when `latest` is already there. A
- *   pre-release npm still doesn't list after about five minutes fails the
+ *   pre-release npm still doesn't list after about fifteen minutes fails the
  *   release run, so a `latest` left behind is seen. Usage: `node
  *   tools/release/latest-tag.ts [--dry-run]`.
  */
@@ -73,7 +73,9 @@ export type MoveOptions = {
 
 const published = async (
   version: string,
-  { npm, attempts = 30, wait = () => Promise.resolve() }: MoveOptions,
+  // 90 asks at 10 s each: npm took over five minutes to list alpha.30 and
+  // alpha.31, and a five-minute wait failed both release jobs.
+  { npm, attempts = 90, wait = () => Promise.resolve() }: MoveOptions,
 ): Promise<boolean> => {
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     // Past npm's cache, which may still hold the "not found" from before.
