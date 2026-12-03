@@ -609,10 +609,6 @@ Found closing the list QA follow-ups (list filters):
   both when those libraries fix them. Carried, unplanned: try again at each bump
   of either.
   ([workspace](./ui/workspace-layout-and-narrow-window.md#the-saved-layout))
-- **C9 · An age exclusion waits to be removed.** `pnpm-workspace.yaml` exempts
-  containerized-state 3.4.0, its React package 3.4.0 and its persistence plugin
-  1.4.0 from the 7-day rule, by exact version, at their author's choice. Remove
-  the list from 2026-11-10; the versions then satisfy the rule.
 - **C11 · A session a plan refuses has not been seen.** Claude Code's types
   describe `rate_limit_event` and a `rate_limit` error, and one real session
   showed the event with `status: allowed`, but a refusal can't be provoked on
