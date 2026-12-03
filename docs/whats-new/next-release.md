@@ -18,3 +18,13 @@ What lands on `main` is listed here until it ships.
   rounds of a loop whatever its `maxRounds`; a path through a loop allowed more
   than two now reads `went 2 of its N rounds, as far as the walk goes`, not
   `ran out of rounds`.
+- **A node can read files outside its folder, when you list them.** Under
+  `reading: extract`, the default, `extract` refused any path outside the node's
+  folder, so a node that needed a `/tmp` log or a sibling folder stopped. Add
+  `reads: [~/notes, /tmp/probe.log]` to `rules:` in a workflow, or at the top of
+  `.ork/project.yaml` as the default, and the `read` step may read there too.
+  Symlinks that leave a listed folder, Ork's private folder and the deny lists
+  still refuse, and `/` and the home folder are not accepted as entries.
+  `files`, `search` and the git steps stay in the node's folder.
+  `ork context explain` lists what a node may read
+  ([permissions](../guides/permissions.md#reading-outside-a-nodes-folder)).

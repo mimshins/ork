@@ -234,6 +234,7 @@ export const planNodeSession = (
   // A leader is long-lived and waits in `delegate`: an hour's cache keeps its
   // prefix across the wait (specs/context.md, N3).
   if (node.type === "agent.leader") spec.promptCache = "1h";
+  if (workflow.rules?.reads !== undefined) spec.reads = workflow.rules.reads;
   if (options.writeOnly !== undefined) spec.writeOnly = options.writeOnly;
   const agents = subagentsOf(
     workflow,

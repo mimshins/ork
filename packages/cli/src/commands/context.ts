@@ -98,6 +98,10 @@ export const formatExplanation = (e: Explanation): string[] => {
   if (e.practices.length === 0 && e.skippedPractices.length === 0) {
     lines.push(style("dim", "  off"));
   }
+  if (e.reads !== undefined) {
+    lines.push("", style("bold", "Reads outside its folder"));
+    for (const entry of e.reads) lines.push(`  ${entry}`);
+  }
   lines.push(
     "",
     `Appended to Claude Code's system prompt: ${approx(e.appendedTokens)}`,

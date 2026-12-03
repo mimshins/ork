@@ -12,7 +12,9 @@ import type { ToolContext } from "./tools/tool.ts";
 
 export const sessionRules = (
   spec: SessionSpec,
-): Required<Pick<ToolContext, "denyRead" | "rules">> => ({
+): Required<Pick<ToolContext, "denyRead" | "rules">> &
+  Pick<ToolContext, "reads"> => ({
   denyRead: readPatterns(spec.tools.deny),
   rules: { ...spec.tools, yolo: spec.yolo, reading: spec.reading },
+  ...(spec.reads === undefined ? {} : { reads: spec.reads }),
 });

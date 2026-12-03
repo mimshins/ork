@@ -90,3 +90,11 @@ was left simpler, or could not be checked:
   where reading is open. Seen once (a build run on 2026-11-18). **Revisit if**
   sessions keep asking: a `path` on `show` that runs `git show <commit>:<path>`
   with the path contained and checked against the deny list.
+- **L582 · `reads:` covers the `read` step only.** `files`, `search` and the git
+  steps run `git` in the session's folder and stay there, so a listed folder can
+  be read file by file but not searched or listed (RFC-030). A listed entry
+  spelled as the absolute home folder is not refused by `ork validate` (only the
+  literal `/`, `~` and `~/` are); it is ignored at read time, so its files stay
+  out of reach. The browser's context panel does not show `reads`. **Revisit
+  if** sessions ask to search a listed folder: `git grep --no-index` with the
+  listed root as its folder, its hits checked against the deny list.

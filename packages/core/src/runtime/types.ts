@@ -95,14 +95,14 @@ export type SessionSpec = {
   settings?: Record<string, unknown>;
   /** RFC-025: `extract` refuses shell reads, `extract-only` text Reads too. */
   reading?: "extract" | "extract-only" | "open";
+  reads?: string[];
   /** A session id to resume. */
   resume?: string;
   /** With `resume`: start from a copy of that session (`--fork-session`). */
   fork?: boolean;
   /**
-   * The prompt cache's lifetime, when longer than Claude Code's 5 minutes: a
-   * leader waits on its children longer than that, and would write its prefix
-   * again after each wait (specs/context.md).
+   * The prompt cache's lifetime when longer than Claude Code's 5 minutes: a
+   * leader's waits on its children are longer (specs/context.md).
    */
   promptCache?: "1h";
   /**

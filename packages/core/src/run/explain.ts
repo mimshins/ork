@@ -66,6 +66,8 @@ export type Explanation = {
   }[];
   practices: { name: string; tokens: number; text?: string }[];
   skippedPractices: string[];
+  /** The extra folders and files `extract` may read (`rules.reads`), when set. */
+  reads?: string[];
   /** The whole appended system prompt. */
   appendedTokens: number;
   /** With `texts`: that prompt, whole. */
@@ -245,6 +247,7 @@ export const explainSession = (
         ),
       ),
       skippedPractices: practices.skipped,
+      ...(plan.spec.reads === undefined ? {} : { reads: plan.spec.reads }),
       appendedTokens: estimateTokens(appended),
       ...(texts ? { appended } : {}),
     },

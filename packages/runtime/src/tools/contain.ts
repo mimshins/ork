@@ -1,6 +1,7 @@
 /**
  * @file Where the `extract` tool may read (RFC-023): a requested path resolved
- *   with its symlinks followed must stay inside the session's folder and out of
+ *   with its symlinks followed must stay inside the session's folder (or, for
+ *   the `read` step, a folder or file of `rules.reads`, RFC-030) and out of
  *   Ork's private session folder (`secretRoot()`), and a file is refused when
  *   it matches the built-in deny list, a `Read(...)` rule of the session's
  *   `tools.deny`, or a `Read(...)` entry of the project's
@@ -62,11 +63,32 @@ export const realOf = (target: string): string => {
 };
 
 /**
- * `requested` (relative to `cwd`, or absolute) resolved inside `cwd`. Throws
- * `Refused` for a path outside it, under Ork's private session folder, or one
- * starting with `:` (git's pathspec magic).
+ * The real folders and files `reads:` names (RFC-030). The home folder and `/`
+ * are never one, so a list can't open the whole machine.
  */
-export const resolveInside = (cwd: string, requested: string): Inside => {
+const extraRoots = (reads: readonly string[]): string[] =>
+  reads
+    .map(entry =>
+      realOf(
+        entry.startsWith("~/") ? path.join(homedir(), entry.slice(2)) : entry,
+      ),
+    )
+    .filter(
+      root => root !== realOf(homedir()) && root !== path.parse(root).root,
+    );
+
+/**
+ * `requested` (relative to `cwd`, or absolute) resolved inside `cwd`, or inside
+ * a folder or file of `reads`, which takes an absolute path; the `rel` of one
+ * there climbs out of `cwd` (`../..`), so the deny list reads it from there.
+ * Throws `Refused` for a path outside them, under Ork's private session folder,
+ * or one starting with `:` (git's pathspec magic).
+ */
+export const resolveInside = (
+  cwd: string,
+  requested: string,
+  reads: readonly string[] = [],
+): Inside => {
   const refuse = (why: string): never => {
     throw new Refused(`refused: ${requested} (${why})`);
   };
@@ -76,7 +98,11 @@ export const resolveInside = (cwd: string, requested: string): Inside => {
   const asked = within(path.resolve(cwd), lexical);
   const real = realOf(lexical);
   const rel = within(root, real);
-  if (asked === undefined || rel === undefined) {
+  const inFolder = asked !== undefined && rel !== undefined;
+  if (
+    !inFolder &&
+    !extraRoots(reads).some(extra => within(extra, real) !== undefined)
+  ) {
     throw new Refused(
       `refused: ${requested} (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it`,
     );
@@ -84,7 +110,11 @@ export const resolveInside = (cwd: string, requested: string): Inside => {
   if (within(realOf(secretRoot()), real) !== undefined) {
     refuse("Ork's private session folder");
   }
-  return { real, rel: rel ?? ".", asked: asked ?? "." };
+  return {
+    real,
+    rel: rel ?? posix(path.relative(root, real)),
+    asked: asked ?? posix(path.relative(path.resolve(cwd), lexical)),
+  };
 };
 
 /** Whether a path relative to the session's folder is denied. */
@@ -98,8 +128,9 @@ export const readable = (
   cwd: string,
   requested: string,
   denied: Denied,
+  reads: readonly string[] = [],
 ): Inside => {
-  const where = resolveInside(cwd, requested);
+  const where = resolveInside(cwd, requested, reads);
   if (denied(where.rel) || denied(where.asked)) {
     throw new Refused(`refused: ${requested}`);
   }

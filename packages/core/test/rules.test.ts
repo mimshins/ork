@@ -146,6 +146,24 @@ describe("project rules under a workflow", () => {
     expect(effective([], { schemaVersion: 1 })).toBeUndefined();
   });
 
+  it("hand the node's session the reads list: the workflow's over the project's, none by default", () => {
+    const nodes = ["nodes:", "  a: { type: agent.worker, prompt: go }"];
+    const reads = (lines: string[], project: Project) =>
+      specOf(
+        planNodeSession(
+          applyProject(workflowOf([...lines, ...nodes]), { project }),
+          "a",
+          { cwd: "/p", inputs: {}, inPlace: true },
+        ),
+      ).reads;
+    const project: Project = { schemaVersion: 1, reads: ["~/shared"] };
+    expect(reads([], project)).toEqual(["~/shared"]);
+    expect(reads(["rules: { reads: [/tmp/log.txt] }"], project)).toEqual([
+      "/tmp/log.txt",
+    ]);
+    expect(reads([], { schemaVersion: 1 })).toBeUndefined();
+  });
+
   it("fetch a remote base and read the checkout by default, and take the project's fetch and readonly", () => {
     const nodes = ["nodes:", "  a: { type: agent.worker, prompt: go }"];
     expect(gitRulesOf(workflowOf(nodes))).toMatchObject({

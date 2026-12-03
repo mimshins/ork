@@ -16,11 +16,12 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { secretRoot } from "../src/secret-file.ts";
 import {
   deniedRead,
+  readable,
   readPatterns,
   resolveInside,
 } from "../src/tools/contain.ts";
@@ -203,5 +204,76 @@ describe("a name starting with two dots", () => {
     const cwd = folder();
     writeFileSync(path.join(cwd, "..foo"), "x\n");
     expect(resolveInside(cwd, "..foo").rel).toBe("..foo");
+  });
+});
+
+const listed = (): { cwd: string; other: string } => {
+  const other = realpathSync(mkdtempSync(path.join(tmpdir(), "ork-reads-")));
+  writeFileSync(path.join(other, "log.txt"), "l\n");
+  writeFileSync(path.join(other, ".env"), "SECRET=1\n");
+  return { cwd: folder(), other };
+};
+
+describe("reads: extra folders and files (RFC-030)", () => {
+  it("reads a file under a listed folder, by its absolute path", () => {
+    const { cwd, other } = listed();
+    const where = resolveInside(cwd, path.join(other, "log.txt"), [other]);
+    expect(where.real).toBe(path.join(other, "log.txt"));
+    expect(where.rel.startsWith("..")).toBe(true);
+  });
+
+  it("reads a listed file and no other in its folder", () => {
+    const { cwd, other } = listed();
+    const file = path.join(other, "log.txt");
+    expect(resolveInside(cwd, file, [file]).real).toBe(file);
+    expect(() => resolveInside(cwd, path.join(other, ".env"), [file])).toThrow(
+      "outside the folder",
+    );
+  });
+
+  it("still refuses a path outside every listed root", () => {
+    const { cwd, other } = listed();
+    expect(() => resolveInside(cwd, "/etc/hosts", [other])).toThrow("outside");
+  });
+
+  it("refuses a symlink in a listed folder that leaves it", () => {
+    const { cwd, other } = listed();
+    const away = realpathSync(mkdtempSync(path.join(tmpdir(), "ork-away-")));
+    writeFileSync(path.join(away, "s.txt"), "s\n");
+    symlinkSync(away, path.join(other, "out"));
+    expect(() =>
+      resolveInside(cwd, path.join(other, "out", "s.txt"), [other]),
+    ).toThrow("outside the folder");
+  });
+
+  it("applies the deny list to a listed folder", () => {
+    const { cwd, other } = listed();
+    const denied = deniedRead(cwd);
+    expect(() =>
+      readable(cwd, path.join(other, ".env"), denied, [other]),
+    ).toThrow("refused");
+    expect(
+      readable(cwd, path.join(other, "log.txt"), denied, [other]).real,
+    ).toBe(path.join(other, "log.txt"));
+  });
+
+  it("refuses Ork's private session folder even inside a listed one", () => {
+    const { cwd } = listed();
+    expect(() =>
+      resolveInside(cwd, path.join(secretRoot(), "x"), [tmpdir()]),
+    ).toThrow("private session folder");
+  });
+
+  it("expands ~/ and never takes the home folder or / as a root", () => {
+    const home = realpathSync(mkdtempSync(path.join(tmpdir(), "ork-home-")));
+    mkdirSync(path.join(home, "notes"));
+    writeFileSync(path.join(home, "notes", "n.txt"), "n\n");
+    vi.stubEnv("HOME", home);
+    const cwd = folder();
+    const file = path.join(home, "notes", "n.txt");
+    expect(resolveInside(cwd, file, ["~/notes"]).real).toBe(file);
+    expect(() => resolveInside(cwd, file, [home])).toThrow("outside");
+    expect(() => resolveInside(cwd, file, ["/"])).toThrow("outside");
+    vi.unstubAllEnvs();
   });
 });

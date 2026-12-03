@@ -113,7 +113,7 @@ export const extractTool = defineTool({
   // of 8 sessions measured on 2026-11-17).
   alwaysLoad: true,
   run: async (
-    { cwd = "", denyRead },
+    { cwd = "", denyRead, reads },
     { steps, programs, from },
   ): Promise<ToolText> => {
     if ((steps === undefined) === (programs === undefined)) {
@@ -129,7 +129,11 @@ export const extractTool = defineTool({
         .find(reason => reason !== undefined);
       return refused(why ?? "a program starts with read, files, search or git");
     }
-    const context = { cwd, ...(denyRead === undefined ? {} : { denyRead }) };
+    const context = {
+      cwd,
+      ...(denyRead === undefined ? {} : { denyRead }),
+      ...(reads === undefined ? {} : { reads }),
+    };
     const results = await Promise.all(
       valid.map(program => runSteps(context, program)),
     );

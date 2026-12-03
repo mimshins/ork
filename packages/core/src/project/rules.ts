@@ -123,6 +123,7 @@ export const applyProject = (
   const rules = dropUndefined({
     links: workflow.rules?.links ?? project.links,
     reading: workflow.rules?.reading ?? project.reading,
+    reads: workflow.rules?.reads ?? project.reads,
     sessions: workflow.rules?.sessions ?? project.sessions,
     agents: workflow.rules?.agents ?? project.agents,
     git: Object.keys(git).length === 0 ? undefined : git,

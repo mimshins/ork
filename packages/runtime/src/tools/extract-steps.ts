@@ -44,6 +44,8 @@ export type StepContext = {
   cwd: string;
   /** The `Read(...)` patterns of the session's `tools.deny`. */
   denyRead?: readonly string[];
+  /** Extra folders and files the `read` step may also read (RFC-030). */
+  reads?: readonly string[];
 };
 
 /** The last step's text and the size of what the producer yielded. */
@@ -71,8 +73,13 @@ const sizeOf = (real: string, asked: string): number => {
 };
 
 /** The file's lines from `from` to `to`, each as `<number>: <text>`. */
-const readStep = (cwd: string, step: ReadStep, denied: Denied): string => {
-  const where = readable(cwd, step.path, denied);
+const readStep = (
+  cwd: string,
+  step: ReadStep,
+  denied: Denied,
+  reads: readonly string[],
+): string => {
+  const where = readable(cwd, step.path, denied, reads);
   if (sizeOf(where.real, step.path) > READ_FILE_CAP) {
     throw badStep(`refused: ${step.path} is over 8 MiB; search it`);
   }
@@ -92,8 +99,11 @@ const produce = (
   cwd: string,
   step: ProducerStep,
   denied: Denied,
+  reads: readonly string[],
 ): Promise<string> => {
-  if (step.step === "read") return Promise.resolve(readStep(cwd, step, denied));
+  if (step.step === "read") {
+    return Promise.resolve(readStep(cwd, step, denied, reads));
+  }
   if (step.step === "search") return searchStep(cwd, step, denied);
   if (step.step === "files") return filesStep(cwd, step, denied);
   return gitStep(cwd, step, denied);
@@ -152,7 +162,12 @@ export const runSteps = async (
   try {
     const denied = deniedRead(context.cwd, context.denyRead);
     const [first, ...cuts] = steps;
-    const produced = await produce(context.cwd, first, denied);
+    const produced = await produce(
+      context.cwd,
+      first,
+      denied,
+      context.reads ?? [],
+    );
     // Each cut takes the text the one before it left.
     const text = await cuts.reduce<Promise<string>>(
       (before, step) => before.then(value => cut(value, step)),

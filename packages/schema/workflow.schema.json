@@ -446,6 +446,14 @@
             "open"
           ]
         },
+        "reads": {
+          "description": "Extra folders and files the extract tool may read, outside a node's own folder: each an absolute path or ~/…, never / or the home folder. Default: none. A workflow's list replaces the project's. The deny lists still apply.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(?:~\\/|\\/)[^/]"
+          }
+        },
         "sessions": {
           "type": "object",
           "properties": {

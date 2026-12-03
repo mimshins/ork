@@ -136,8 +136,10 @@ script), and a call a driver's guard refused three times in a node is filed as a
 refuses links ([messaging](./messaging/links.md)); `reading: open` lets sessions
 read through the shell, which the default `extract` refuses
 ([shell reads](./runtime/extract-reading-rules.md#shell-reads)). A workflow's
-value wins. `sessions.freshOver` is in
-[sessions rule](./project-rules/sessions.md).
+value wins. `reads` lists extra folders and files the `extract` tool's `read`
+step may read outside a node's folder
+([where it may read](./runtime/extract-reading-rules.md#where-it-may-read)).
+`sessions.freshOver` is in [sessions rule](./project-rules/sessions.md).
 
 ## Agents and knowledge
 

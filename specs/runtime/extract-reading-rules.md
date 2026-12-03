@@ -64,6 +64,15 @@ image or a PDF (`extract` cannot read it) is still read. A node that edits keeps
   with `:` (git's pathspec magic) is refused. The refusal names the path, never
   the folder, and says what to do:
   `refused: <path> (outside the folder): extract reads only inside your folder; this file is out of its reach, so use a path inside the folder, or say in your report that you could not read it`.
+- **`reads:` (RFC-030).** The `read` step also takes an absolute path under a
+  folder or at a file the node's `rules.reads` lists (`~/…` is the home folder).
+  Each entry is resolved with its symlinks followed, so a link in a listed
+  folder that leaves it is refused; Ork's private session folder stays refused;
+  the home folder and `/` are never a root (`ork validate` refuses the literal
+  `/`, `~` and `~/`). The deny list applies below, read from the path's climb
+  out of the session's folder. `files`, `search` and the git steps stay in the
+  session's folder ([L582](../gaps/extract-limits.md)). A workflow's list
+  replaces the project's.
 - **The deny list.** A file is refused by `read`, `search` and `git` when the
   path as asked, or as resolved (a symlink to a denied file), matches:
   - the built-in names, at any depth: `.env*`, `*.pem`, `*.key`, `id_rsa*`,

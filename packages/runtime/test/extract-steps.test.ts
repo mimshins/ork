@@ -13,6 +13,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -115,6 +116,28 @@ describe("read", () => {
     expect(await said(cwd, [{ step: "read", path: "sub" }])).toBe(
       "error: not a file: sub",
     );
+  });
+
+  it("reads a listed file outside the folder, but only with the read step", async () => {
+    const cwd = repo();
+    const other = realpathSync(mkdtempSync(path.join(tmpdir(), "ork-list-")));
+    write(other, "log.txt", "one\nhello log\n");
+    const file = path.join(other, "log.txt");
+    const reads = [other];
+    expect(await said(cwd, [{ step: "read", path: file }], { reads })).toBe(
+      "1: one\n2: hello log",
+    );
+    expect(await said(cwd, [{ step: "read", path: file }])).toContain(
+      "(outside the folder)",
+    );
+    expect(
+      await said(cwd, [{ step: "files", path: other }], { reads }),
+    ).toContain("outside the folder");
+    expect(
+      await said(cwd, [{ step: "search", pattern: "hello", path: other }], {
+        reads,
+      }),
+    ).toContain("outside the folder");
   });
 
   it("refuses a file the session's Read rules deny", async () => {

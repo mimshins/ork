@@ -85,6 +85,8 @@ export type ToolContext = {
   cwd?: string;
   /** The `Read(...)` patterns of the session's `tools.deny`. */
   denyRead?: readonly string[];
+  /** Extra folders and files `extract` may read (RFC-030). */
+  reads?: readonly string[];
   /**
    * The session's tool rules, for the `permission` tool's verdict on a shell
    * line (RFC-028). Set by the session runner; tests of other tools leave it

@@ -105,6 +105,25 @@ does not cover it, Ork files one [feedback](./feedback.md) item,
 nothing: you add the line, or dismiss the item. Nothing but the rule is kept,
 never a command's arguments.
 
+## Reading outside a node's folder
+
+By default `extract`, the tool nodes read files through, refuses a path outside
+the node's own folder. To let it read a file or folder elsewhere (a `/tmp` log,
+a sibling checkout), list it under `reads:` in a workflow's `rules:`, or at the
+top of `.ork/project.yaml` as the default (a workflow's list replaces it):
+
+```yaml
+rules:
+  reads: [~/notes, /tmp/probe.log]
+```
+
+An entry is an absolute path or `~/…`; `/` and the home folder are refused. Only
+the `read` step crosses the fence, one file at a time: `files`, `search` and the
+git steps stay in the node's folder. A symlink in a listed folder that leaves
+it, Ork's private folder, and the deny lists (`.env`, keys, your `Read(...)`
+rules) still refuse. `ork context explain <workflow> <node>` lists what a node
+may read.
+
 ## Other drivers
 
 The refusal, the five answers and the suggestions are `claude-code` only. The

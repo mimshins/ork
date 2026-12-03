@@ -122,6 +122,14 @@ export const SessionsRuleSchema = z.strictObject({
 });
 export type SessionsRule = z.infer<typeof SessionsRuleSchema>;
 
+/** One entry of `reads:`: absolute or `~/…`, and not `/`, `~` or `~/`. */
+export const ReadEntrySchema = z
+  .string()
+  .regex(
+    /^(?:~\/|\/)[^/]/u,
+    "an absolute path or ~/…, naming a folder or file below / or the home folder",
+  );
+
 /** The rules a project sets, and a workflow overrides key by key. */
 export const RulesSchema = z.strictObject({
   git: GitRulesSchema.optional(),
@@ -139,6 +147,12 @@ export const RulesSchema = z.strictObject({
     .optional()
     .describe(
       "Default: extract, sessions read files, search and see git output only through Ork's extract tool: a shell line that starts by reading files is refused with the extract call to make. open: sessions may also read through the shell.",
+    ),
+  reads: z
+    .array(ReadEntrySchema)
+    .optional()
+    .describe(
+      "Extra folders and files the extract tool may read, outside a node's own folder: each an absolute path or ~/…, never / or the home folder. Default: none. A workflow's list replaces the project's. The deny lists still apply.",
     ),
   sessions: SessionsRuleSchema.optional(),
   agents: z

@@ -14,7 +14,7 @@ where it applies; this register is the list to decide from.
 - A **chore** is upkeep on the repository rather than on Ork.
 
 Add an entry in the change that finds it, and remove it in the change that
-closes it. Ids are never reused: the next limit is L582, and the next chore is
+closes it. Ids are never reused: the next limit is L583, and the next chore is
 C20 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
 can each take the next one; `tools/decisions/renumber.ts` moves the ids a change
 adds that a fetched ref already has before the change is rebased). At a review,
@@ -274,18 +274,6 @@ them are L464 to L482, L497 to L502, L534 to L539 and L560 to L563, in
   `omp` among its drivers (as L454 for `codex`). Dropping the built-ins'
   `maxTurns` for the token caps, or not offering a driver the built-ins refuse,
   would close both.
-- **G51 · A node has no allowed way to read outside its worktree.** With
-  `reading: extract-only`, the Bash hook refuses `grep` and points to `extract`,
-  which reads only inside the node's own folder, so a node that needs a file
-  elsewhere (a sibling `ork-benchmarks` folder, a `/tmp` log, an installed
-  tool's binary) has no allowed way to read it, and stops rather than work
-  around the hook. Seen in feedback 33e7ada4d174 (`omp`'s chunk frame, in its
-  installed binary) and four `extract` refusals of a path outside the folder.
-  Widening `extract` to named folders outside the worktree, or a per-node list
-  of readable paths, would close it, but it loosens a security boundary, so it
-  has an RFC first:
-  [RFC-030](../rfcs/active/RFC-030-reads-outside-the-worktree.md), accepted
-  (option B, a `reads:` list); not built.
 
 ## Limits
 

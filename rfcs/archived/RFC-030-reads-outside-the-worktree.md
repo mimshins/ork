@@ -1,6 +1,6 @@
 # RFC-030 — Reading outside a node's worktree
 
-- **Status:** Accepted
+- **Status:** Implemented
 - **Date:** 2026-12-03
 - **Supersedes:** —
 - **Superseded by:** —
