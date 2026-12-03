@@ -113,6 +113,9 @@ export default defineConfig({
     // A third-party skill kept byte for byte (see its PROVENANCE.md).
     ".ai/skills/security-audit/**",
     ".claude/skills/security-audit/**",
+    ".agents/skills/security-audit/**",
+    ".omp/skills/security-audit/**",
+    ".opencode/skills/security-audit/**",
   ],
   rules: {
     "typescript/no-explicit-any": "error",

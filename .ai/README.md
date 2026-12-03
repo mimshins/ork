@@ -8,8 +8,12 @@ would still stand on their own
 ([ADR-001](../decisions/ADR-001-spec-driven-development.md)).
 
 Entry point for agents: [`AGENTS.md`](../AGENTS.md), the only instruction
-source. Tool adapters are pointers only: `CLAUDE.md` (`@AGENTS.md`) and the
-symlinks `.claude/skills` → `.ai/skills` and `.claude/agents` → `.ai/agents`.
+source. Tool adapters are pointers only: `CLAUDE.md` (`@AGENTS.md`) and symlinks
+into this layer, one folder per tool, so every tool reads one origin:
+`.claude/skills`, `.opencode/skills`, `.omp/skills` and `.agents/skills` →
+`.ai/skills`, and `.claude/agents`, `.opencode/agents` and `.omp/agents` →
+`.ai/agents`. A pointer never holds content; add a tool by linking its folder,
+never by copying a file.
 
 `.ai/` is also a Claude Code plugin, `ork-dev`, listed in the repository's
 marketplace, so a contributor can take these skills and agents into Claude Code
