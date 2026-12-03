@@ -81,7 +81,7 @@ comma-separated on one line, and `--json` prints them. `clean`'s own `--run` and
 `ork link [tools…]` makes `.ork/agents` and `.ork/skills` the origin other tools
 read ([ADR-031](../../decisions/ADR-031-ork-is-the-origin.md)): each named
 tool's agents and skills folders, from the layout registry (`claude`, `agents`,
-`opencode`, `ai`), become relative links to them.
+`opencode`, `omp`, `ai`), become relative links to them.
 
 - In an attached project it links nothing and says so, and `ork doctor` skips
   the link checks: Ork writes nothing into its repository.

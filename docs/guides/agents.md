@@ -117,8 +117,8 @@ kept    .ai/agents is a real folder, left as it is
 ```
 
 With no tools named, `ork link` links the ones your project already uses (it has
-a `.claude/`, `.opencode/`, `.agents/` or `.ai/` folder); name them to add
-others:
+a `.claude/`, `.opencode/`, `.omp/`, `.agents/` or `.ai/` folder); name them to
+add others:
 
 ```sh
 ork link claude opencode

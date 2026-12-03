@@ -51,7 +51,10 @@ const agentMd = (
 ): string =>
   `---\nname: ${name}\ndescription: ${description}\n---\n\n${role}\n`;
 
-/** A project whose `.claude/agents` and `.opencode/agents` link to `.ai/agents`. */
+/**
+ * A project whose `.claude`, `.opencode` and `.omp` agents link to
+ * `.ai/agents`.
+ */
 const linkedProject = (): { root: string; home: string } => {
   const root = temp("ork-agents-");
   const home = temp("ork-home-");
@@ -67,6 +70,8 @@ const linkedProject = (): { root: string; home: string } => {
   mkdirSync(path.join(root, ".opencode"));
   symlinkSync("../.ai/agents", path.join(root, ".claude/agents"));
   symlinkSync("../.ai/agents", path.join(root, ".opencode/agents"));
+  mkdirSync(path.join(root, ".omp"));
+  symlinkSync("../.ai/agents", path.join(root, ".omp/agents"));
   put(path.join(home, ".ork/agents/reviewer.md"), agentMd("reviewer", "Mine."));
   put(path.join(home, ".ork/agents/helper.md"), agentMd("helper", "Help."));
   put(path.join(root, ".ork/agents/broken.md"), agentMd("broken", "B."));
@@ -132,7 +137,7 @@ describe("the agent catalog", () => {
         "reviewer",
         "project",
         ".ai/agents/reviewer.md",
-        [".opencode/agents", ".claude/agents"],
+        [".omp/agents", ".opencode/agents", ".claude/agents"],
         undefined,
       ],
     ]);

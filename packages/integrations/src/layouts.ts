@@ -43,6 +43,12 @@ export const AGENT_TOOL_LAYOUTS: readonly AgentToolLayout[] = [
     skills: ".opencode/skills",
   },
   {
+    id: "omp",
+    name: "Oh My Pi",
+    agents: ".omp/agents",
+    skills: ".omp/skills",
+  },
+  {
     id: "ai",
     name: ".ai knowledge layer",
     agents: ".ai/agents",

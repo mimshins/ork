@@ -17,3 +17,9 @@ What lands on `main` is listed here until it ships.
   already did before redoing it. Follow-ups added before this, and ones with no
   files listed, show no line
   ([follow-ups](../guides/follow-ups.md#reading-and-closing-them)).
+
+- **`ork link` and `ork agents list` know Oh My Pi's folders.** A project's
+  `.omp/agents` and `.omp/skills`, linked to a shared origin such as `.ai/`, now
+  show as routes to an agent in `ork agents list`, and `ork link omp` links them
+  to `.ork/` as it does for Claude Code and OpenCode
+  ([agents](../guides/agents.md#linking-your-tools-to-ork)).

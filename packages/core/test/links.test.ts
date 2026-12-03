@@ -120,7 +120,7 @@ describe("linking tool folders to .ork/", () => {
   it("names the tools it knows when given another", () => {
     expect(linkTools(temp("ork-link-"), ["claude", "vim"])).toEqual({
       ok: false,
-      error: "Unknown tool vim; known: claude, agents, opencode, ai.",
+      error: "Unknown tool vim; known: claude, agents, opencode, omp, ai.",
     });
   });
 });
