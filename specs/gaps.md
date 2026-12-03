@@ -112,9 +112,6 @@ Ork's own workflows (`.ork/`, 2026-11-08), to decide at the next review:
   normalized from the CLI. `ork onboard` reaches it through the hidden
   `ork __onboard canon` and `finish` ([verbs](./cli/onboard-verbs.md#canon)); no
   public command does.
-- **G20 · The walk calls a loop "out of rounds" after two.** It stops walking a
-  loop after two rounds whatever its `maxRounds`, and labels the path as if the
-  rounds ran out.
 - **G21 · Ork doesn't check a report field written as JSON Schema.** A list of
   objects such as `build`'s `decisions` is required in the report's schema, but
   only the driver's structured output enforces it: Ork's own declared-output
@@ -145,14 +142,6 @@ Ork's own workflows (`.ork/`, 2026-11-08), to decide at the next review:
   reads the leader's session uncached; (4) that the structured report still
   comes back with `--tools Read,Grep,Glob`.
 - **G28 · An experiment has no way out.** Nothing promotes or removes one.
-- **G31 · A tool error is filed without its reason.** When a call to one of
-  Ork's tools fails, Ork files `ork/bug` feedback at medium severity, saying
-  "the node's events show the call". The event keeps only `isError`, not the
-  error text, so nobody can tell an Ork failure from an input Ork refused. Two
-  items on 2026-11-12 were refusals of the model's own input: `child` passed to
-  `spawn_worker`, and a `report` with a field of the wrong type. Keeping the
-  refusal's text (scrubbed) in the evidence, and filing a refused input against
-  the workflow rather than against Ork, would close it.
 - **G32 · One session secret for every browser of an `ork ui`, with no expiry.**
   The cookie holds a secret made once per `ork ui` start and shared by every
   browser signed in to it, so one browser cannot be signed out or expire alone;

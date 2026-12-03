@@ -24,12 +24,24 @@ export type WalkPlan = {
   reading: ReadonlySet<string>;
   /** Each loop edge, and the nodes that loop with it. */
   loopGroups: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Each loop edge's own `maxRounds`; the walked graph cuts them. */
+  rounds: ReadonlyMap<string, number>;
   /** When the walk runs out of time, by `performance.now()`. */
   deadline: number;
   tally: WalkTally;
   /** Node id, then the history of first rounds its second round branches for. */
   secondRounds: Map<string, string>;
 };
+
+/** Each loop edge's `maxRounds`, as written. */
+export const roundsOf = (graph: CompiledGraph): ReadonlyMap<string, number> =>
+  new Map(
+    graph.edges.flatMap(edge =>
+      edge.maxRounds === undefined
+        ? []
+        : [[linkOf(edge), edge.maxRounds] as const],
+    ),
+  );
 
 /** Each watched node's condition, parsed. */
 export const untilsOf = (graph: CompiledGraph): ReadonlyMap<string, Expr> =>

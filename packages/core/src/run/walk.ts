@@ -27,6 +27,7 @@ import { BRANCHING_ROUNDS, createPath, type Decision } from "./walk-path.ts";
 import {
   loopGroupsOf,
   readers,
+  roundsOf,
   untilsOf,
   untilsReadingOthers,
   type WalkPlan,
@@ -229,6 +230,7 @@ export const walkWorkflow = async (
     untils: untilsOf(graph),
     reading: readers(graph),
     loopGroups: loopGroupsOf(graph),
+    rounds: roundsOf(graph),
     deadline,
     tally,
     secondRounds: new Map(),

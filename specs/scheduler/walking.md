@@ -108,7 +108,10 @@ more than once on a path too, and the same holds for it. What this could hide is
 held back (see [what it reports](#what-it-reports)).
 
 When a loop runs out, the scripted human answers each way: `stop`, `again` and
-`onward`. `again` is offered once per loop edge on a path, so a path ends.
+`onward`. `again` is offered once per loop edge on a path, so a path ends. A
+path says it "ran out of rounds" only when the loop's own `maxRounds` is 2 or
+less; a longer one is said to have "went 2 of its N rounds, as far as the walk
+goes", since the walk stopped it, not the loop.
 
 ## Watched nodes
 

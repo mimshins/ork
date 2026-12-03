@@ -69,8 +69,21 @@ const createChoices = (given: readonly Decision[]) => {
   };
 };
 
+/** The loop's own round count when the walk cuts it short, as its words. */
+const roundsSaid = (
+  question: string,
+  rounds: ReadonlyMap<string, number>,
+): string => {
+  const link = /^The loop (.+ -> .+?) used all/u.exec(question)?.[1];
+  const real = link === undefined ? undefined : rounds.get(link);
+  return real !== undefined && real > BRANCHING_ROUNDS
+    ? `went ${String(BRANCHING_ROUNDS)} of its ${String(real)} rounds, as far as the walk goes`
+    : "ran out of rounds";
+};
+
 const scriptedHuman = (
   choices: ReturnType<typeof createChoices>,
+  rounds: ReadonlyMap<string, number>,
 ): HumanChannel => {
   const asked = new Map<string, number>();
   return {
@@ -86,7 +99,8 @@ const scriptedHuman = (
       const index = choices.choose(
         `ask:${question}:${String(times)}`,
         open.length,
-        at => `${nodeId} ran out of rounds: ${open[at]?.id ?? ""}`,
+        at =>
+          `${nodeId} ${roundsSaid(question, rounds)}: ${open[at]?.id ?? ""}`,
       );
       return Promise.resolve(open[index]?.id ?? LOOP_CHOICES.stop);
     },
@@ -238,7 +252,7 @@ export const createPath = (plan: WalkPlan, given: readonly Decision[]) => {
       // Nothing reads it: a stand-in does no work anywhere.
       cwd: ".",
       executors: executorsFor(graph, standIn(plan, choices, outputs)),
-      human: scriptedHuman(choices),
+      human: scriptedHuman(choices, plan.rounds),
       onEvent,
     },
     decisions: choices.decisions,

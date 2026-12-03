@@ -14,3 +14,7 @@ What lands on `main` is listed here until it ships.
   before, and a message queued for it is dropped as it was. `codex` and `omp`
   have no turn limit and are not affected
   ([why a node stopped](../guides/why-a-node-stopped.md#turn-limit)).
+- **A walk no longer says a long loop ran out of rounds.** The walk follows two
+  rounds of a loop whatever its `maxRounds`; a path through a loop allowed more
+  than two now reads `went 2 of its N rounds, as far as the walk goes`, not
+  `ran out of rounds`.

@@ -750,7 +750,7 @@ describe("what a walk won't claim", () => {
 });
 
 /** Two builders, one chosen by an input, and a join that loops back. */
-const twoBuilders = () =>
+const twoBuilders = (rounds = 2) =>
   graphOf(
     [
       "task: { type: tool.shell, command: 'true', allow: ['true'] }",
@@ -770,8 +770,8 @@ const twoBuilders = () =>
       "{ from: engine, to: a11y, when: 'ok && inputs.ui' }",
       "review -> reviews",
       "a11y -> reviews",
-      "{ from: reviews, to: build, when: \"!all(statuses, 'pass') && !inputs.engine\", maxRounds: 2 }",
-      "{ from: reviews, to: engine, when: \"!all(statuses, 'pass') && inputs.engine\", maxRounds: 2 }",
+      `{ from: reviews, to: build, when: "!all(statuses, 'pass') && !inputs.engine", maxRounds: ${String(rounds)} }`,
+      `{ from: reviews, to: engine, when: "!all(statuses, 'pass') && inputs.engine", maxRounds: ${String(rounds)} }`,
       "{ from: reviews, to: docs, when: \"all(statuses, 'pass')\" }",
     ],
     [
@@ -809,6 +809,18 @@ describe("rounds a branch doesn't run in", () => {
           "reviews ran out of rounds: stop",
         ],
       }),
+    );
+  });
+
+  it("says a loop it cut short went two rounds of its own, not that it ran out", async () => {
+    const result = await walkWorkflow(twoBuilders(5));
+    const said = result.endings.flatMap(({ choices }) => choices);
+
+    expect(said).toContain(
+      "reviews went 2 of its 5 rounds, as far as the walk goes: stop",
+    );
+    expect(said.filter(choice => choice.includes("ran out of rounds"))).toEqual(
+      [],
     );
   });
 });
