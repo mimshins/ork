@@ -18,6 +18,7 @@ import { redact } from "../feedback/redact.ts";
 import type { FollowUpRows } from "../store/follow-ups.ts";
 import { fileFollowUps } from "./file.ts";
 import { githubFollowUps } from "./github.ts";
+import { headOf } from "./since.ts";
 import type {
   FollowUp,
   FollowUpFor,
@@ -197,6 +198,7 @@ export const followUpStore = (options: FollowUpStoreOptions): FollowUpStore => {
         rows.putFollowUp(merged);
         return { followUp: merged, merged: true };
       }
+      const head = headOf(worktree);
       const fresh: FollowUp = {
         id: newId(),
         project,
@@ -211,6 +213,7 @@ export const followUpStore = (options: FollowUpStoreOptions): FollowUpStore => {
         ...(input.ref === undefined ? {} : { ref: input.ref }),
         ...(input.draft === undefined ? {} : { draft: input.draft }),
         ...(input.steps === undefined ? {} : { steps: input.steps }),
+        ...(head === undefined ? {} : { at: head }),
         place: "store",
         createdAt: at,
         updatedAt: at,

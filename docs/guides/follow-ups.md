@@ -62,7 +62,7 @@ Every follow-up has an id; the first six characters are enough (`4f2a1c`).
 
 ```sh
 ork follow-ups list            # due first, then waiting; --status all adds done and dropped
-ork follow-ups show 4f2a1c     # one whole, with its draft or its steps to copy
+ork follow-ups show 4f2a1c     # one whole, with its draft or its steps to copy, and how many commits since it was written touch its files
 ork follow-ups done 4f2a1c     # a message: you sent it. Use drop when it no longer applies
 ork follow-ups drop 4f2a1c 9c1e07  # several ids (or a,b); one bad id changes none
 ork follow-ups reopen 4f2a1c   # bring a done or dropped one back

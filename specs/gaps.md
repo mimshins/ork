@@ -293,6 +293,16 @@ them are L464 to L482, L497 to L502, L534 to L539 and L560 to L563, in
   `omp` among its drivers (as L454 for `codex`). Dropping the built-ins'
   `maxTurns` for the token caps, or not offering a driver the built-ins refuse,
   would close both.
+- **G51 · A node has no allowed way to read outside its worktree.** With
+  `reading: extract-only`, the Bash hook refuses `grep` and points to `extract`,
+  which reads only inside the node's own folder, so a node that needs a file
+  elsewhere (a sibling `ork-benchmarks` folder, a `/tmp` log, an installed
+  tool's binary) has no allowed way to read it, and stops rather than work
+  around the hook. Seen in feedback 33e7ada4d174 (`omp`'s chunk frame, in its
+  installed binary) and four `extract` refusals of a path outside the folder.
+  Widening `extract` to named folders outside the worktree, or a per-node list
+  of readable paths, would close it, but it loosens a security boundary, so it
+  needs an RFC first. Not decided.
 
 ## Limits
 

@@ -80,9 +80,14 @@ pull request URL it is posted on
 
 Also kept: `place` (where it was written out, and its `url`: the issue's, or the
 file), a `note` saying why its status last changed, `takenBy` (the run that took
-it as its brief) and the times it was added and last changed. A follow-up starts
-`due` when its `due` is `now`, otherwise `waiting`. `done` on a message means it
-was **sent**. Every call that changes a status goes through one rule
+it as its brief), `at` (the commit checked out where it was written, when the
+checkout was a git repository) and the times it was added and last changed.
+`show` and a run's brief say how many commits since `at` touch the follow-up's
+`where` files, so a reader checks what later changes already did; a follow-up
+with no `at` or no `where`, or whose commit a rebase removed, says nothing or
+says it is unknown. A follow-up starts `due` when its `due` is `now`, otherwise
+`waiting`. `done` on a message means it was **sent**. Every call that changes a
+status goes through one rule
 ([change.ts](../packages/core/src/follow-ups/change.ts)), the same for the CLI
 and the server: `done` and `drop` start from `waiting` or `due`, `reopen` from
 `done` or `dropped` (back to `due` when it was due `now`, else `waiting`), `due`

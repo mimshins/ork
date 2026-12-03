@@ -94,6 +94,8 @@ export type FollowUp = {
   note?: string;
   /** The run that took it as its brief (`agent`); done when that run publishes. */
   takenBy?: string;
+  /** The commit checked out where it was written, to tell later what changed. */
+  at?: string;
   createdAt: string;
   updatedAt: string;
 };

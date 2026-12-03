@@ -5,7 +5,11 @@
  *   Their text comes from sessions, so escape sequences are stripped first.
  */
 
-import type { FollowUp, FollowUpStatus } from "@krapht/ork-core";
+import {
+  type FollowUp,
+  type FollowUpStatus,
+  sinceNote,
+} from "@krapht/ork-core";
 
 import { plain, style } from "../output.ts";
 
@@ -88,6 +92,7 @@ export const formatFollowUp = (f: FollowUp): string[] => [
   ...(f.where.length === 0
     ? []
     : [`files ${f.where.map(file => plain(file)).join(", ")}`]),
+  ...sinceNote(f),
   ...(f.url === undefined ? [] : [`kept at ${plain(f.url)}`]),
   ...(f.body === "" ? [] : ["", ...linesOf(f.body)]),
   ...(f.draft === undefined

@@ -18,6 +18,7 @@ import {
   placeFiles,
   type ProjectPlace,
   runGh,
+  sinceNote,
   takeFollowUps,
 } from "@krapht/ork-core";
 import type { FollowUpsRule } from "@krapht/ork-schema";
@@ -95,6 +96,7 @@ export const briefOf = (followUps: readonly FollowUp[]): string =>
       `## ${f.title} (${f.id})`,
       ...(f.body === "" ? [] : [f.body]),
       ...(f.where.length === 0 ? [] : [`Files: ${f.where.join(", ")}`]),
+      ...sinceNote(f).map(line => `Age: ${line}`),
     ]),
   ].join("\n");
 

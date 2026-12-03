@@ -44,6 +44,7 @@ export * from "./follow-ups/github.ts";
 export * from "./follow-ups/markdown.ts";
 export * from "./follow-ups/post.ts";
 export * from "./follow-ups/session.ts";
+export * from "./follow-ups/since.ts";
 export * from "./follow-ups/take.ts";
 export * from "./follow-ups/store.ts";
 export * from "./follow-ups/types.ts";
