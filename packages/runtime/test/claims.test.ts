@@ -49,16 +49,23 @@ const tools = (nodeId: string) =>
     ports: { human, claims: claims.port(nodeId, undefined, "/repo") },
   });
 
-/** Calls one tool over JSON-RPC and returns its text. */
-const call = async (nodeId: string, name: string, resource: string) =>
+/** Calls one tool over JSON-RPC with these arguments and returns its text. */
+const callWith = async (
+  nodeId: string,
+  name: string,
+  args: Record<string, string>,
+) =>
   JSON.stringify(
     await handleRpc(tools(nodeId), {
       jsonrpc: "2.0",
       id: 1,
       method: "tools/call",
-      params: { name, arguments: { resource } },
+      params: { name, arguments: args },
     }),
   );
+
+const call = (nodeId: string, name: string, resource: string) =>
+  callWith(nodeId, name, { resource });
 
 describe("the claim tools", () => {
   it("go to nodes that may write while another does", () => {
@@ -89,5 +96,20 @@ describe("the claim tools", () => {
     expect(await call("ui", "claim", "src/a.ts")).toContain(
       "Claimed src/a.ts.",
     );
+  });
+
+  it("take `path` for `resource`, and refuse a call that names neither", async () => {
+    expect(await callWith("api", "claim", { path: "docs/" })).toContain(
+      "Claimed docs.",
+    );
+    expect(await call("ui", "claim", "docs/a.md")).toContain(
+      "Not claimed: api holds docs",
+    );
+    expect(await callWith("api", "release", { path: "docs" })).toContain(
+      "Released docs.",
+    );
+    const refused = await callWith("api", "claim", {});
+    expect(refused).toContain("Invalid arguments, nothing ran:");
+    expect(refused).toContain("Give `resource`");
   });
 });

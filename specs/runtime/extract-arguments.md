@@ -15,7 +15,10 @@ than one chained shell command, and a whole-file Read only to edit, with one
 example call and the two mistakes models made most (more than 8 programs in a
 call, a path outside the folder). The `claim` and `ask_user` lines carry an
 example call too, for the arguments models left out (`resource`, an option's
-`id`). It ships with Ork, so a project's own context need not repeat it.
+`id`). `claim` and `release` also take `path` for `resource`, the field models
+sent in most of their refused calls; a call naming neither is refused as the
+agent's mistake. It ships with Ork, so a project's own context need not repeat
+it.
 
 **Loaded up front.** Claude Code defers MCP tools behind a tool search, and a
 session that has not searched for `extract` reads with Read and the shell
