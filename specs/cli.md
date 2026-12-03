@@ -2,9 +2,9 @@
 
 Status: **Built**: every command below. `ork init`, `ork register`,
 `ork projects`, `ork migrate` (with `--from-agents`), `ork link`,
-`ork validate`, `ork doctor`, `ork run` (a whole workflow, or one node with
-`--node`), `ork ps`, `ork logs`, `ork attach`, `ork tree`, `ork usage` and
-`ork prune` ([usage](./usage.md)), `ork decide`, `ork chat`, `ork relay`
+`ork validate`, `ork format`, `ork doctor`, `ork run` (a whole workflow, or one
+node with `--node`), `ork ps`, `ork logs`, `ork attach`, `ork tree`, `ork usage`
+and `ork prune` ([usage](./usage.md)), `ork decide`, `ork chat`, `ork relay`
 ([links](./messaging/links.md)), `ork stop`, `ork pause`, `ork continue`
 ([run control](./run-control.md)), `ork resume`, `ork watch`
 ([watching](./scheduler/watching.md)), `ork worktrees` (`ork wt`),
@@ -81,6 +81,7 @@ ork migrate --from-agents a,b [--reviewer r] [--name n]  # draft a gated workflo
 ork link [tools…] [--check]      # point tools' agents and skills folders (.claude/agents, …) at .ork/
 ork doctor                       # node, git (and a first commit), every agent driver and integration (its own login check), links, a CLAUDE.md or AGENTS.md under .ork/ (a warning)
 ork validate [<wf>…] [--paths] [--json] [--driver <id>] [--allow-unproven <id>]   # schema, graph, project rules, agents and skill/context references, with yaml line numbers, then a walk of every way through; `--paths` lists each ending (the walk line points to it); with no file, the project's triggers too; each session node is checked against its driver (`--driver`, else the one a run would take; [driver fit](./graph-compiler.md#driver-fit))
+ork format [<wf>…] [--check]         # rewrite workflow files in canonical form, the way Ork writes them (with no file, every workflow in `.ork/workflows/`); `--check` writes nothing and exits 1 when a file would change; a file that does not load is left as it was
 ork agents list [--source builtin|user|project] [--limit n] [--ids] [--json] | show <name> [--json]   # the agents nodes can take, and where each comes from
 ork agents add <name> [--description d] [--model m] [--from <agent>] [--user] | rm <name> [--user]
 ork run <wf> [--input k=v] [--driver <id>] [--in-place] [--allow-dirty] [--json] [--detach] [--verbose] [--allow-unproven <id>]  # <wf>: a file, a name in .ork/workflows/, or ork:<name>

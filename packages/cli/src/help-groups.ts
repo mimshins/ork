@@ -30,6 +30,7 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
     title: "Workflows",
     commands: [
       { name: "validate", short: "Check workflow files" },
+      { name: "format", short: "Write workflow files in canonical form" },
       { name: "run", short: "Run a workflow, or one node of it" },
       { name: "agents", short: "List, show, add and remove agents" },
       { name: "context", short: "Show what a node's session loads" },

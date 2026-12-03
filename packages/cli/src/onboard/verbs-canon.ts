@@ -12,15 +12,20 @@ import { plainPathInside, writePlainFile } from "@krapht/ork-core";
 import { parseWorkflow, serializeWorkflow } from "@krapht/ork-schema";
 
 export type CanonResult =
-  | { file: string; status: "canonical" | "rewrote" }
+  | { file: string; status: "canonical" | "rewrote" | "differs" }
   | { file: string; status: "failed"; reason: string };
 
 /**
- * Rewrites one file under `base` through the serializer when its text differs.
- * `base` is where a link is refused from: a file with a link on its way (or
- * outside `base`) is never read or written.
+ * Rewrites one file under `base` through the serializer when its text differs
+ * (`write: false` only says so, `differs`). `base` is where a link is refused
+ * from: a file with a link on its way (or outside `base`) is never read or
+ * written.
  */
-export const canonFile = (base: string, file: string): CanonResult => {
+export const canonFile = (
+  base: string,
+  file: string,
+  write = true,
+): CanonResult => {
   const absolute = path.resolve(base, file);
   if (!plainPathInside(base, absolute)) {
     return {
@@ -46,6 +51,7 @@ export const canonFile = (base: string, file: string): CanonResult => {
   }
   const canonical = serializeWorkflow(parsed.workflow);
   if (canonical === text) return { file, status: "canonical" };
+  if (!write) return { file, status: "differs" };
   const written = writePlainFile(base, absolute, canonical, file);
   return written.ok
     ? { file, status: "rewrote" }
@@ -56,4 +62,5 @@ export const canonFile = (base: string, file: string): CanonResult => {
 export const canonFiles = (
   base: string,
   files: readonly string[],
-): CanonResult[] => files.map(file => canonFile(base, file));
+  write = true,
+): CanonResult[] => files.map(file => canonFile(base, file, write));

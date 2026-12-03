@@ -11,3 +11,8 @@ What lands on `main` is listed here until it ships.
   boolean, in place of `Invalid input`. Upgrade: a workflow whose default has
   the wrong type now fails to load; write the default as the type the input
   declares, or fix the `type`.
+- **`ork format` writes a workflow file in canonical form.** Until now only
+  `ork onboard` could. `ork format [file…]` (every workflow in `.ork/workflows/`
+  with no file) rewrites keys and style the way Ork writes them, and `--check`
+  writes nothing and exits 1 when a file would change
+  ([checking](../guides/writing-workflows/checking.md#writing-a-file-in-canonical-form)).

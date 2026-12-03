@@ -49,3 +49,12 @@ it tried, and a run can still do something it didn't:
 
 For the full rules: [the graph compiler](../../../specs/graph-compiler.md) and
 [walking every way through](../../../specs/scheduler/walking.md).
+
+## Writing a file in canonical form
+
+`ork format` rewrites workflow files the way Ork writes them: the keys in Ork's
+order, one style for lists and strings. With no file it does every workflow in
+`.ork/workflows/`, and it prints `canonical`, `rewrote` or, under `--check`,
+`differs` for each. `ork format --check` changes nothing and exits 1 when a file
+would change, for a check before you commit. A file that does not load is left
+as it was, with the reason on stderr; the others are still done.

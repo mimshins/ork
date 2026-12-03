@@ -105,11 +105,6 @@ Ork's own workflows (`.ork/`, 2026-11-08), to decide at the next review:
   size, nor the node's model, budget or permissions.
 - **G17 · A project can't set `verify:` as a default.** Project defaults take a
   `before:` step only, so a gate such as `pnpm check` repeats on each node.
-- **G18 · No command writes a workflow in canonical form.** The serializer is
-  only reachable from the schema package, so a hand-written file can't be
-  normalized from the CLI. `ork onboard` reaches it through the hidden
-  `ork __onboard canon` and `finish` ([verbs](./cli/onboard-verbs.md#canon)); no
-  public command does.
 - **G21 · Ork doesn't check a report field written as JSON Schema.** A list of
   objects such as `build`'s `decisions` is required in the report's schema, but
   only the driver's structured output enforces it: Ork's own declared-output

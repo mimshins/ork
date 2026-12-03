@@ -29,6 +29,9 @@ export const main: CommandDef = withShortFlags(
       migrate,
       link,
       // Loaded on use: only a check of a workflow file needs it.
+      // Loaded on use, like `ork validate`.
+      format: () =>
+        import("./commands/format.ts").then(module => module.format),
       validate: () =>
         import("./commands/validate.ts").then(module => module.validate),
       agents,

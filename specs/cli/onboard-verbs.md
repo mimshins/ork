@@ -160,7 +160,7 @@ each of the writer's up to 4 sessions.
 `canonical <file>` or `rewrote <file>`. A file that does not parse or fails the
 schema is left as it was, with `<file>: <reason>` on stderr; the others are
 still done, and the exit is 1. A link is refused. Exit 0 when every file is
-canonical now. This is the only way the CLI reaches the serializer (G18).
+canonical now. `ork format` is the same rewrite for people ([CLI](../cli.md)).
 
 ### finish
 
