@@ -1,6 +1,6 @@
 # RFC-030 — Reading outside a node's worktree
 
-- **Status:** Draft
+- **Status:** Accepted
 - **Date:** 2026-12-03
 - **Supersedes:** —
 - **Superseded by:** —
@@ -88,10 +88,12 @@ the person answers allow or deny, once or for the run
 
 ## Decision
 
-_Not decided. Recommendation: Option B, with the home folder and `/` refused as
-entries, and `reads:` surfaced by `ork validate` and `ork context explain` so a
-person sees what a node may read. Option A stays the default when the list is
-empty, so nothing changes for a workflow that does not use it._
+Option B, accepted by the maintainer on 2026-12-03 (the RFC's recommendation). A
+`reads:` list names extra read-only folders and files that `extract` may read.
+The home folder and `/` are refused as entries, and `ork validate` and
+`ork context explain` show what a node may read. Option A stays the default when
+the list is empty, so a workflow that does not use it changes nothing. The open
+questions are settled below. Any of them can be revisited in the plan.
 
 ## Consequences
 
@@ -106,9 +108,12 @@ empty, so nothing changes for a workflow that does not use it._
 
 ## Open questions
 
-- Is a per-workflow list enough, or does one node need its own?
-- Should an entry allow a folder only, or single files (a log) as well?
-- Should a `/tmp` path made by an earlier node of the same run be readable
-  without listing it, since that is where two of the four refusals came from?
-- Does the deny list of the project's `.claude/settings.json` apply to the extra
-  folders (it is resolved from the session's folder today)?
+Settled with the decision; the plan may revisit them.
+
+- A per-workflow list, with the project's as a default. A node-level list waits
+  for a case that needs it.
+- An entry is a folder or a single file (a log).
+- A path made by an earlier node of the same run is not readable unless listed:
+  a run's own folder is the place to leave a file for the next node.
+- The project's `.claude/settings.json` deny list and the built-in deny list
+  apply to the extra roots as to the session's folder.
