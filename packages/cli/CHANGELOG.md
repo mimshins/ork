@@ -1,5 +1,20 @@
 # @krapht/ork
 
+## 1.0.0-alpha.32
+
+### Patch Changes
+
+- [`7b699ee`](https://github.com/mimshins/ork/commit/7b699eefa54f4a7e8b09cc625868023a18a72193) Thanks [@mimshins](https://github.com/mimshins)! - A node that reaches its `maxTurns` is now resumed once, asked only for its
+  report (what is done and what is not), so its round ends with that account
+  instead of a bare turn-limit failure.
+
+- [`8eeef79`](https://github.com/mimshins/ork/commit/8eeef79014da20cb70bf2c355a450d3a4aab27db) Thanks [@mimshins](https://github.com/mimshins)! - A walk's paths no longer say a loop "ran out of rounds" when the walk, not the
+  loop's `maxRounds`, stopped it after two.
+
+- [`a6c2d4c`](https://github.com/mimshins/ork/commit/a6c2d4c7287dea4cea31944c4cafd6b316bfa665) Thanks [@mimshins](https://github.com/mimshins)! - A project or workflow can list extra folders and files under `reads:`, which the
+  `extract` tool's `read` step may read outside a node's own folder.
+  `ork context explain` shows them.
+
 ## 1.0.0-alpha.31
 
 ### Patch Changes
