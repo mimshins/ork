@@ -33,5 +33,5 @@ created: 2026-12-03
 
 - After 2026-12-06 04:00 UTC: remove the `minimumReleaseAgeExclude` list and
   close C19 in `specs/gaps.md`, then check `pnpm install --frozen-lockfile`.
-- Delete this file once that is done and alpha.31 is released.
+- Delete this file once that is done. Alpha.31 and alpha.32 are released.
 - Release flow notes are already in `runbook/development/release/`.

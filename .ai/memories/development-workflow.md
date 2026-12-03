@@ -146,3 +146,14 @@ AI or agent attribution line. Do not bypass it with `--no-verify`.
 - `export * from` an adapter module in the runtime's `index.ts` makes every new
   export in that module public. Keep package-internal helpers in a module the
   entry point does not export (such as `session-file.ts`).
+- A duplex tool (Claude Code, `--input-format stream-json`) takes a resumed
+  leg's message on stdin: a leg that only resumes with `--resume` waits for one
+  and hangs. The runner's stand-in tests passed while a real `claude` hung, so a
+  change to how a session resumes needs one real, cheap run (haiku, a few
+  cents).
+- A source file is capped at 300 lines (`max-lines`), a spec at 280, and a guide
+  at 200 before it must be a hub plus chunks; `docs/guides/project-rules.md` and
+  `skills-and-context.md` sit at 200, so put new text in a chunk.
+- Piping `pnpm check` into `head` or `grep -m` truncates it and gives a false
+  exit code; write it to a file (`pnpm -s check > /tmp/check.log 2>&1`) and read
+  that.
