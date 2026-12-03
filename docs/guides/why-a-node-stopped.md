@@ -63,7 +63,10 @@ The node used all of its `maxTurns` (OpenCode's `steps`, Command Code's exit 8,
 Claude Code's `error_max_turns`). **Who acts:** the workflow. **What to do:**
 raise `maxTurns`, or give the node a smaller task. After `ork resume` the node
 has the whole new `maxTurns` again. `codex` and `omp` have no turn limit, so
-`ork validate` refuses `maxTurns` on them ([drivers](./drivers.md)).
+`ork validate` refuses `maxTurns` on them ([drivers](./drivers.md)). Before it
+ends the node, Ork resumes the session once and asks only for its report, what
+is done and what is not; a node that hands one in ends with it (a failure report
+shows as a reported failure), and one that still hands in nothing ends here.
 
 ## Budget limit
 

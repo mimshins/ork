@@ -37,13 +37,16 @@ export type Leg =
   | {
       /**
        * `deferred`: the hold hook deferred a call; `continued`: a message
-       * waits.
+       * waits, or (with a `prompt`) the session hit its turn limit and is sent
+       * back once for its report.
        */
       kind: "deferred" | "continued";
       sessionId: string;
       usage: SessionUsage;
       /** Its result, yielded only if the session never resumes. */
       last: RuntimeEvent;
+      /** What the resumed leg is asked, in place of a queued message. */
+      prompt?: string;
     }
   | {
       kind: "failed";
@@ -62,6 +65,11 @@ export type StepInput = {
   deferred: () => boolean;
   /** Whether a message waits for the next leg, so the result is not the end. */
   withhold: () => boolean;
+  /**
+   * Whether a session that hits its turn limit with no report may still be sent
+   * back once, asking only for its report (G30). Unset: never.
+   */
+  salvage?: () => boolean;
   /**
    * The report handed in through Ork's `report` tool, when the session has it:
    * the session's report then, whatever the tool's result line says.
@@ -122,6 +130,10 @@ export const tokenCapEnd = (
     : { type: "session.finished", outcome: settled(capped, input) };
 };
 
+/** What a session is asked after it hit its turn limit with no report. */
+export const SALVAGE_PROMPT =
+  "You reached your turn limit. Do no more work: hand in your report now, saying what is done and what is not, with status fail if the task is not finished.";
+
 /** The kinds of a session that ended well, so a queued message continues it. */
 const wentWell = (kind: EndKind | undefined): boolean =>
   kind === "done" || kind === "reported_failure" || kind === "no_report";
@@ -163,6 +175,20 @@ export const legStep = (
       ended = { kind: "deferred", sessionId, usage: own, last };
     } else if (input.withhold() && wentWell(end?.kind)) {
       ended = { kind: "continued", sessionId, usage: own, last };
+    } else if (
+      !stopped &&
+      input.salvage?.() === true &&
+      end?.kind === "turn_limit" &&
+      last.outcome.report === null &&
+      sessionId !== ""
+    ) {
+      ended = {
+        kind: "continued",
+        sessionId,
+        usage: own,
+        last,
+        prompt: SALVAGE_PROMPT,
+      };
     } else {
       events.push(last);
       ended = { kind: "finished" };

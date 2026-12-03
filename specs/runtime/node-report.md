@@ -26,6 +26,14 @@ A session node ends with a report, held to one JSON Schema:
   read as an option or a refspec is dropped.
 - A session without a valid report has `report: null`; the scheduler treats it
   as `fail`.
+- A session that ends `turn_limit` with no report and a session id is resumed
+  once with `SALVAGE_PROMPT`
+  ([leg-step.ts](../../packages/runtime/src/leg-step.ts), G30): do no more work,
+  hand in a report saying what is done and what is not, status `fail` if
+  unfinished. A report it hands in decides the end as for any session; a second
+  `turn_limit` ends it as before. `budget_limit`, an error, a stop and a
+  leader's question fork (which fails to the person by design) get no such leg,
+  and a message queued for the session is dropped, as it was at a limit.
 
 How the report reaches Ork depends on the driver's `reportSchema` capability
 ([drivers](../runtime.md#the-drivers)):

@@ -184,20 +184,53 @@ const slowWire: CliAdapter = {
   },
 };
 
+/** The stand-in whose every result hits the turn limit, a resumed leg's too. */
+const alwaysCapped: CliAdapter = {
+  ...adapter,
+  decode: line => {
+    const decoded = decode(line);
+    for (const event of decoded.events) {
+      if (event.type === "session.finished") {
+        event.outcome.subtype = "error_max_turns";
+      }
+    }
+    return decoded;
+  },
+};
+
+/** The results among `events`. */
+const outcomes = (events: RuntimeEvent[]) =>
+  events.flatMap(event =>
+    event.type === "session.finished" ? [event.outcome] : [],
+  );
+
 describe("the session runner, when a session ends early", () => {
-  it("does not continue an errored session with a queued message", async () => {
+  it("sends a session at its turn limit back for its report, not with a queued message", async () => {
     const session = createSessionRuntime(adapter).start(
       { ...spec, prompt: "Fail fast" },
       { human },
     );
     session.send("Also add tests");
     const events = await collect(session.events);
+    expect(events.map(e => e.type)).toEqual([
+      "session.started",
+      "session.finished",
+    ]);
+    const [outcome] = outcomes(events);
+    const text = outcome?.text;
+    expect(text).toContain("You reached your turn limit");
+    expect(text).toContain("(resumed: s1)");
+    expect(text).not.toContain("Also add tests");
+    expect(events.at(-1)).toMatchObject({ outcome: { usage: { turns: 2 } } });
+  });
+
+  it("asks a session at its turn limit once only, and ends it as it ended", async () => {
+    const events = await collect(
+      createSessionRuntime(alwaysCapped).start(spec, { human }).events,
+    );
+    expect(outcomes(events)).toHaveLength(1);
     expect(events.at(-1)).toMatchObject({
-      outcome: {
-        subtype: "error_max_turns",
-        text: "Fail fast (resumed: -)",
-        usage: { turns: 1 },
-      },
+      outcome: { subtype: "error_max_turns", usage: { turns: 2 } },
     });
   });
 

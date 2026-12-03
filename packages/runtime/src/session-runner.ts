@@ -160,6 +160,7 @@ export const createSessionRuntime = (
           ...adapter.context.env(spec),
           ...wired.env,
         };
+        let salvaged = false;
         const shared: LegShared = {
           adapter,
           bin,
@@ -182,6 +183,7 @@ export const createSessionRuntime = (
           pending,
           deferred: () => deferring !== undefined,
           withhold: () => input === undefined && queued.length > 0,
+          salvage: () => !salvaged && spec.fork !== true,
           ...(byTool ? { reported: () => reported } : {}),
           attach: attached => {
             io = attached;
@@ -257,11 +259,16 @@ export const createSessionRuntime = (
           }
           deferredFor =
             leg.kind === "deferred" ? (reason ?? "pause") : undefined;
+          if (leg.kind === "continued" && leg.prompt !== undefined) {
+            // Asked only for its report: a queued message is dropped, as at a limit.
+            salvaged = true;
+            queued.length = 0;
+          }
           legSpec =
             leg.kind === "continued"
               ? {
                   ...resumed(spec, sessionId),
-                  prompt: queued.splice(0).join("\n\n"),
+                  prompt: leg.prompt ?? queued.splice(0).join("\n\n"),
                 }
               : resumed(spec, sessionId);
         }

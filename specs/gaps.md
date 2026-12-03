@@ -14,7 +14,7 @@ where it applies; this register is the list to decide from.
 - A **chore** is upkeep on the repository rather than on Ork.
 
 Add an entry in the change that finds it, and remove it in the change that
-closes it. Ids are never reused: the next limit is L580, and the next chore is
+closes it. Ids are never reused: the next limit is L582, and the next chore is
 C20 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
 can each take the next one; `tools/decisions/renumber.ts` moves the ids a change
 adds that a fetched ref already has before the change is rebased). At a review,
@@ -145,14 +145,6 @@ Ork's own workflows (`.ork/`, 2026-11-08), to decide at the next review:
   reads the leader's session uncached; (4) that the structured report still
   comes back with `--tools Read,Grep,Glob`.
 - **G28 · An experiment has no way out.** Nothing promotes or removes one.
-- **G30 · A session at its turn limit hands in nothing.** A worker that reaches
-  `maxTurns` ends `turn_limit` with no report, and its round fails, though its
-  work is in its checkout. With `session: resume`, the owner sends it back and
-  the resumed session re-reads everything to hand in a report: engine's round 3
-  in run `c93e5bd3` (2026-11-12) took 3 turns to do that. Each of the last three
-  builds hit the limit once or twice. At the limit, Ork could resume the session
-  once, briefly, asking only for its report (what is done, what is not), and end
-  the round with that.
 - **G31 · A tool error is filed without its reason.** When a call to one of
   Ork's tools fails, Ork files `ork/bug` feedback at medium severity, saying
   "the node's events show the call". The event keeps only `isError`, not the
@@ -606,6 +598,13 @@ Found closing the list QA follow-ups (list filters):
 - **L387 · Graph zoom and pan buttons don't declare their keys.** Their tips
   show `+`, `-`, `0` and the arrows, but `IconButton` sets no
   `aria-keyshortcuts` from its `keys`, as the panel buttons do.
+- **L581 · The turn-limit report request is tested on stand-ins only.** A
+  session at its turn limit is resumed once with `SALVAGE_PROMPT` and asked for
+  its report (G30). Whether a real `claude`, `opencode` or `cmd` hands in a
+  usable report in that one resumed leg, and how many turns and tokens it costs,
+  is unmeasured: the resumed process re-reads the session and has `maxTurns`
+  again. A session that hands in nothing ends `turn_limit` as before. Measure it
+  on the first real run that hits a limit.
 
 ## Chores
 

@@ -2,4 +2,15 @@
 
 _Part of [What's new](../whats-new.md)._
 
-Nothing yet: what lands on `main` is listed here until it ships.
+What lands on `main` is listed here until it ships.
+
+- **A node that reaches its turn limit is now asked once for its report.**
+  Before, a worker that used all of its `maxTurns` ended `Turn limit` with no
+  report, and its round failed though its work was in its checkout. Ork now
+  resumes the session once, briefly, asking only what is done and what is not,
+  and the node ends with that report: a failure report ends it
+  `reported_failure`, with the account of what was left, in place of a bare
+  `Turn limit`. A session that still hands in nothing ends `Turn limit` as
+  before, and a message queued for it is dropped as it was. `codex` and `omp`
+  have no turn limit and are not affected
+  ([why a node stopped](../guides/why-a-node-stopped.md#turn-limit)).
