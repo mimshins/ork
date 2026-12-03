@@ -113,6 +113,12 @@ node packages/cli/dist/bin.mjs --help
 
 - **The release pull request is not opened:** check step 3 of the setup, and
   that `main` has a changeset that is not empty.
+- **The release run is green but nothing was published:** the `release` step
+  logged `All changesets are empty. Not creating PR`. An empty changeset
+  (`pnpm changesets:empty`) landed on `main` after the release pull request was
+  opened, so it was still pending when that was merged, and the action versions
+  instead of publishing. Delete the file and push: with no pending changeset the
+  next release job publishes the version already on `main`.
 - **Publish fails with 401 or 403:** the `NPM_AUTH_TOKEN` secret is missing,
   expired, or lacks publish rights on the `@krapht` scope.
 - **Publish fails on provenance:** provenance needs the job's `id-token: write`
