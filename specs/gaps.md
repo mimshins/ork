@@ -639,25 +639,6 @@ Found closing the list QA follow-ups (list filters):
   the `{ list: {} }` outputs come back in the shapes the shell steps read, and
   that the report is written under `~/.ork/audits` with `git status` clean.
   Carried, unplanned: it waits on the maintainer's go.
-- **C16 · A push whose `pre-push` check runs the tests can fail with SIGPIPE.**
-  Git opens the connection to GitHub before the hook, and a full `pnpm check`
-  (minutes, when the tests run) lets it go idle and drop: the push exits 141
-  after every check passed. A second push gets through, as `ork once` reuses the
-  passed tests. Run `pnpm check` before `git push` until the hook can run before
-  git connects (or push with a keepalive).
-  ([the runbook](../runbook/development/security-audit.md)) Found: exit 141 is
-  git's SIGPIPE on its remote connection, which goes idle during the
-  minutes-long hook; redirecting the hook's output cannot affect it, and a
-  faster check shortens the window but cannot remove it. The check was slow
-  under load because of `verify.test.ts` (largest test 511 ms to 83 ms alone,
-  about 60000 shell iterations replaced by pipelines) and `onboard.test.ts`
-  (89.6 s to 16.2 s alone, slowest test 5.6 s to 1.2 s; under 36 `yes` processes
-  the slowest is 3.0 s against a 15.0 s timeout before). Measured on 2026-11-17
-  with no run active, on 12 cores: the tests 97 to 98 s (7,504), the static
-  checks 7 to 8 s, so about 1 min 45 s in all. Every push that day still exited
-  141 on the first try and went through on the second. No hook change. Still
-  open: set `ServerAliveInterval` ([CONTRIBUTING.md](../CONTRIBUTING.md)), or
-  run the check before git connects.
 - **C17 · The vitest HOME exit hook once failed with `ENOTEMPTY`.** A `.npm`
   folder appeared in the shared test `HOME` while the hook was removing it. Seen
   once while running the CLI tests, not reproduced. Look at it if it comes back.

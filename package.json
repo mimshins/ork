@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks || true",
+    "prepare": "git config core.hooksPath .githooks && git config core.sshCommand 'ssh -o ServerAliveInterval=30' || true",
     "ork": "node packages/cli/src/bin.ts",
     "ui:dev": "pnpm --filter @krapht/ork-ui dev",
     "ui:build": "pnpm --filter @krapht/ork-ui build",
