@@ -43,6 +43,9 @@ edges:
 - A workflow may declare `outputs:`, a map of names to templates over its nodes,
   rendered when the run ends and handed to a
   [`workflow.call`](../scheduler/calls.md) that called it. It is optional.
+- An input's `default` is a string, a number or a boolean, the one its `type`
+  names (string when `type` is left out); a list, a map or another type is
+  refused, at the default's line, with what the input takes.
 - Templates use a small, safe expression language: `{{inputs.*}}`,
   `{{nodes.<id>.output.*}}` and `when:` predicates. No arbitrary JS.
 - The graph compiler rejects:

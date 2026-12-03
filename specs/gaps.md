@@ -82,8 +82,6 @@ Ork's own workflows (`.ork/`, 2026-11-08), to decide at the next review:
 
 - **G11 · `ork validate` walks only the inputs' defaults.** It has no `--input`,
   and says nothing about the branches other values would take.
-- **G12 · A wrongly typed input default names no type.** It reports
-  `Invalid input (schema.invalid_union)` instead of what the input expects.
 - **G13 · A gitignored plan is invisible in a worktree.** A node in its own
   worktree sees only committed files and `.worktreeinclude`; passing a plan
   through a program's output is cut at 64 KiB. `start` refuses a file over

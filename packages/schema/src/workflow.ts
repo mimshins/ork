@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { AgentSchema } from "./agents.ts";
+import { markValue } from "./marks.ts";
 import { NodeSchema } from "./nodes.ts";
 import { DefaultsSchema, RulesSchema } from "./project.ts";
 import {
@@ -40,15 +41,24 @@ export const MessageChannelSchema = z.strictObject({
   between: z.tuple([NodeIdSchema, NodeIdSchema]),
 });
 
-export const InputDefSchema = z.strictObject({
-  type: z
-    .enum(["string", "number", "boolean"])
-    .optional()
-    .describe("Default: string."),
-  required: z.boolean().optional(),
-  default: z.union([z.string(), z.number(), z.boolean()]).optional(),
-  description: z.string().optional(),
-});
+export const InputDefSchema = z
+  .strictObject({
+    type: z
+      .enum(["string", "number", "boolean"])
+      .optional()
+      .describe("Default: string."),
+    required: z.boolean().optional(),
+    default: z.union([z.string(), z.number(), z.boolean()]).optional(),
+    description: z.string().optional(),
+  })
+  .superRefine(({ type = "string", default: value }, ctx) => {
+    if (value === undefined || typeof value === type) return;
+    ctx.addIssue({
+      code: "custom",
+      path: ["default"],
+      message: `default ${markValue(String(value))} is not a ${type}: ${markValue(`type: ${type}`)} takes a ${type}`,
+    });
+  });
 export type InputDef = z.infer<typeof InputDefSchema>;
 
 export const ProjectLayerSchema = z.strictObject({

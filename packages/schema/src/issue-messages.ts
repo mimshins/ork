@@ -56,6 +56,18 @@ export const listRuleMessage = (
     ? LIST_RULE_HINT
     : null;
 
+/** The text for an input whose `default` is a list or a map, else `null`. */
+export const inputDefaultMessage = (
+  issue: z.core.$ZodIssue,
+  path: readonly (string | number)[],
+): string | null =>
+  issue.code === "invalid_union" &&
+  path.length === 3 &&
+  path[0] === "inputs" &&
+  path[2] === "default"
+    ? "an input's `default` is a string, a number or a boolean"
+    : null;
+
 /** The text for a node whose `type` is missing or unknown, else `null`. */
 export const nodeTypeMessage = (
   issue: z.core.$ZodIssue,
@@ -102,4 +114,5 @@ export const knownMessage = (
   forEachMessage(issue, path, value) ??
   listRuleMessage(issue, value) ??
   nodeTypeMessage(issue, value) ??
-  versionMessage(issue, path, value);
+  versionMessage(issue, path, value) ??
+  inputDefaultMessage(issue, path);
