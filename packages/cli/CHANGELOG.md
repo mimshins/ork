@@ -1,5 +1,20 @@
 # @krapht/ork
 
+## 1.0.0-alpha.31
+
+### Patch Changes
+
+- [`98b7700`](https://github.com/mimshins/ork/commit/98b770094779f20300bee54002f5fac82af16512) Thanks [@mimshins](https://github.com/mimshins)! - `ork link` and `ork agents list` now know Oh My Pi's `.omp/agents` and
+  `.omp/skills` folders, as they know Claude Code's and OpenCode's.
+
+- [`52e08ba`](https://github.com/mimshins/ork/commit/52e08bae254a9a39f595ef99e69971e0d0482d61) Thanks [@mimshins](https://github.com/mimshins)! - A follow-up now records the commit it was written at. `ork follow-ups show` and
+  a run's follow-up brief say how many commits since touch its files, so a node
+  checks what a later change already did before trusting its text.
+
+- [`9df9a5e`](https://github.com/mimshins/ork/commit/9df9a5e407bbfe360eda6e5e978ae31537283ac5) Thanks [@mimshins](https://github.com/mimshins)! - `claim` and `release` now take `path` as well as `resource`, the name models
+  sent in most of the calls Ork refused, and a call that names neither is refused
+  with what to give.
+
 ## 1.0.0-alpha.30
 
 ### Patch Changes
