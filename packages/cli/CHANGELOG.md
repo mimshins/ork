@@ -1,5 +1,74 @@
 # @krapht/ork
 
+## 1.0.0-alpha.30
+
+### Patch Changes
+
+- [`ae1439e`](https://github.com/mimshins/ork/commit/ae1439effdb2a5098371e47ad0b76894d018b969) Thanks [@mimshins](https://github.com/mimshins)! - In the Builder, a group's problem is read with the group's heading, a field that
+  offers several shapes shows its problem once, and a new problem is announced
+  after your own edit or undo.
+
+- [`c502470`](https://github.com/mimshins/ork/commit/c5024705bb3204c125b382c8459aab5b2c082bad) Thanks [@mimshins](https://github.com/mimshins)! - The Builder draws a problem with a key a group has no field for inside that
+  group, and a removed list row leaves the focus on the group's heading.
+
+- [`b628335`](https://github.com/mimshins/ork/commit/b628335dd682dfd30d0cc81750e049a723683d78) Thanks [@mimshins](https://github.com/mimshins)! - The `codex-app-server` driver is proven on a short gate run (codex 0.169.0):
+  `ork validate` and `ork run` accept a node on it, and `ork doctor` shows it `ok`
+  when `codex` is signed in.
+
+- [`d2e1eed`](https://github.com/mimshins/ork/commit/d2e1eed0aef9f08d97e6917b1ea912a5f34f868b) Thanks [@mimshins](https://github.com/mimshins)! - On `codex`, a resumed or forked session no longer counts earlier tokens again.
+  Codex reports a thread's running total, so Ork keeps each thread's total in
+  `~/.ork/codex/spent/` and counts only what a leg added. Usage already recorded
+  is not rewritten.
+
+- [`cdd2d34`](https://github.com/mimshins/ork/commit/cdd2d343a830f40d343b92ed7f2c631f6306c43a) Thanks [@mimshins](https://github.com/mimshins)! - When `extract`'s git search fails, the message names git's error, not the
+  warning that came before it.
+
+- [`67cf5cf`](https://github.com/mimshins/ork/commit/67cf5cf1dba2eda542d8678fdf5ce807c25f31ed) Thanks [@mimshins](https://github.com/mimshins)! - Runs queue when too many are active: at most a third of your cores (at least 2)
+  top-level runs work at once, `ORK_MAX_RUNS` changes it, and the next shows
+  `waiting for a run slot` in `ork ps` and `ork logs`. A node that holds a lock
+  goes ahead for a check slot, and `pnpm test` retries any failure in up to 8
+  files once, alone.
+
+- [`1f84519`](https://github.com/mimshins/ork/commit/1f8451959e236221f87475ad99a009816fc250c2) Thanks [@mimshins](https://github.com/mimshins)! - Tools for a driver's gate run: `ork run` and `ork validate` take
+  `--allow-unproven <driver>` (kept by resumes and called runs, with a warning),
+  `ORK_FRAME_LOG=<folder>` logs the frames of `omp` and `codex-app-server` node
+  sessions, and `ORK_OMP_ASK=<tool,...>` makes `omp` ask for approval of those
+  tools. All are off unless set.
+
+- [`cdd2d34`](https://github.com/mimshins/ork/commit/cdd2d343a830f40d343b92ed7f2c631f6306c43a) Thanks [@mimshins](https://github.com/mimshins)! - A graph node card's accessible name now contains its visible text (axe's
+  label-content-name-mismatch), with a space between the card's parts.
+
+- [`8b45fa2`](https://github.com/mimshins/ork/commit/8b45fa233c15d29283201809ba33e771384e7f19) Thanks [@mimshins](https://github.com/mimshins)! - On `omp`, only a frame of type `rpc_chunk` (omp's own chunk shape) ends a leg as
+  a chunked frame; a frame that merely has a `chunk` field no longer does.
+
+- [`0887021`](https://github.com/mimshins/ork/commit/0887021f33bd7b6fe94248d8d9ee2255b2786194) Thanks [@mimshins](https://github.com/mimshins)! - On `omp`, a call held past the window is refused with "Ork ended this turn
+  before this call ran, so it did not run. Do nothing else.", which is true for a
+  pause and a `heavy` slot wait alike; the resumed leg's message still names the
+  cause.
+
+- [`3b46b49`](https://github.com/mimshins/ork/commit/3b46b49d65e3460df501a85fb5008d562e528f13) Thanks [@mimshins](https://github.com/mimshins)! - The `omp` driver is proven on its capped gate run (omp 18.22.2): `ork validate`
+  and `ork run` accept an `omp` node, and `ork doctor` shows `omp` `ok` when it is
+  signed in.
+
+- [`b1e039c`](https://github.com/mimshins/ork/commit/b1e039cec8b44be8e2889b1c7a884114576409f3) Thanks [@mimshins](https://github.com/mimshins)! - On `omp`, a message sent in a turn that a pause or `heavy` slot then ended and
+  that `omp` never took is sent again by the resumed leg, not lost.
+
+- [`fbd8b8f`](https://github.com/mimshins/ork/commit/fbd8b8fc9124e7e2cec0d24f86142bc52b88724b) Thanks [@mimshins](https://github.com/mimshins)! - A leader with its own worktree is forked to answer its children's questions
+  (`questions: owner`); the fork's plan used to fail on the default `worktree`
+  isolation, so the question went to the person with no fork.
+
+- [`6a4728f`](https://github.com/mimshins/ork/commit/6a4728fefd76787e6af1612b16d850c226291120) Thanks [@mimshins](https://github.com/mimshins)! - In the browser view, a Logs row says why a node started in a fresh session, and
+  Open run on a worktree Ork made for no node (`_readonly`, `audit-root`) selects
+  no node.
+
+- [`4875259`](https://github.com/mimshins/ork/commit/4875259270f79d05a4c3f8c7d0f089764ec46a4f) Thanks [@mimshins](https://github.com/mimshins)! - Ork's notes to every node now show one example call each for `extract`, `claim`
+  and `ask_user`, the tools whose arguments sessions got wrong most often, and
+  `extract`'s refusal of a path outside the node's folder says the file is out of
+  its reach instead of asking for a path relative to it.
+
+- [`ed8955d`](https://github.com/mimshins/ork/commit/ed8955d7697d5492ee162c2bb153dc6d44dde334) Thanks [@mimshins](https://github.com/mimshins)! - In `ork ui`, a scrolling text or output box hands the mouse wheel on to the
+  panel around it at its end, instead of stopping the panel's scroll.
+
 ## 1.0.0-alpha.29
 
 ### Minor Changes
