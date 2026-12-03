@@ -5,6 +5,12 @@ packages:
 # minutes) before it can be installed.
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true
+# The one exception, an exact version: the fix for a critical cross-spawn
+# advisory (Dependabot alert 9), published 2026-11-29. A lockfile that holds a
+# version inside the window fails every install, so this stays until the
+# version is 7 days old. Remove from 2026-12-06 04:00 UTC (gap C19).
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
 # Dependency lifecycle scripts are off. A package may run one only if it is
 # listed here with `true`.
 allowBuilds: {}

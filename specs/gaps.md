@@ -15,7 +15,7 @@ where it applies; this register is the list to decide from.
 
 Add an entry in the change that finds it, and remove it in the change that
 closes it. Ids are never reused: the next limit is L580, and the next chore is
-C19 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
+C20 (`pnpm docs:check` fails on an id defined twice, as two changes made at once
 can each take the next one; `tools/decisions/renumber.ts` moves the ids a change
 adds that a fetched ref already has before the change is rebased). At a review,
 each open entry is closed (built or fixed, then removed), kept (moved into its
@@ -645,3 +645,8 @@ Found closing the list QA follow-ups (list filters):
 - **C17 · The vitest HOME exit hook once failed with `ENOTEMPTY`.** A `.npm`
   folder appeared in the shared test `HOME` while the hook was removing it. Seen
   once while running the CLI tests, not reproduced. Look at it if it comes back.
+- **C19 · An age exclusion waits to be removed.** `pnpm-workspace.yaml` exempts
+  cross-spawn 7.1.2, the fix for a critical advisory (Dependabot alert 9), from
+  the 7-day rule, by exact version. Remove the list from 2026-12-06 04:00 UTC;
+  the version then satisfies the rule, and until then an install that checks the
+  lockfile fails without it.

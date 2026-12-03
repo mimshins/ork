@@ -1,37 +1,28 @@
 ---
 description:
-  Bump cross-spawn past the critical advisory once it clears the release-age
-  gate, then release 1.0.0-alpha.31
+  cross-spawn 7.1.2 is in the lockfile under an exact-version age exclusion;
+  remove the exclusion after 2026-12-06 04:00 UTC (gap C19)
 status: blocked
-related: Dependabot alert 9 (cross-spawn, critical); 1.0.0-alpha.30 release
+related:
+  Dependabot alert 9 (cross-spawn, critical); release 1.0.0-alpha.31; gap C19
 created: 2026-12-03
 ---
 
-# cross-spawn bump and alpha.31
+# cross-spawn bump and its age exclusion
 
 ## Context
 
 - Dependabot alert 9: cross-spawn command injection on Windows when spawning
-  batch files; fixed in 7.1.0. `main` is on 7.0.6, reached only through
-  `@modelcontextprotocol/sdk` (range `^7.0.5`, so 7.1.x fits).
-- Dependabot's security update fails with `security_update_not_possible`: 7.1.0
-  (2026-11-28) and 7.1.2 (2026-11-29) are younger than `minimumReleaseAge` (7
-  days). Waiting was chosen over an exclusion.
-- Blocked until 2026-12-05 about 18:48 UTC for 7.1.0, and 2026-12-06 about 03:57
-  UTC for 7.1.2.
-
-## Findings / hypotheses
-
-- Release flow as it ran for alpha.30: a push to `main` makes the CI `release`
-  job refresh the "chore: release" pull request; its CI run is held as
-  `action_required` (bot-pushed branch) until someone approves it
-  (`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/approve`), and each
-  refresh starts a new run to approve. Merging publishes.
-- npm can list a new version minutes after publish. `latest-tag.ts` waits about
-  5 minutes, then fails the job with `latest` unmoved; rerun the failed release
-  job (`gh run rerun <run> --failed`) once the registry answers 200.
-- Dependency bumps go in one commit with an empty changeset; the pre-push hook
-  runs `pnpm check`.
+  batch files; fixed in 7.1.0. It was reached only through
+  `@modelcontextprotocol/sdk` (range `^7.0.5`).
+- 7.1.2 (published 2026-11-29 03:57 UTC) was younger than `minimumReleaseAge` (7
+  days), so Dependabot's security update failed with
+  `security_update_not_possible`. The lockfile was bumped by hand with the age
+  rule switched off for that one command.
+- A lockfile holding a version inside the window fails
+  `pnpm install --frozen-lockfile` (`ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`),
+  CI included, so `pnpm-workspace.yaml` exempts `cross-spawn@7.1.2` by exact
+  version until it is old enough. Re-adding the rule at once is not possible.
 
 ## Open questions
 
@@ -40,6 +31,7 @@ created: 2026-12-03
 
 ## To promote on resolution
 
-- Delete this file once alpha.31 is released and alert 9 is closed.
-- The release-flow findings above belong in `runbook/development/release.md`
-  (the approval step and the `latest` rerun), if not already there.
+- After 2026-12-06 04:00 UTC: remove the `minimumReleaseAgeExclude` list and
+  close C19 in `specs/gaps.md`, then check `pnpm install --frozen-lockfile`.
+- Delete this file once that is done and alpha.31 is released.
+- Release flow notes are already in `runbook/development/release/`.
