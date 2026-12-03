@@ -28,10 +28,18 @@ ${PART_OF}
 Nothing yet: what lands on \`main\` is listed here until it ships.
 `;
 
-/** Next release's body: everything after its "Part of" line. */
+/** Next release's own intro line, which a version's page does not repeat. */
+const INTRO = /^What lands on `main` is listed here until it ships\.\n+/mu;
+
+/** Next release's body: everything after its "Part of" line and intro. */
 const bodyOf = (next: string): string => {
   const at = next.indexOf(PART_OF);
-  return at === -1 ? "" : next.slice(at + PART_OF.length).trim();
+  return at === -1
+    ? ""
+    : next
+        .slice(at + PART_OF.length)
+        .trim()
+        .replace(INTRO, "");
 };
 
 /** Whether a body holds any release note (a bullet or a section). */

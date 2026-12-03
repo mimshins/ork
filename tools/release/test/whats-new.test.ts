@@ -19,6 +19,8 @@ const NEXT = `# Next release
 
 _Part of [What's new](../whats-new.md)._
 
+What lands on \`main\` is listed here until it ships.
+
 - **A thing.** It works now.
 
 ## Upgrading from 1.0.0-alpha.1
@@ -29,7 +31,12 @@ Run \`ork migrate\`.
 describe("cutting What's new", () => {
   it("moves Next release's notes to the version's page", () => {
     const cut = cutRelease(HUB, NEXT, "1.0.0-alpha.2");
-    expect(cut?.page).toBe(NEXT.replace("# Next release", "# 1.0.0-alpha.2"));
+    expect(cut?.page).toBe(
+      NEXT.replace("# Next release", "# 1.0.0-alpha.2").replace(
+        "What lands on `main` is listed here until it ships.\n\n",
+        "",
+      ),
+    );
     expect(cut?.next).toBe(EMPTY_NEXT);
   });
 
